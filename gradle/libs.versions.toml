@@ -1,0 +1,28 @@
+# Versions start from what the official PICO Spatial UI sample pins.
+[versions]
+agp = "8.8.2"
+kotlin = "2.0.0"
+spatialBom = "6.2.8"
+coreKtx = "1.13.0"
+lifecycle = "2.8.7"
+serialization = "1.7.1"
+coroutines = "1.8.1"
+junit = "4.13.2"
+
+[libraries]
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
+spatial-bom = { group = "com.pico.spatial", name = "bom", version.ref = "spatialBom" }
+spatial-core = { group = "com.pico.spatial.core", name = "core" }
+spatial-ui-platform = { group = "com.pico.spatial.ui", name = "platform" }
+spatial-ui-foundation = { group = "com.pico.spatial.ui", name = "foundation" }
+spatial-ui-design = { group = "com.pico.spatial.ui", name = "design" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
