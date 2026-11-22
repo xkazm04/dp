@@ -1,0 +1,126 @@
+package io.github.xkazm04.dp.ui.table
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.math.EulerAngles
+import com.pico.spatial.core.math.Vector3
+import com.pico.spatial.ui.design.Badge
+import com.pico.spatial.ui.design.BadgeDefaults
+import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.content.SpatialView
+import com.pico.spatial.ui.foundation.dsl.registerSystem
+import com.pico.spatial.ui.foundation.dsl.unregisterSystem
+import com.pico.spatial.ui.foundation.gesture.TargetEntity
+import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
+import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
+import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
+import io.github.xkazm04.dp.state.BlueprintStore
+import io.github.xkazm04.dp.ui.common.Palette
+
+/**
+ * The light table: the same plan as the sheet, in the volumetric window. Shape, height and colour only; the one label is
+ * the focused room's name. Drag to rotate, pinch to scale, tap a room to focus it everywhere.
+ */
+@Composable
+fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: Boolean = true) {
+    val site by BlueprintStore.site.collectAsState()
+    val lens by BlueprintStore.lens.collectAsState()
+    val focus by BlueprintStore.focus.collectAsState()
+    val decided by BlueprintStore.decided.collectAsState()
+    val scan by BlueprintStore.scan.collectAsState()
+    val context = LocalContext.current
+    val s = site ?: return
+    var scene by remember { mutableStateOf<TableScene?>(null) }
+    var yaw by remember { mutableFloatStateOf(-20f) }
+    var scale by remember { mutableFloatStateOf(1f) }
+    var scaling by remember { mutableStateOf(false) }
+
+    DisposableEffect(Unit) {
+        registerSystem<RiseSystem>()
+        onDispose { unregisterSystem<RiseSystem>() }
+    }
+
+    Box(modifier) {
+        SpatialView(
+            modifier = if (!interactive) Modifier else Modifier
+                .pointerInput(scene) {
+                    detectSpatialPointerEvent(context = context, targetedToEntity = TargetEntity.any(), onEvent = { events ->
+                        events.filter { it.isUpEvent() }.forEach { e -> scene?.roomOf(e.targetedEntity)?.let { BlueprintStore.focusRoom(it) } }
+                        true
+                    })
+                }
+                .pointerInput(Unit) {
+                    detectSpatialDragGesture(context = context, onDrag = { v -> if (!scaling) yaw += v.dragAmount.x * DRAG_DEGREES })
+                }
+                .pointerInput(Unit) {
+                    detectSpatialScaleGesture(
+                        context = context,
+                        onScaleStart = { scaling = true },
+                        onScaleEnd = { scaling = false },
+                        onScale = { v -> scale = (scale * v.scaleValue).coerceIn(0.5f, 1.8f) },
+                    )
+                },
+            initial = { content, attachments ->
+                val built = TableScene(s, span)
+                content.addEntity(built.root)
+                attachments.entity(LABEL_ID)?.let { label ->
+                    label.components[TransformComponent::class.java]?.setPosition(Vector3(0f, span * 0.42f, 0f))
+                    built.root.addChild(label)
+                }
+                scene = built
+            },
+            update = { _, _ ->
+                scene?.let { sc ->
+                    sc.apply(lens, focus, decided, scan)
+                    sc.root.components[TransformComponent::class.java]?.apply {
+                        setEulerAngles(EulerAngles(TILT, yaw, 0f))
+                        setScaleVector(Vector3(scale))
+                        setPosition(Vector3(0f, -span * 0.12f, 0f))
+                    }
+                }
+            },
+            attachments = {
+                AttachmentPanel(id = LABEL_ID) {
+                    val name = focus?.let { s.room(it.roomId)?.name }
+                    if (name != null) {
+                        Badge(
+                            badgeColor = BadgeDefaults.badgeColors(backgroundColor = Palette.paper.copy(alpha = 0.85f), contentColor = Palette.ink),
+                            radius = 28.dp,
+                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
+                        ) {
+                            Text("$name · ${s.trouble(focus!!.roomId, lens, decided)} in trouble", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            },
+        )
+        if (interactive) {
+            Text(
+                "Drag to rotate · pinch to scale · tap a room",
+                modifier = Modifier.align(Alignment.BottomCenter),
+                fontSize = 18.sp,
+                color = Palette.inkQuiet,
+            )
+        }
+    }
+}
+
+private const val LABEL_ID = "table_label"
+private const val DRAG_DEGREES = 0.15f
+private const val TILT = 18f
