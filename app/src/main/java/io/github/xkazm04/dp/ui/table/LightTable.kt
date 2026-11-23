@@ -114,8 +114,8 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
             Text(
                 "Drag to rotate · pinch to scale · tap a room",
                 modifier = Modifier.align(Alignment.BottomCenter),
-                fontSize = 18.sp,
-                color = Palette.inkQuiet,
+                fontSize = 30.sp,
+                color = Palette.ink,
             )
         }
     }

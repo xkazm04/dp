@@ -16,11 +16,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -44,6 +46,7 @@ import com.pico.spatial.ui.platform.ViewPoint
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import com.pico.spatial.ui.platform.containers.StageStyle
 import io.github.xkazm04.dp.CARD_ID
+import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.STAGE_ID
 import io.github.xkazm04.dp.TABLE_ID
 import io.github.xkazm04.dp.contract.plan.PlanBox
@@ -66,7 +69,17 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     val scan by BlueprintStore.scan.collectAsState()
     val navigator = LocalSpatialNavigator.current
     val scope = rememberCoroutineScope()
+    val stageOpen by BlueprintStore.stageOpen.collectAsState()
     val s = site ?: return
+
+    // The stand-up stage gets the room to itself: the windows step aside while it is open and come back after.
+    // Only what was minimized is listed, so the stage never brings back a window that was not open.
+    LaunchedEffect(stageOpen) {
+        if (stageOpen) {
+            val others = listOf(TABLE_ID, CARD_ID).filter { navigator.minimizeWindowContainer(it, it) }
+            BlueprintStore.hiddenForStage = others + listOfNotNull(SHEET_ID.takeIf { navigator.minimizeWindowContainer() })
+        }
+    }
 
     Box(modifier.background(Palette.paper)) {
         Column(Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 16.dp)) {
@@ -83,6 +96,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                     Button(onClick = { navigator.openWindowContainer(CARD_ID, CARD_ID, Bundle()) }) { Text("Decisions") }
                     Button(onClick = {
                         BlueprintStore.standupReset()
+                        BlueprintStore.setStageOpen(true)
                         scope.launch { navigator.openStage(id = STAGE_ID, style = StageStyle.Full) }
                     }) { Text("Stand-up") }
                 }
@@ -146,7 +160,8 @@ private fun PlanCanvas(
     val vh by animateFloatAsState((target.h + 2 * pad).toFloat(), anim, label = "vh")
 
     Canvas(
-        modifier.pointerInput(site, roomId) {
+        // Clipped: zoomed in, the neighbouring rooms extend past the canvas and would draw over the header.
+        modifier.clipToBounds().pointerInput(site, roomId) {
             detectTapGestures { pos ->
                 val v = View.fit(Size(size.width.toFloat(), size.height.toFloat()), Rect(vx, vy, vx + vw, vy + vh))
                 val wx = v.worldX(pos.x)
@@ -180,8 +195,12 @@ private fun PlanCanvas(
             drawRoundRect(Palette.trouble(count, site.maxTrouble).let { if (dim) it.copy(alpha = it.alpha * 0.35f) else it }, r.topLeft, r.size, CornerRadius(8f))
             if (room.id == roomId) drawRoundRect(Palette.accent, r.topLeft, r.size, CornerRadius(8f), style = Stroke(width = 4f))
             if (!zoomed) {
-                label(measurer, room.name, Offset(r.left + 10f, r.top + 8f), r.width - 20f, 15, Palette.ink, bold = true)
-                label(measurer, if (count == 0) "calm" else "$count in trouble", Offset(r.left + 10f, r.top + 30f), r.width - 20f, 13, Palette.ink)
+                // The counts line sits under the measured title, and only when the room is tall enough for both.
+                val titleH = label(measurer, room.name, Offset(r.left + 10f, r.top + 8f), r.width - 20f, 15, Palette.ink, bold = true)
+                val countsY = r.top + 8f + titleH + 2f
+                if (titleH > 0 && countsY + 20f < r.bottom) {
+                    label(measurer, if (count == 0) "calm" else "$count in trouble", Offset(r.left + 10f, countsY), r.width - 20f, 13, Palette.ink)
+                }
             }
             if (scanStarted) {
                 val pins = site.findingsIn(room.id, lens, decided).count { f -> site.tile(f.feature)?.let { (it.box.x / site.width) <= scanProgress } == true }
@@ -234,8 +253,9 @@ private class View(val scale: Float, val ox: Float, val oy: Float) {
 
 private fun PlanBox.contains(px: Double, py: Double) = px >= x && px <= x + w && py >= y && py <= y + h
 
-private fun DrawScope.label(m: TextMeasurer, text: String, at: Offset, maxWidth: Float, sizeSp: Int, color: androidx.compose.ui.graphics.Color, bold: Boolean = false, lines: Int = 1) {
-    if (maxWidth < 24f) return
+/** Draws [text] at [at], fitted to [maxWidth]; returns the drawn height in px (0 when there was no room to draw). */
+private fun DrawScope.label(m: TextMeasurer, text: String, at: Offset, maxWidth: Float, sizeSp: Int, color: androidx.compose.ui.graphics.Color, bold: Boolean = false, lines: Int = 1): Float {
+    if (maxWidth < 24f) return 0f
     val layout = m.measure(
         text,
         TextStyle(color = color, fontSize = sizeSp.sp, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal),
@@ -244,6 +264,7 @@ private fun DrawScope.label(m: TextMeasurer, text: String, at: Offset, maxWidth:
         constraints = Constraints(maxWidth = maxWidth.toInt()),
     )
     drawText(layout, topLeft = at)
+    return layout.size.height.toFloat()
 }
 
 private fun DrawScope.pinBadge(m: TextMeasurer, center: Offset, n: Int) {
