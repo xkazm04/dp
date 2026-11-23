@@ -39,12 +39,12 @@ class TableScene(private val site: Site, private val span: Float) {
     private val unitPerMetre = site.width.toFloat() / span
     private val maxRise = span * 0.32f
 
-    private class RoomEntity(val box: Entity, val pin: Entity, val mesh: MeshResource, var colour: Int = 0)
+    private class RoomEntity(val box: Entity, val pin: Entity, val cap: Entity, val mesh: MeshResource, val capMesh: MeshResource, var focused: Boolean? = null)
 
     init {
         root.components.set(TransformComponent())
         val depth = site.depth.toFloat() / unitPerMetre
-        val slab = ModelEntity(MeshResource.createBox(Vector3(span + 0.04f, 0.006f, depth + 0.04f), 0.003f), material(Palette.roomFill))
+        val slab = ModelEntity(MeshResource.createBox(Vector3(span + 0.04f, 0.006f, depth + 0.04f), 0.003f), material(Palette.paper))
         slab.components[TransformComponent::class.java]?.setPosition(Vector3(0f, -0.003f, 0f))
         root.addChild(slab)
 
@@ -56,7 +56,7 @@ class TableScene(private val site: Site, private val span: Float) {
             // A unit-high box scaled on Y by the rise system, so the height animates without new meshes.
             // Global: replacing a ModelComponent releases the resources it held, and apply() reuses this mesh.
             val mesh = MeshResource.createBox(Vector3(w, 1f, d), 0f).apply { toGlobal() }
-            val box = ModelEntity(mesh, material(Palette.roomFill))
+            val box = ModelEntity(mesh, glass(false))
             box.setName(room.id)
             box.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(cx, MIN_RISE / 2, cz))
@@ -68,10 +68,15 @@ class TableScene(private val site: Site, private val span: Float) {
             val pin = ModelEntity(MeshResource.createSphere(span * 0.012f), material(Palette.pin))
             pin.enabled = false
             pin.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE + span * 0.03f, cz))
-            box.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = pin, pinGap = span * 0.03f))
+            // The lit top edge of the glass: a thin plate the rise system keeps on the room's roof.
+            val capMesh = MeshResource.createBox(Vector3(w, 0.003f, d), 0f).apply { toGlobal() }
+            val cap = ModelEntity(capMesh, material(Palette.glassEdge))
+            cap.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE, cz))
+            box.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = pin, pinGap = span * 0.03f, cap = cap))
             root.addChild(box)
+            root.addChild(cap)
             root.addChild(pin)
-            rooms[room.id] = RoomEntity(box, pin, mesh)
+            rooms[room.id] = RoomEntity(box, pin, cap, mesh, capMesh)
             byUuid[box.getUUID()] = room.id
         }
 
@@ -83,17 +88,18 @@ class TableScene(private val site: Site, private val span: Float) {
     /** The room a tapped entity stands for, if any. */
     fun roomOf(entity: Entity?): String? = entity?.let { byUuid[it.getUUID()] }
 
-    /** Applies the shared state: heights and colours under the lens, the focused room, pins behind the scan line. */
+    /** Applies the shared state: heights under the lens, the focused room, pins behind the scan line. */
     fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback) {
         for (room in site.rooms) {
             val e = rooms[room.id] ?: continue
             val count = site.trouble(room.id, lens, decided)
             e.box.components[RiseComponent::class.java]?.target = MIN_RISE + maxRise * count / site.maxTrouble
-            val colour = if (focus?.roomId == room.id) Palette.accent else Palette.trouble(count, site.maxTrouble).copy(alpha = 1f)
-            val key = colour.hashCode()
-            if (e.colour != key) {
-                e.colour = key
-                e.box.components.set(ModelComponent(e.mesh, material(colour)))
+            // Height carries the trouble; colour only marks the focused room.
+            val focused = focus?.roomId == room.id
+            if (e.focused != focused) {
+                e.focused = focused
+                e.box.components.set(ModelComponent(e.mesh, glass(focused)))
+                e.cap.components.set(ModelComponent(e.capMesh, material(if (focused) Palette.accent else Palette.glassEdge)))
             }
             val swept = scan.started && site.findingsIn(room.id, lens, decided).any { f ->
                 site.swept(f.feature, scan.progress)
@@ -110,8 +116,14 @@ class TableScene(private val site: Site, private val span: Float) {
      * One shared material per colour. Global, because swapping a box's ModelComponent closes the material the old
      * component held, and the cache would otherwise hand that closed material to the next box of the same colour.
      */
-    private fun material(c: Color): Material =
-        materials.getOrPut(c.hashCode()) { UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(c.toColor4()); toGlobal() } }
+    private fun material(c: Color, blend: BlendingMode = BlendingMode.OPAQUE, opacity: Float = 1f): Material =
+        materials.getOrPut(31 * c.hashCode() + blend.ordinal) {
+            UnlitMaterial.create(blend).apply { setBaseColor(c.toColor4()); if (blend != BlendingMode.OPAQUE) setOpacity(opacity); toGlobal() }
+        }
+
+    /** A room's glass: see-through and faintly lit, a little stronger and accent-tinted when focused. */
+    private fun glass(focused: Boolean): Material =
+        if (focused) material(Palette.accent, BlendingMode.TRANSPARENT, 0.45f) else material(Palette.glow, BlendingMode.TRANSPARENT, 0.22f)
 
     companion object {
         const val MIN_RISE = 0.008f
@@ -126,8 +138,9 @@ class RiseComponent(
     var current: Float,
     val pin: Entity?,
     val pinGap: Float,
+    val cap: Entity? = null,
 ) : Component() {
-    override fun clone(): RiseComponent = RiseComponent(x, z, target, current, pin, pinGap)
+    override fun clone(): RiseComponent = RiseComponent(x, z, target, current, pin, pinGap, cap)
 }
 
 class RiseSystem : System() {
@@ -141,6 +154,7 @@ class RiseSystem : System() {
                 setPosition(Vector3(rise.x, rise.current / 2, rise.z))
             }
             rise.pin?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(rise.x, rise.current + rise.pinGap, rise.z))
+            rise.cap?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(rise.x, rise.current, rise.z))
         }
     }
 }
