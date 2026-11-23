@@ -40,9 +40,11 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 ## How it is built
 
 ```
-contract/schema/*.schema.json   JSON Schemas: one contract (plan, scan wire, morning deck, decision brief, shared focus)
+contract/schema/*.schema.json   JSON Schemas: one contract (plan, scan wire, morning deck, decision brief, shared focus, bake)
 tools/gen-kotlin.mjs            generates app/.../contract/** (kotlinx.serialization), committed; --check in CI
-app/src/main/assets/kettle/     the sample, computed once and frozen as JSON: plan, scan snapshot, morning deck, shots
+tools/bake.mjs                  works out every rule (trouble, clearances, stages, scan timing) into baked.json; --check in CI
+sample/kettle/                  hand-owned sample sources the bake reads besides the bundle: lens manifests, feature stages
+app/src/main/assets/kettle/     the sample as JSON: plan, scan snapshot, morning deck, shots, and baked.json from tools/bake.mjs
 app/src/main/java/.../
   data/     KettleBundle: reads the assets through the generated contract
   model/    Site: indexes and counts over the bundle; the app evaluates no health or layout rule
@@ -57,7 +59,8 @@ Design rules: selecting a room anywhere selects it everywhere. One lens drives e
 windows, and the volume carries only shape, height and colour. Room height means one thing: the number of features in
 trouble under the current lens.
 
-After editing a schema, run `node tools/gen-kotlin.mjs` and commit the regenerated Kotlin.
+After editing a schema, run `node tools/gen-kotlin.mjs` and commit the regenerated Kotlin. After editing any sample
+source (the bundle JSON or `sample/kettle/`), run `node tools/bake.mjs` and commit `baked.json`.
 
 ## Built with agents
 

@@ -6,7 +6,8 @@ Blueprint for PICO: a PICO OS 6 Shared Space app (PICO Spatial SDK, Kotlin) ente
 ## Rules
 
 - The app is a thin renderer. Health, layout and plan are computed before the build and shipped as JSON in
-  `app/src/main/assets/kettle/`. Kotlin indexes and counts. It never evaluates a rule.
+  `app/src/main/assets/kettle/`. Kotlin indexes and counts. It never evaluates a rule: rules live in `tools/bake.mjs`,
+  and after any sample change run `node tools/bake.mjs` and commit `baked.json`.
 - `contract/schema/` is the one contract. After a schema change, run `node tools/gen-kotlin.mjs` and commit the output.
   Never edit `app/src/main/java/io/github/xkazm04/dp/contract/**` by hand.
 - Everything judges see must run from the release APK in the PICO Emulator, offline, with no PC, server or key.
@@ -17,6 +18,7 @@ Blueprint for PICO: a PICO OS 6 Shared Space app (PICO Spatial SDK, Kotlin) ente
 
 ```sh
 node tools/gen-kotlin.mjs --check
+node tools/bake.mjs --check
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleRelease
 ```

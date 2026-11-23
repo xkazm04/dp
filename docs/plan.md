@@ -29,3 +29,5 @@ Phase 0 fixed the spike's stage placement, window placement, title overlap, canv
 
 1. Not yet checked by hand: table hover, tap, drag and pinch.
 2. If the system closes the stage (not Exit to desk), the windows stay minimized until the app is opened again.
+3. The system TabBar shows at most 7 items, so Performance and Cost are not reachable from the lens bar. Phase 2
+   replaces it with a lens picker on the sheet that fits all nine.

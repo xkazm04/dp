@@ -20,6 +20,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Generated contract is up to date
         run: node tools/gen-kotlin.mjs --check
+      - name: Baked readings are up to date
+        run: node tools/bake.mjs --check
       - name: Unit tests (bundle reads strictly through the contract)
         run: ./gradlew :app:testDebugUnitTest --console=plain
       - name: Release APK builds with Gradle alone
