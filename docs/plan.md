@@ -22,11 +22,10 @@ submit 2027-01-29, deadline 2027-02-01 21:00 Prague.
 | 4 | Stretch, after freeze only if time is left | Time travel and baseline compare from baked snapshots; agent-swarm replay; read-only findings ledger | — |
 | — | Out | Repo onboarding, live products, desk-to-table crossing, LLM lens drafting, release dispatch, voice input: they need a server or network | — |
 
-## Open bugs from the spike
+## Open bugs
 
-1. Stand-up stage content is centred on the viewer, so nothing is visible in front.
-2. The light table volume opens inside the sheet; whichever window has focus hides the other.
-3. Room title overlaps its "N in trouble" line.
-4. In a zoomed room, neighbouring rooms draw over the header and buttons.
-5. The table's hint line is too small to read.
-6. Not yet checked by hand: table hover, tap, drag and pinch.
+Phase 0 fixed the spike's stage placement, window placement, title overlap, canvas clipping and hint size
+(`agent-log/2026-11-23-phase0.md`). Still open:
+
+1. Not yet checked by hand: table hover, tap, drag and pinch.
+2. If the system closes the stage (not Exit to desk), the windows stay minimized until the app is opened again.
