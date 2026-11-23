@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://app-structure.example/schema/bake-1.schema.json",
+  "title": "Baked readings v1",
+  "description": "Everything the app would otherwise have to work out by rule, worked out once by tools/bake.mjs from the sample sources. The app looks these up and counts them; it evaluates no rule.",
+  "type": "object",
+  "required": ["rev", "lenses", "features", "trouble", "maxTrouble", "clears"],
+  "additionalProperties": false,
+  "properties": {
+    "rev": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A fingerprint of the sources the bake read; it changes whenever any of them changes."
+    },
+    "lenses": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/lens" },
+      "description": "The lenses in lens-bar order, General first. Every other id is a key of every tile's health in the plan."
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/feature" },
+      "description": "Per feature (plan tile id): its stage and when the scan line reaches it."
+    },
+    "trouble": {
+      "type": "object",
+      "description": "Per lens id, per room id: the features in trouble (health bad or watch) under that lens, in plan order. A room's height is the length of its list.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "maxTrouble": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The longest trouble list over every lens and room: the height the tallest room reaches."
+    },
+    "clears": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/clearance" },
+      "description": "Per open proposal id: what approving it takes out of trouble. Declining takes out nothing."
+    }
+  },
+  "$defs": {
+    "lens": {
+      "type": "object",
+      "required": ["id", "name", "short", "glyph", "line", "accent"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "short": { "type": "string", "description": "One or two letters for the lens bar." },
+        "glyph": {
+          "description": "The mark a lens puts on a feature.",
+          "enum": ["plan", "bars", "set-square", "brackets", "pulse", "padlock", "check", "stopwatch", "coin"]
+        },
+        "line": {
+          "description": "The line style a lens draws its reading with.",
+          "enum": ["solid", "double", "dotted", "comb", "chain", "hatched", "dimension", "wave"]
+        },
+        "accent": { "type": "string", "pattern": "^#[0-9A-F]{6}$", "description": "The lens colour on dark paper." }
+      }
+    },
+    "feature": {
+      "type": "object",
+      "required": ["stage", "sweepAt"],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "description": "Where the feature is in its life.",
+          "enum": ["idea", "specified", "in-dev", "in-review", "flagged", "live", "deprecated"]
+        },
+        "progress": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Percent built, for in-dev." },
+        "rollout": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Percent of users, for flagged." },
+        "sweepAt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "The scan progress (0 to 1) at which the scan line reaches the feature."
+        }
+      }
+    },
+    "clearance": {
+      "type": "object",
+      "required": ["feature", "lenses"],
+      "additionalProperties": false,
+      "properties": {
+        "feature": { "type": "string" },
+        "lenses": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "The lenses under which the feature leaves trouble once the proposal is approved."
+        }
+      }
+    }
+  }
+}

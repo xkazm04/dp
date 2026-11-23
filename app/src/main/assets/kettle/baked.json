@@ -1,0 +1,1335 @@
+{
+  "rev": "f68252bd5316341d",
+  "lenses": [
+    {
+      "id": "general",
+      "name": "General",
+      "short": "G",
+      "glyph": "plan",
+      "line": "solid",
+      "accent": "#DCEBFA"
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "short": "Bu",
+      "glyph": "bars",
+      "line": "double",
+      "accent": "#B9DD6E"
+    },
+    {
+      "id": "design",
+      "name": "Design",
+      "short": "Ds",
+      "glyph": "set-square",
+      "line": "dotted",
+      "accent": "#F29CC9"
+    },
+    {
+      "id": "development",
+      "name": "Development",
+      "short": "Dv",
+      "glyph": "brackets",
+      "line": "comb",
+      "accent": "#A6B0FA"
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "short": "Op",
+      "glyph": "pulse",
+      "line": "chain",
+      "accent": "#52D0CB"
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "short": "Se",
+      "glyph": "padlock",
+      "line": "hatched",
+      "accent": "#CBA4F6"
+    },
+    {
+      "id": "quality",
+      "name": "Quality",
+      "short": "Qa",
+      "glyph": "check",
+      "line": "dimension",
+      "accent": "#7DB8F2"
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "short": "Pf",
+      "glyph": "stopwatch",
+      "line": "wave",
+      "accent": "#8DD898"
+    },
+    {
+      "id": "com.kettle.cost",
+      "name": "Cost",
+      "short": "Co",
+      "glyph": "coin",
+      "line": "solid",
+      "accent": "#F3C462"
+    }
+  ],
+  "features": {
+    "1-1-appointments": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "accounting-sync": {
+      "stage": "live",
+      "sweepAt": 0.9538
+    },
+    "agent-sandbox-guardrails": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "attendance-history": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "attendance-utilisation-heatmap": {
+      "stage": "live",
+      "sweepAt": 0.9538
+    },
+    "audit-log": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "auto-written-class-descriptions": {
+      "stage": "flagged",
+      "rollout": 25,
+      "sweepAt": 0.8646
+    },
+    "automated-journeys": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "automation-connector": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "background-job-queue": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "bank-debit-sepa": {
+      "stage": "in-dev",
+      "progress": 80,
+      "sweepAt": 0.5459
+    },
+    "book-a-class": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "book-for-friends-family": {
+      "stage": "in-dev",
+      "progress": 83,
+      "sweepAt": 0.3197
+    },
+    "branding-theme-editor": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "buffers-travel-time": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "calendar-availability-sync": {
+      "stage": "flagged",
+      "rollout": 25,
+      "sweepAt": 0.1858
+    },
+    "calendar-feed-ical": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "cancellation-late-cancel-policy": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "card-data-tokenization": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "card-payments": {
+      "stage": "live",
+      "sweepAt": 0.5013
+    },
+    "chat-booking-assistant": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "churn-outreach-drafts": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "churn-risk-scores": {
+      "stage": "live",
+      "sweepAt": 0.9538
+    },
+    "ci-pipeline": {
+      "stage": "flagged",
+      "rollout": 50,
+      "sweepAt": 0.0488
+    },
+    "class-capacity-rules": {
+      "stage": "in-review",
+      "sweepAt": 0.1858
+    },
+    "class-packs-credits": {
+      "stage": "live",
+      "sweepAt": 0.5013
+    },
+    "class-roster-notes": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "class-types-catalog": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "cloud-cost-monitoring": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "cookie-consent": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "corporate-memberships": {
+      "stage": "live",
+      "sweepAt": 0.5906
+    },
+    "csv-data-export": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "custom-booking-domain": {
+      "stage": "live",
+      "sweepAt": 0.3197
+    },
+    "custom-report-builder": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "custom-role-builder": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "data-retention-policies": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "database-backups-point-in-time-restore": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "digital-waiver-signing": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "disaster-recovery-plan": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "distributed-tracing": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "door-access-control": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "drag-and-drop-timetable-editor": {
+      "stage": "live",
+      "sweepAt": 0.3197
+    },
+    "email-campaigns": {
+      "stage": "live",
+      "sweepAt": 0.7722
+    },
+    "email-password-sign-in": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "embeddable-booking-widget": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "end-to-end-test-suite": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "equipment-resource-booking": {
+      "stage": "live",
+      "sweepAt": 0.3197
+    },
+    "failed-payment-dunning": {
+      "stage": "flagged",
+      "rollout": 25,
+      "sweepAt": 0.5459
+    },
+    "family-plans": {
+      "stage": "live",
+      "sweepAt": 0.5906
+    },
+    "favourites-follow-instructors": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "feature-flag-service": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "file-storage-cdn": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "freeze-pause-membership": {
+      "stage": "live",
+      "sweepAt": 0.5459
+    },
+    "front-desk-check-in-kiosk": {
+      "stage": "flagged",
+      "rollout": 75,
+      "sweepAt": 0.3197
+    },
+    "gdpr-export-erasure": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "gift-cards": {
+      "stage": "live",
+      "sweepAt": 0.5906
+    },
+    "instructor-app-mode": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "instructor-availability": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "instructor-performance-stats": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "instructor-reports": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "intro-offers": {
+      "stage": "live",
+      "sweepAt": 0.5459
+    },
+    "invoice-ocr": {
+      "stage": "in-dev",
+      "progress": 89,
+      "sweepAt": 0.5459
+    },
+    "invoices-receipts": {
+      "stage": "live",
+      "sweepAt": 0.5906
+    },
+    "lead-capture-forms": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "legacy-landing-page-builder": {
+      "stage": "deprecated",
+      "sweepAt": 0.6829
+    },
+    "legacy-system-migration": {
+      "stage": "deprecated",
+      "sweepAt": 0.3643
+    },
+    "locations-rooms": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "loyalty-points": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "magic-link-login": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "member-import-from-csv": {
+      "stage": "live",
+      "sweepAt": 0.2304
+    },
+    "member-mobile-app": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "member-profile": {
+      "stage": "live",
+      "sweepAt": 0.7722
+    },
+    "membership-plans": {
+      "stage": "live",
+      "sweepAt": 0.5013
+    },
+    "message-template-editor": {
+      "stage": "flagged",
+      "rollout": 75,
+      "sweepAt": 0.7722
+    },
+    "multi-location-management": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "multi-session-courses": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "multi-studio-account-switching": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "multi-tenant-data-isolation": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "no-show-tracking-penalties": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "notification-preferences": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "on-call-alerting": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "opening-hours-holidays": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "operations-anomaly-alerts": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "pay-rates-payroll-export": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "payment-terminal": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "payout-reconciliation": {
+      "stage": "live",
+      "sweepAt": 0.5906
+    },
+    "platform-sign-in": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "preview-environments": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "progress-milestones": {
+      "stage": "in-dev",
+      "progress": 38,
+      "sweepAt": 0.7276
+    },
+    "promo-codes": {
+      "stage": "in-review",
+      "sweepAt": 0.6829
+    },
+    "public-rest-api": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "push-notifications": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "qr-check-in": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "rate-limiting-abuse-protection": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "recurring-auto-booking": {
+      "stage": "flagged",
+      "rollout": 50,
+      "sweepAt": 0.3643
+    },
+    "recurring-billing-engine": {
+      "stage": "in-review",
+      "sweepAt": 0.5459
+    },
+    "recurring-class-schedule": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "referral-program": {
+      "stage": "live",
+      "sweepAt": 0.7722
+    },
+    "refunds-account-credit": {
+      "stage": "in-review",
+      "sweepAt": 0.5013
+    },
+    "release-train-automation": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "retail-point-of-sale": {
+      "stage": "live",
+      "sweepAt": 0.5013
+    },
+    "revenue-reports": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "reviews-ratings": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "schedule-optimizer": {
+      "stage": "live",
+      "sweepAt": 0.9538
+    },
+    "schedule-templates": {
+      "stage": "live",
+      "sweepAt": 0.3643
+    },
+    "scheduled-report-emails": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "seo-class-pages": {
+      "stage": "live",
+      "sweepAt": 0.7722
+    },
+    "sessions-device-list": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "small-group-private-sessions": {
+      "stage": "live",
+      "sweepAt": 0.3197
+    },
+    "sms-reminders": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "soc-2-controls": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "social-booking-button": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "social-sign-in": {
+      "stage": "in-review",
+      "sweepAt": 0.0934
+    },
+    "spot-selection": {
+      "stage": "live",
+      "sweepAt": 0.4089
+    },
+    "staff-roles-permissions": {
+      "stage": "live",
+      "sweepAt": 0.0042
+    },
+    "structured-logging": {
+      "stage": "live",
+      "sweepAt": 0.0488
+    },
+    "studio-kpi-dashboard": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "studio-onboarding-wizard": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "sub-request-board": {
+      "stage": "live",
+      "sweepAt": 0.2751
+    },
+    "substitute-instructor-swap": {
+      "stage": "live",
+      "sweepAt": 0.4089
+    },
+    "tax-handling": {
+      "stage": "live",
+      "sweepAt": 0.5013
+    },
+    "transactional-email": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "trial-to-member-funnel": {
+      "stage": "live",
+      "sweepAt": 0.7276
+    },
+    "two-factor-auth-for-staff": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "two-way-member-inbox": {
+      "stage": "live",
+      "sweepAt": 0.6829
+    },
+    "uptime-slo-dashboards": {
+      "stage": "live",
+      "sweepAt": 0.0934
+    },
+    "virtual-classes": {
+      "stage": "live",
+      "sweepAt": 0.1858
+    },
+    "waitlist-odds-prediction": {
+      "stage": "live",
+      "sweepAt": 0.9092
+    },
+    "waitlist-with-auto-promote": {
+      "stage": "in-dev",
+      "progress": 56,
+      "sweepAt": 0.2751
+    },
+    "wallet-pass": {
+      "stage": "live",
+      "sweepAt": 0.7722
+    },
+    "wearables-heart-rate": {
+      "stage": "live",
+      "sweepAt": 0.8646
+    },
+    "webhooks": {
+      "stage": "live",
+      "sweepAt": 0.9538
+    },
+    "workshops-events": {
+      "stage": "flagged",
+      "rollout": 25,
+      "sweepAt": 0.2304
+    }
+  },
+  "trouble": {
+    "general": {
+      "platform": [
+        "multi-tenant-data-isolation",
+        "distributed-tracing",
+        "cloud-cost-monitoring",
+        "card-data-tokenization",
+        "cookie-consent",
+        "gdpr-export-erasure",
+        "ci-pipeline",
+        "release-train-automation",
+        "end-to-end-test-suite"
+      ],
+      "identity": [
+        "magic-link-login",
+        "email-password-sign-in",
+        "social-sign-in",
+        "sessions-device-list",
+        "two-factor-auth-for-staff",
+        "multi-studio-account-switching",
+        "audit-log"
+      ],
+      "scheduling": [
+        "class-capacity-rules",
+        "class-types-catalog",
+        "recurring-class-schedule",
+        "drag-and-drop-timetable-editor",
+        "1-1-appointments",
+        "virtual-classes",
+        "workshops-events",
+        "multi-session-courses"
+      ],
+      "booking": [
+        "book-a-class",
+        "waitlist-with-auto-promote",
+        "book-for-friends-family",
+        "recurring-auto-booking",
+        "qr-check-in",
+        "attendance-history",
+        "no-show-tracking-penalties",
+        "front-desk-check-in-kiosk"
+      ],
+      "studio-setup": [
+        "member-import-from-csv",
+        "branding-theme-editor",
+        "custom-booking-domain",
+        "legacy-system-migration",
+        "locations-rooms"
+      ],
+      "instructor-tools": [
+        "instructor-app-mode",
+        "class-roster-notes",
+        "sub-request-board",
+        "calendar-availability-sync",
+        "pay-rates-payroll-export"
+      ],
+      "payments": [
+        "membership-plans",
+        "intro-offers",
+        "class-packs-credits",
+        "freeze-pause-membership",
+        "card-payments",
+        "recurring-billing-engine",
+        "refunds-account-credit",
+        "failed-payment-dunning",
+        "tax-handling",
+        "bank-debit-sepa",
+        "payout-reconciliation",
+        "invoice-ocr"
+      ],
+      "member-experience": [
+        "member-mobile-app",
+        "push-notifications",
+        "progress-milestones",
+        "favourites-follow-instructors",
+        "embeddable-booking-widget",
+        "seo-class-pages"
+      ],
+      "communications": [
+        "sms-reminders",
+        "notification-preferences",
+        "message-template-editor",
+        "email-campaigns"
+      ],
+      "growth": [
+        "promo-codes",
+        "lead-capture-forms",
+        "legacy-landing-page-builder"
+      ],
+      "analytics": [
+        "studio-kpi-dashboard",
+        "attendance-utilisation-heatmap",
+        "csv-data-export",
+        "churn-risk-scores"
+      ],
+      "integrations": [
+        "public-rest-api",
+        "webhooks",
+        "calendar-feed-ical",
+        "accounting-sync",
+        "door-access-control",
+        "payment-terminal"
+      ],
+      "assistant": [
+        "auto-written-class-descriptions",
+        "waitlist-odds-prediction"
+      ]
+    },
+    "business": {
+      "platform": [
+        "cookie-consent"
+      ],
+      "identity": [
+        "social-sign-in"
+      ],
+      "scheduling": [
+        "class-capacity-rules",
+        "1-1-appointments",
+        "virtual-classes"
+      ],
+      "booking": [
+        "recurring-auto-booking",
+        "attendance-history",
+        "no-show-tracking-penalties"
+      ],
+      "studio-setup": [
+        "member-import-from-csv",
+        "branding-theme-editor",
+        "legacy-system-migration"
+      ],
+      "instructor-tools": [
+        "instructor-app-mode",
+        "class-roster-notes",
+        "calendar-availability-sync"
+      ],
+      "payments": [
+        "refunds-account-credit"
+      ],
+      "member-experience": [
+        "progress-milestones"
+      ],
+      "communications": [
+        "message-template-editor"
+      ],
+      "growth": [
+        "legacy-landing-page-builder"
+      ],
+      "analytics": [],
+      "integrations": [],
+      "assistant": [
+        "auto-written-class-descriptions"
+      ]
+    },
+    "design": {
+      "platform": [],
+      "identity": [
+        "email-password-sign-in"
+      ],
+      "scheduling": [
+        "drag-and-drop-timetable-editor"
+      ],
+      "booking": [
+        "qr-check-in",
+        "front-desk-check-in-kiosk"
+      ],
+      "studio-setup": [
+        "member-import-from-csv"
+      ],
+      "instructor-tools": [],
+      "payments": [
+        "refunds-account-credit",
+        "failed-payment-dunning",
+        "invoice-ocr"
+      ],
+      "member-experience": [
+        "member-mobile-app",
+        "progress-milestones"
+      ],
+      "communications": [
+        "sms-reminders",
+        "notification-preferences"
+      ],
+      "growth": [],
+      "analytics": [
+        "studio-kpi-dashboard",
+        "attendance-utilisation-heatmap",
+        "csv-data-export"
+      ],
+      "integrations": [
+        "calendar-feed-ical"
+      ],
+      "assistant": [
+        "auto-written-class-descriptions"
+      ]
+    },
+    "development": {
+      "platform": [
+        "gdpr-export-erasure",
+        "release-train-automation"
+      ],
+      "identity": [
+        "social-sign-in",
+        "two-factor-auth-for-staff",
+        "audit-log"
+      ],
+      "scheduling": [
+        "class-types-catalog",
+        "workshops-events",
+        "multi-session-courses"
+      ],
+      "booking": [
+        "book-a-class",
+        "book-for-friends-family",
+        "qr-check-in",
+        "front-desk-check-in-kiosk"
+      ],
+      "studio-setup": [
+        "legacy-system-migration",
+        "locations-rooms"
+      ],
+      "instructor-tools": [
+        "sub-request-board",
+        "calendar-availability-sync"
+      ],
+      "payments": [
+        "intro-offers",
+        "class-packs-credits",
+        "card-payments",
+        "recurring-billing-engine",
+        "refunds-account-credit",
+        "failed-payment-dunning",
+        "bank-debit-sepa",
+        "invoice-ocr"
+      ],
+      "member-experience": [
+        "favourites-follow-instructors",
+        "embeddable-booking-widget",
+        "seo-class-pages"
+      ],
+      "communications": [
+        "message-template-editor",
+        "email-campaigns"
+      ],
+      "growth": [
+        "lead-capture-forms"
+      ],
+      "analytics": [],
+      "integrations": [
+        "webhooks",
+        "accounting-sync",
+        "payment-terminal"
+      ],
+      "assistant": [
+        "auto-written-class-descriptions",
+        "waitlist-odds-prediction"
+      ]
+    },
+    "operations": {
+      "platform": [
+        "cookie-consent"
+      ],
+      "identity": [
+        "magic-link-login",
+        "social-sign-in"
+      ],
+      "scheduling": [
+        "virtual-classes",
+        "workshops-events"
+      ],
+      "booking": [
+        "waitlist-with-auto-promote",
+        "attendance-history",
+        "no-show-tracking-penalties"
+      ],
+      "studio-setup": [
+        "custom-booking-domain"
+      ],
+      "instructor-tools": [
+        "class-roster-notes"
+      ],
+      "payments": [
+        "card-payments"
+      ],
+      "member-experience": [
+        "push-notifications",
+        "embeddable-booking-widget"
+      ],
+      "communications": [
+        "notification-preferences",
+        "message-template-editor"
+      ],
+      "growth": [
+        "legacy-landing-page-builder"
+      ],
+      "analytics": [],
+      "integrations": [
+        "public-rest-api",
+        "calendar-feed-ical"
+      ],
+      "assistant": []
+    },
+    "security": {
+      "platform": [
+        "distributed-tracing",
+        "cloud-cost-monitoring",
+        "gdpr-export-erasure",
+        "ci-pipeline",
+        "release-train-automation",
+        "end-to-end-test-suite"
+      ],
+      "identity": [
+        "sessions-device-list",
+        "multi-studio-account-switching",
+        "audit-log"
+      ],
+      "scheduling": [],
+      "booking": [
+        "book-for-friends-family"
+      ],
+      "studio-setup": [
+        "legacy-system-migration"
+      ],
+      "instructor-tools": [
+        "pay-rates-payroll-export"
+      ],
+      "payments": [
+        "freeze-pause-membership",
+        "failed-payment-dunning",
+        "tax-handling",
+        "bank-debit-sepa",
+        "payout-reconciliation",
+        "invoice-ocr"
+      ],
+      "member-experience": [
+        "progress-milestones",
+        "favourites-follow-instructors",
+        "seo-class-pages"
+      ],
+      "communications": [
+        "message-template-editor",
+        "email-campaigns"
+      ],
+      "growth": [
+        "lead-capture-forms",
+        "legacy-landing-page-builder"
+      ],
+      "analytics": [
+        "churn-risk-scores"
+      ],
+      "integrations": [
+        "webhooks",
+        "accounting-sync",
+        "door-access-control",
+        "payment-terminal"
+      ],
+      "assistant": []
+    },
+    "quality": {
+      "platform": [
+        "multi-tenant-data-isolation",
+        "card-data-tokenization"
+      ],
+      "identity": [
+        "social-sign-in"
+      ],
+      "scheduling": [
+        "class-types-catalog",
+        "recurring-class-schedule"
+      ],
+      "booking": [
+        "book-a-class",
+        "waitlist-with-auto-promote"
+      ],
+      "studio-setup": [],
+      "instructor-tools": [],
+      "payments": [
+        "membership-plans",
+        "failed-payment-dunning",
+        "bank-debit-sepa",
+        "invoice-ocr"
+      ],
+      "member-experience": [],
+      "communications": [
+        "notification-preferences"
+      ],
+      "growth": [
+        "promo-codes"
+      ],
+      "analytics": [],
+      "integrations": [
+        "public-rest-api"
+      ],
+      "assistant": []
+    },
+    "performance": {
+      "platform": [],
+      "identity": [],
+      "scheduling": [],
+      "booking": [
+        "attendance-history",
+        "front-desk-check-in-kiosk"
+      ],
+      "studio-setup": [],
+      "instructor-tools": [],
+      "payments": [
+        "intro-offers",
+        "card-payments",
+        "bank-debit-sepa"
+      ],
+      "member-experience": [
+        "member-mobile-app",
+        "progress-milestones"
+      ],
+      "communications": [],
+      "growth": [],
+      "analytics": [],
+      "integrations": [],
+      "assistant": []
+    },
+    "com.kettle.cost": {
+      "platform": [],
+      "identity": [],
+      "scheduling": [],
+      "booking": [],
+      "studio-setup": [],
+      "instructor-tools": [],
+      "payments": [
+        "failed-payment-dunning"
+      ],
+      "member-experience": [],
+      "communications": [
+        "sms-reminders"
+      ],
+      "growth": [
+        "legacy-landing-page-builder"
+      ],
+      "analytics": [],
+      "integrations": [],
+      "assistant": []
+    }
+  },
+  "maxTrouble": 12,
+  "clears": {
+    "kf-001": {
+      "feature": "member-mobile-app",
+      "lenses": [
+        "general",
+        "design"
+      ]
+    },
+    "kf-006": {
+      "feature": "bank-debit-sepa",
+      "lenses": [
+        "general",
+        "performance"
+      ]
+    },
+    "kf-008": {
+      "feature": "card-data-tokenization",
+      "lenses": [
+        "general",
+        "quality"
+      ]
+    },
+    "kf-009": {
+      "feature": "qr-check-in",
+      "lenses": [
+        "general",
+        "design"
+      ]
+    },
+    "kf-010": {
+      "feature": "book-for-friends-family",
+      "lenses": [
+        "general",
+        "security"
+      ]
+    },
+    "kf-011": {
+      "feature": "invoice-ocr",
+      "lenses": [
+        "general",
+        "design"
+      ]
+    },
+    "kf-012": {
+      "feature": "freeze-pause-membership",
+      "lenses": [
+        "general",
+        "security"
+      ]
+    },
+    "kf-014": {
+      "feature": "intro-offers",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-016": {
+      "feature": "intro-offers",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-018": {
+      "feature": "tax-handling",
+      "lenses": [
+        "general",
+        "security"
+      ]
+    },
+    "kf-020": {
+      "feature": "bank-debit-sepa",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-021": {
+      "feature": "recurring-auto-booking",
+      "lenses": [
+        "general",
+        "business"
+      ]
+    },
+    "kf-022": {
+      "feature": "class-packs-credits",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-023": {
+      "feature": "membership-plans",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-024": {
+      "feature": "magic-link-login",
+      "lenses": [
+        "general",
+        "operations"
+      ]
+    },
+    "kf-025": {
+      "feature": "attendance-history",
+      "lenses": [
+        "general",
+        "performance"
+      ]
+    },
+    "kf-027": {
+      "feature": "embeddable-booking-widget",
+      "lenses": [
+        "general",
+        "operations"
+      ]
+    },
+    "kf-028": {
+      "feature": "failed-payment-dunning",
+      "lenses": [
+        "general",
+        "design"
+      ]
+    },
+    "kf-030": {
+      "feature": "front-desk-check-in-kiosk",
+      "lenses": [
+        "general",
+        "performance"
+      ]
+    },
+    "kf-031": {
+      "feature": "multi-tenant-data-isolation",
+      "lenses": [
+        "general",
+        "quality"
+      ]
+    },
+    "kf-033": {
+      "feature": "card-payments",
+      "lenses": [
+        "general",
+        "development"
+      ]
+    },
+    "kf-034": {
+      "feature": "no-show-tracking-penalties",
+      "lenses": [
+        "general",
+        "operations"
+      ]
+    },
+    "kf-035": {
+      "feature": "recurring-billing-engine",
+      "lenses": [
+        "general",
+        "development"
+      ]
+    },
+    "kf-037": {
+      "feature": "legacy-system-migration",
+      "lenses": [
+        "general",
+        "business"
+      ]
+    },
+    "kf-038": {
+      "feature": "book-a-class",
+      "lenses": [
+        "general",
+        "development"
+      ]
+    },
+    "kf-040": {
+      "feature": "card-payments",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-041": {
+      "feature": "instructor-app-mode",
+      "lenses": [
+        "general",
+        "business"
+      ]
+    },
+    "kf-042": {
+      "feature": "front-desk-check-in-kiosk",
+      "lenses": [
+        "general",
+        "development"
+      ]
+    },
+    "kf-046": {
+      "feature": "digital-waiver-signing",
+      "lenses": []
+    },
+    "kf-047": {
+      "feature": "failed-payment-dunning",
+      "lenses": [
+        "general",
+        "development"
+      ]
+    },
+    "kf-048": {
+      "feature": "favourites-follow-instructors",
+      "lenses": [
+        "general",
+        "security"
+      ]
+    },
+    "kf-050": {
+      "feature": "intro-offers",
+      "lenses": [
+        "general",
+        "development"
+      ]
+    },
+    "kf-051": {
+      "feature": "class-types-catalog",
+      "lenses": [
+        "general",
+        "quality"
+      ]
+    },
+    "kf-052": {
+      "feature": "sms-reminders",
+      "lenses": [
+        "general",
+        "com.kettle.cost"
+      ]
+    },
+    "kf-053": {
+      "feature": "payout-reconciliation",
+      "lenses": [
+        "general",
+        "security"
+      ]
+    },
+    "kf-054": {
+      "feature": "revenue-reports",
+      "lenses": []
+    },
+    "kf-055": {
+      "feature": "class-packs-credits",
+      "lenses": [
+        "general"
+      ]
+    },
+    "kf-058": {
+      "feature": "progress-milestones",
+      "lenses": [
+        "general",
+        "performance"
+      ]
+    },
+    "kf-059": {
+      "feature": "intro-offers",
+      "lenses": [
+        "general",
+        "performance"
+      ]
+    },
+    "kf-060": {
+      "feature": "failed-payment-dunning",
+      "lenses": [
+        "general",
+        "com.kettle.cost"
+      ]
+    }
+  }
+}

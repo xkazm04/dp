@@ -32,6 +32,7 @@ export const ROOTS = [
   { file: 'decision-brief-1.schema.json', pkg: 'brief', root: 'DecisionBrief' },
   { file: 'morning-deck-1.schema.json', pkg: 'morning', root: null },
   { file: 'scan-wire-1.schema.json', pkg: 'scan', root: null },
+  { file: 'bake-1.schema.json', pkg: 'bake', root: 'Bake' },
 ];
 
 const KEYWORDS = new Set(['as', 'break', 'class', 'continue', 'do', 'else', 'false', 'for', 'fun', 'if', 'in', 'interface', 'is',

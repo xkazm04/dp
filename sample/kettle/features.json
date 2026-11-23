@@ -1,0 +1,417 @@
+{
+  "$comment": "Kettle sample, authored for DP: each feature's lifecycle stage. progress (in-dev) and rollout (flagged) are percentages.",
+  "features": {
+    "1-1-appointments": {
+      "stage": "live"
+    },
+    "accounting-sync": {
+      "stage": "live"
+    },
+    "agent-sandbox-guardrails": {
+      "stage": "live"
+    },
+    "attendance-history": {
+      "stage": "live"
+    },
+    "attendance-utilisation-heatmap": {
+      "stage": "live"
+    },
+    "audit-log": {
+      "stage": "live"
+    },
+    "auto-written-class-descriptions": {
+      "stage": "flagged",
+      "rollout": 25
+    },
+    "automated-journeys": {
+      "stage": "live"
+    },
+    "automation-connector": {
+      "stage": "live"
+    },
+    "background-job-queue": {
+      "stage": "live"
+    },
+    "bank-debit-sepa": {
+      "stage": "in-dev",
+      "progress": 80
+    },
+    "book-a-class": {
+      "stage": "live"
+    },
+    "book-for-friends-family": {
+      "stage": "in-dev",
+      "progress": 83
+    },
+    "branding-theme-editor": {
+      "stage": "live"
+    },
+    "buffers-travel-time": {
+      "stage": "live"
+    },
+    "calendar-availability-sync": {
+      "stage": "flagged",
+      "rollout": 25
+    },
+    "calendar-feed-ical": {
+      "stage": "live"
+    },
+    "cancellation-late-cancel-policy": {
+      "stage": "live"
+    },
+    "card-data-tokenization": {
+      "stage": "live"
+    },
+    "card-payments": {
+      "stage": "live"
+    },
+    "chat-booking-assistant": {
+      "stage": "live"
+    },
+    "churn-outreach-drafts": {
+      "stage": "live"
+    },
+    "churn-risk-scores": {
+      "stage": "live"
+    },
+    "ci-pipeline": {
+      "stage": "flagged",
+      "rollout": 50
+    },
+    "class-capacity-rules": {
+      "stage": "in-review"
+    },
+    "class-packs-credits": {
+      "stage": "live"
+    },
+    "class-roster-notes": {
+      "stage": "live"
+    },
+    "class-types-catalog": {
+      "stage": "live"
+    },
+    "cloud-cost-monitoring": {
+      "stage": "live"
+    },
+    "cookie-consent": {
+      "stage": "live"
+    },
+    "corporate-memberships": {
+      "stage": "live"
+    },
+    "csv-data-export": {
+      "stage": "live"
+    },
+    "custom-booking-domain": {
+      "stage": "live"
+    },
+    "custom-report-builder": {
+      "stage": "live"
+    },
+    "custom-role-builder": {
+      "stage": "live"
+    },
+    "data-retention-policies": {
+      "stage": "live"
+    },
+    "database-backups-point-in-time-restore": {
+      "stage": "live"
+    },
+    "digital-waiver-signing": {
+      "stage": "live"
+    },
+    "disaster-recovery-plan": {
+      "stage": "live"
+    },
+    "distributed-tracing": {
+      "stage": "live"
+    },
+    "door-access-control": {
+      "stage": "live"
+    },
+    "drag-and-drop-timetable-editor": {
+      "stage": "live"
+    },
+    "email-campaigns": {
+      "stage": "live"
+    },
+    "email-password-sign-in": {
+      "stage": "live"
+    },
+    "embeddable-booking-widget": {
+      "stage": "live"
+    },
+    "end-to-end-test-suite": {
+      "stage": "live"
+    },
+    "equipment-resource-booking": {
+      "stage": "live"
+    },
+    "failed-payment-dunning": {
+      "stage": "flagged",
+      "rollout": 25
+    },
+    "family-plans": {
+      "stage": "live"
+    },
+    "favourites-follow-instructors": {
+      "stage": "live"
+    },
+    "feature-flag-service": {
+      "stage": "live"
+    },
+    "file-storage-cdn": {
+      "stage": "live"
+    },
+    "freeze-pause-membership": {
+      "stage": "live"
+    },
+    "front-desk-check-in-kiosk": {
+      "stage": "flagged",
+      "rollout": 75
+    },
+    "gdpr-export-erasure": {
+      "stage": "live"
+    },
+    "gift-cards": {
+      "stage": "live"
+    },
+    "instructor-app-mode": {
+      "stage": "live"
+    },
+    "instructor-availability": {
+      "stage": "live"
+    },
+    "instructor-performance-stats": {
+      "stage": "live"
+    },
+    "instructor-reports": {
+      "stage": "live"
+    },
+    "intro-offers": {
+      "stage": "live"
+    },
+    "invoice-ocr": {
+      "stage": "in-dev",
+      "progress": 89
+    },
+    "invoices-receipts": {
+      "stage": "live"
+    },
+    "lead-capture-forms": {
+      "stage": "live"
+    },
+    "legacy-landing-page-builder": {
+      "stage": "deprecated"
+    },
+    "legacy-system-migration": {
+      "stage": "deprecated"
+    },
+    "locations-rooms": {
+      "stage": "live"
+    },
+    "loyalty-points": {
+      "stage": "live"
+    },
+    "magic-link-login": {
+      "stage": "live"
+    },
+    "member-import-from-csv": {
+      "stage": "live"
+    },
+    "member-mobile-app": {
+      "stage": "live"
+    },
+    "member-profile": {
+      "stage": "live"
+    },
+    "membership-plans": {
+      "stage": "live"
+    },
+    "message-template-editor": {
+      "stage": "flagged",
+      "rollout": 75
+    },
+    "multi-location-management": {
+      "stage": "live"
+    },
+    "multi-session-courses": {
+      "stage": "live"
+    },
+    "multi-studio-account-switching": {
+      "stage": "live"
+    },
+    "multi-tenant-data-isolation": {
+      "stage": "live"
+    },
+    "no-show-tracking-penalties": {
+      "stage": "live"
+    },
+    "notification-preferences": {
+      "stage": "live"
+    },
+    "on-call-alerting": {
+      "stage": "live"
+    },
+    "opening-hours-holidays": {
+      "stage": "live"
+    },
+    "operations-anomaly-alerts": {
+      "stage": "live"
+    },
+    "pay-rates-payroll-export": {
+      "stage": "live"
+    },
+    "payment-terminal": {
+      "stage": "live"
+    },
+    "payout-reconciliation": {
+      "stage": "live"
+    },
+    "platform-sign-in": {
+      "stage": "live"
+    },
+    "preview-environments": {
+      "stage": "live"
+    },
+    "progress-milestones": {
+      "stage": "in-dev",
+      "progress": 38
+    },
+    "promo-codes": {
+      "stage": "in-review"
+    },
+    "public-rest-api": {
+      "stage": "live"
+    },
+    "push-notifications": {
+      "stage": "live"
+    },
+    "qr-check-in": {
+      "stage": "live"
+    },
+    "rate-limiting-abuse-protection": {
+      "stage": "live"
+    },
+    "recurring-auto-booking": {
+      "stage": "flagged",
+      "rollout": 50
+    },
+    "recurring-billing-engine": {
+      "stage": "in-review"
+    },
+    "recurring-class-schedule": {
+      "stage": "live"
+    },
+    "referral-program": {
+      "stage": "live"
+    },
+    "refunds-account-credit": {
+      "stage": "in-review"
+    },
+    "release-train-automation": {
+      "stage": "live"
+    },
+    "retail-point-of-sale": {
+      "stage": "live"
+    },
+    "revenue-reports": {
+      "stage": "live"
+    },
+    "reviews-ratings": {
+      "stage": "live"
+    },
+    "schedule-optimizer": {
+      "stage": "live"
+    },
+    "schedule-templates": {
+      "stage": "live"
+    },
+    "scheduled-report-emails": {
+      "stage": "live"
+    },
+    "seo-class-pages": {
+      "stage": "live"
+    },
+    "sessions-device-list": {
+      "stage": "live"
+    },
+    "small-group-private-sessions": {
+      "stage": "live"
+    },
+    "sms-reminders": {
+      "stage": "live"
+    },
+    "soc-2-controls": {
+      "stage": "live"
+    },
+    "social-booking-button": {
+      "stage": "live"
+    },
+    "social-sign-in": {
+      "stage": "in-review"
+    },
+    "spot-selection": {
+      "stage": "live"
+    },
+    "staff-roles-permissions": {
+      "stage": "live"
+    },
+    "structured-logging": {
+      "stage": "live"
+    },
+    "studio-kpi-dashboard": {
+      "stage": "live"
+    },
+    "studio-onboarding-wizard": {
+      "stage": "live"
+    },
+    "sub-request-board": {
+      "stage": "live"
+    },
+    "substitute-instructor-swap": {
+      "stage": "live"
+    },
+    "tax-handling": {
+      "stage": "live"
+    },
+    "transactional-email": {
+      "stage": "live"
+    },
+    "trial-to-member-funnel": {
+      "stage": "live"
+    },
+    "two-factor-auth-for-staff": {
+      "stage": "live"
+    },
+    "two-way-member-inbox": {
+      "stage": "live"
+    },
+    "uptime-slo-dashboards": {
+      "stage": "live"
+    },
+    "virtual-classes": {
+      "stage": "live"
+    },
+    "waitlist-odds-prediction": {
+      "stage": "live"
+    },
+    "waitlist-with-auto-promote": {
+      "stage": "in-dev",
+      "progress": 56
+    },
+    "wallet-pass": {
+      "stage": "live"
+    },
+    "wearables-heart-rate": {
+      "stage": "live"
+    },
+    "webhooks": {
+      "stage": "live"
+    },
+    "workshops-events": {
+      "stage": "flagged",
+      "rollout": 25
+    }
+  }
+}
