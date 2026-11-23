@@ -6,6 +6,8 @@ import com.pico.spatial.ui.design.PicoTheme
 import com.pico.spatial.ui.foundation.dsl.DefaultWindowContainer
 import com.pico.spatial.ui.foundation.dsl.Form
 import com.pico.spatial.ui.foundation.dsl.Immersion
+import com.pico.spatial.ui.foundation.dsl.Placement
+import com.pico.spatial.ui.foundation.dsl.PlacementContext
 import com.pico.spatial.ui.foundation.dsl.SpatialAppScope
 import com.pico.spatial.ui.foundation.dsl.Stage
 import com.pico.spatial.ui.foundation.dsl.WindowContainer
@@ -21,6 +23,9 @@ import io.github.xkazm04.dp.ui.table.LightTable
 const val TABLE_ID = "light_table"
 const val CARD_ID = "decision_card"
 const val STAGE_ID = "standup"
+
+/** The SDK's name for the DefaultWindowContainer, which holds the sheet. Seen in the SDK's log, not documented. */
+const val SHEET_ID = "Default"
 
 private val SHEET_W = 1280.dp
 private val SHEET_H = 800.dp
@@ -45,6 +50,7 @@ fun mainApp(scope: SpatialAppScope) =
             form = Form.Volumetric,
             worldScale = WorldScale.Fixed,
             enableMaterialBackground = false,
+            placement = { besideSheet(this, Placement.Orientation.Right) },
         ) {
             PicoTheme { LightTable(Modifier.windowConstraints(width = TABLE_SIZE, height = TABLE_SIZE, depth = TABLE_SIZE)) }
         }
@@ -54,6 +60,7 @@ fun mainApp(scope: SpatialAppScope) =
             resizeType = ContainerResizeType.ContentSize,
             defaultSize = WindowContainerSize(width = CARD_W, height = CARD_H),
             form = Form.Planar,
+            placement = { besideSheet(this, Placement.Orientation.Left) },
         ) {
             PicoTheme { DecisionCard(Modifier.windowConstraints(width = CARD_W, height = CARD_H)) }
         }
@@ -62,3 +69,12 @@ fun mainApp(scope: SpatialAppScope) =
             PicoTheme { Standup() }
         }
     }
+
+/**
+ * Opens a window next to the site sheet instead of on top of it. The sheet is the open container that is neither the
+ * table nor the card; with no sheet open, the system places the window.
+ */
+private fun besideSheet(ctx: PlacementContext, side: Placement.Orientation): Placement =
+    ctx.containers.firstOrNull { it.id != TABLE_ID && it.id != CARD_ID }
+        ?.let { Placement.placement(it, side) }
+        ?: Placement.none()

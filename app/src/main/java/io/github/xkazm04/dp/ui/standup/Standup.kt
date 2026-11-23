@@ -1,8 +1,8 @@
 package io.github.xkazm04.dp.ui.standup
 
+import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,59 +12,146 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.math.EulerAngles
+import com.pico.spatial.core.math.Vector3
 import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.Text
+import com.pico.spatial.ui.foundation.content.SpatialView
+import com.pico.spatial.ui.foundation.dsl.registerSystem
+import com.pico.spatial.ui.foundation.dsl.unregisterSystem
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
+import io.github.xkazm04.dp.SHEET_ID
+import io.github.xkazm04.dp.app.LaunchActivity
+import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.ui.common.Palette
-import io.github.xkazm04.dp.ui.table.LightTable
+import io.github.xkazm04.dp.ui.table.RiseSystem
+import io.github.xkazm04.dp.ui.table.TableScene
 import kotlinx.coroutines.launch
 
 /**
- * The stand-up stage: the room goes dark, the table grows to room scale, and Glim walks the morning deck card by card.
- * Next, back, exit; exit returns to the same windows.
+ * The stand-up stage: the room goes dark, a large table stands in front of the viewer, and Glim walks the morning deck
+ * card by card on a panel just below eye height. Next, back, exit; exit returns to the same windows.
+ *
+ * Stage space is metres with the origin on the floor under the viewer and +Z toward the viewer, so everything sits at
+ * negative Z. Nothing is placed at the origin, or the viewer would stand inside it.
  */
 @Composable
 fun Standup() {
     val site by BlueprintStore.site.collectAsState()
     val index by BlueprintStore.standup.collectAsState()
-    val navigator = LocalSpatialNavigator.current
-    val scope = rememberCoroutineScope()
+    val lens by BlueprintStore.lens.collectAsState()
+    val focus by BlueprintStore.focus.collectAsState()
+    val decided by BlueprintStore.decided.collectAsState()
+    val scan by BlueprintStore.scan.collectAsState()
     val s = site ?: return
     val cards = s.bundle.morning.cards
     val card = cards.getOrNull(index) ?: return
+    var scene by remember { mutableStateOf<TableScene?>(null) }
 
     // Each card that names a place focuses it, so the big table shows what Glim is talking about.
     LaunchedEffect(card.id) { s.roomOfCard(card)?.let { BlueprintStore.focusRoom(it) } }
 
-    Box(Modifier.fillMaxSize()) {
-        LightTable(Modifier.fillMaxSize(), span = 2.4f, interactive = false)
-        Column(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 48.dp).width(760.dp)
-                .clip(RoundedCornerShape(28.dp)).background(Palette.paper.copy(alpha = 0.92f)).padding(28.dp)
-        ) {
-            Text("Stand-up · ${index + 1} of ${cards.size}", fontSize = 15.sp, color = Palette.inkQuiet)
-            s.bundle.morning.sample?.let { Text(it, fontSize = 13.sp, color = Palette.watch) }
-            Spacer(Modifier.height(6.dp))
-            Text(card.headline, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Palette.ink)
-            Spacer(Modifier.height(8.dp))
-            card.lines.forEach { Text(it.text, fontSize = 17.sp, color = Palette.ink) }
-            Spacer(Modifier.height(20.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Button(onClick = { BlueprintStore.standupStep(-1, cards.size) }, enabled = index > 0) { Text("Back") }
-                Button(onClick = { BlueprintStore.standupStep(1, cards.size) }, enabled = index < cards.size - 1) { Text("Next") }
-                Button(onClick = { scope.launch { navigator.closeStage() } }) { Text("Exit to desk") }
+    DisposableEffect(Unit) {
+        registerSystem<RiseSystem>()
+        onDispose {
+            unregisterSystem<RiseSystem>()
+            // However the stage closed (Exit to desk or the system), the windows come back.
+            BlueprintStore.setStageOpen(false)
+        }
+    }
+
+    SpatialView(
+        modifier = Modifier.fillMaxSize(),
+        initial = { content, attachments ->
+            val built = TableScene(s, TABLE_SPAN)
+            built.root.components[TransformComponent::class.java]?.apply {
+                setPosition(TABLE_AT)
+                setEulerAngles(EulerAngles(TABLE_TILT, 0f, 0f))
             }
+            content.addEntity(built.root)
+            attachments.entity(DECK_ID)?.let { deck ->
+                deck.components[TransformComponent::class.java]?.apply {
+                    setPosition(DECK_AT)
+                    setEulerAngles(EulerAngles(DECK_TILT, 0f, 0f))
+                }
+                content.addEntity(deck)
+            }
+            scene = built
+        },
+        update = { _, _ -> scene?.apply(lens, focus, decided, scan) },
+        attachments = {
+            AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample) }
+        },
+    )
+}
+
+@Composable
+private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?) {
+    val navigator = LocalSpatialNavigator.current
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    Column(
+        Modifier.width(760.dp).clip(RoundedCornerShape(28.dp)).background(Palette.paper.copy(alpha = 0.92f)).padding(28.dp)
+    ) {
+        Text("Stand-up · ${index + 1} of $count", fontSize = 15.sp, color = Palette.inkQuiet)
+        sample?.let { Text(it, fontSize = 13.sp, color = Palette.watch) }
+        Spacer(Modifier.height(6.dp))
+        Text(card.headline, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Palette.ink)
+        Spacer(Modifier.height(8.dp))
+        card.lines.forEach { Text(it.text, fontSize = 17.sp, color = Palette.ink) }
+        Spacer(Modifier.height(20.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Button(onClick = { BlueprintStore.standupStep(-1, count) }, enabled = index > 0) { Text("Back") }
+            Button(onClick = { BlueprintStore.standupStep(1, count) }, enabled = index < count - 1) { Text("Next") }
+            Button(onClick = {
+                // Bring the windows back from here: while minimized they cannot restore themselves. The sheet is the
+                // default container, which the navigator cannot restore by name, so it returns the way the launcher
+                // brings it back: by starting the launch activity again.
+                val hidden = BlueprintStore.hiddenForStage
+                BlueprintStore.hiddenForStage = emptyList()
+                hidden.filter { it != SHEET_ID }.forEach { navigator.restoreWindowContainer(it, it) }
+                scope.launch {
+                    navigator.closeStage()
+                    if (SHEET_ID in hidden) {
+                        context.startActivity(
+                            Intent(context, LaunchActivity::class.java)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                        )
+                    }
+                }
+            }) { Text("Exit to desk") }
         }
     }
 }
+
+private const val DECK_ID = "standup_deck"
+
+/*
+ * Laid out for a standing eye about 1.7 m up (measured in the emulator): the table fills roughly 2°–14° below the
+ * horizon, and the deck 14°–36° below it, so both are in view together and neither hides the other.
+ */
+
+/** The table: 1.3 m wide, 2 m ahead, far edge tipped up toward the viewer. */
+private const val TABLE_SPAN = 1.3f
+private val TABLE_AT = Vector3(0f, 1.2f, -2.0f)
+private const val TABLE_TILT = 20f
+
+/** The deck: a lectern 0.75 m ahead, below the line of sight to the table, tipped back to face the eye. */
+private val DECK_AT = Vector3(0f, 1.37f, -0.75f)
+private const val DECK_TILT = -25f

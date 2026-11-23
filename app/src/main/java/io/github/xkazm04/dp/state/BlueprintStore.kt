@@ -45,7 +45,19 @@ object BlueprintStore {
     private val _standup = MutableStateFlow(0)
     val standup: StateFlow<Int> = _standup.asStateFlow()
 
+    /** True while the stand-up stage is open; the windows hide for it and come back when it closes. */
+    private val _stageOpen = MutableStateFlow(false)
+    val stageOpen: StateFlow<Boolean> = _stageOpen.asStateFlow()
+
     private var scanJob: Job? = null
+
+    fun setStageOpen(open: Boolean) { _stageOpen.value = open }
+
+    /**
+     * Ids of the windows minimized for the stage. The stage restores them before it closes: a minimized window draws no
+     * frames, so it cannot run the code that would bring itself back.
+     */
+    var hiddenForStage: List<String> = emptyList()
 
     /** Loads the bundled sample once per process. Every container calls it; only the first call reads. */
     fun init(context: Context) {
