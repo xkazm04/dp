@@ -15,6 +15,7 @@ server or account.
 ## Quick start: PICO
 
 Requirements: JDK 17+ (21 tested) and the Android SDK with `platforms/android-35`. Node is **not** needed to build.
+Setting up a new machine, emulator included: see [HANDOVER.md](HANDOVER.md).
 
 ```sh
 ./gradlew :app:assembleRelease          # app/build/outputs/apk/release/app-release.apk
