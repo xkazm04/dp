@@ -2,6 +2,7 @@ package io.github.xkazm04.dp.ui.standup
 
 import android.content.Intent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,7 +21,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -39,7 +43,9 @@ import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.app.LaunchActivity
 import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.state.BlueprintStore
+import io.github.xkazm04.dp.ui.card.GlimMark
 import io.github.xkazm04.dp.ui.common.Palette
+import io.github.xkazm04.dp.ui.common.Type
 import io.github.xkazm04.dp.ui.table.RiseSystem
 import io.github.xkazm04.dp.ui.table.TableScene
 import kotlinx.coroutines.launch
@@ -107,14 +113,23 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     Column(
-        Modifier.width(760.dp).clip(RoundedCornerShape(28.dp)).background(Palette.paper.copy(alpha = 0.92f)).padding(28.dp)
+        Modifier.width(760.dp).clip(RoundedCornerShape(20.dp))
+            .background(Brush.verticalGradient(listOf(Palette.paperHi, Palette.paper)))
+            .border(1.dp, Palette.glassEdge.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
+            .padding(28.dp)
     ) {
-        Text("Stand-up · ${index + 1} of $count", fontSize = 15.sp, color = Palette.inkQuiet)
-        sample?.let { Text(it, fontSize = 13.sp, color = Palette.watch) }
-        Spacer(Modifier.height(6.dp))
-        Text(card.headline, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Palette.ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            GlimMark(36f)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("STAND-UP  ·  ${index + 1} OF $count", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2)
+                sample?.let { Text(it, fontSize = 12.sp, fontFamily = Type.sans, color = Palette.amber) }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(card.headline, fontSize = 28.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
         Spacer(Modifier.height(8.dp))
-        card.lines.forEach { Text(it.text, fontSize = 17.sp, color = Palette.ink) }
+        card.lines.forEach { Text(it.text, fontSize = 18.sp, fontFamily = Type.sans, color = if (it.tone?.name == "BAD") Palette.redText else if (it.tone?.name == "WARN") Palette.amber else Palette.ink) }
         Spacer(Modifier.height(20.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Button(onClick = { BlueprintStore.standupStep(-1, count) }, enabled = index > 0) { Text("Back") }
