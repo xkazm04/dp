@@ -23,6 +23,17 @@ class BundleContractTest {
     }
 
     @Test
+    fun bakeCoversThePlan() {
+        val b = loadKettle(strict)
+        assertEquals("General leads the lens bar", "general", b.baked.lenses.first().id)
+        assertEquals("one manifest per plan lens", b.plan.lenses.toSet(), b.baked.lenses.drop(1).map { it.id }.toSet())
+        assertEquals("every feature has a stage", b.plan.tiles.map { it.id }.toSet(), b.baked.features.keys)
+        assertEquals("trouble for every lens", b.baked.lenses.map { it.id }.toSet(), b.baked.trouble.keys)
+        b.baked.trouble.values.forEach { assertEquals("trouble for every room", b.plan.rooms.map { it.id }.toSet(), it.keys) }
+        assertTrue("every deck decision has a clearance", b.morning.cards.mapNotNull { it.decision?.proposal }.all { it in b.baked.clears })
+    }
+
+    @Test
     fun everyFileIsBundled() {
         KettleBundle.FILES.forEach { assertTrue("$it is missing", File(ASSETS, it).isFile) }
     }
@@ -32,6 +43,6 @@ class BundleContractTest {
         val ASSETS = File("src/main/assets/${KettleBundle.DIR}")
 
         fun loadKettle(json: Json = KettleBundle.json): KettleBundle =
-            KettleBundle.parse(File(ASSETS, "plan.json").readText(), File(ASSETS, "scan.json").readText(), File(ASSETS, "morning.json").readText(), json)
+            KettleBundle.parse(File(ASSETS, "plan.json").readText(), File(ASSETS, "scan.json").readText(), File(ASSETS, "morning.json").readText(), File(ASSETS, "baked.json").readText(), json)
     }
 }

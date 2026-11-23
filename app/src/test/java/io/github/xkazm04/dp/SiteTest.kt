@@ -1,6 +1,5 @@
 package io.github.xkazm04.dp
 
-import io.github.xkazm04.dp.model.LENSES
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import org.junit.Assert.assertEquals
@@ -25,7 +24,7 @@ class SiteTest {
     @Test
     fun lensesChangeTheAnswer() {
         // The table must change an answer: the tallest room differs between at least two lenses.
-        val tallest = LENSES.map { l -> site.rooms.maxBy { site.trouble(it.id, l.id, emptyMap()) }.id }.toSet()
+        val tallest = site.lenses.map { l -> site.rooms.maxBy { site.trouble(it.id, l.id, emptyMap()) }.id }.toSet()
         assertTrue("one tallest room for every lens: $tallest", tallest.size > 1)
     }
 

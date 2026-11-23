@@ -1,5 +1,7 @@
 package io.github.xkazm04.dp.model
 
+import io.github.xkazm04.dp.contract.bake.Feature
+import io.github.xkazm04.dp.contract.bake.Lens
 import io.github.xkazm04.dp.contract.morning.CardKind
 import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.contract.plan.PlanBay
@@ -11,22 +13,16 @@ import io.github.xkazm04.dp.contract.scan.Proposal
 import io.github.xkazm04.dp.contract.scan.ProposalStatus
 import io.github.xkazm04.dp.data.KettleBundle
 
-/** A lens the entry offers: General plus three that read differently at a glance. */
-data class Lens(val id: String, val label: String, val short: String)
-
-val LENSES =
-    listOf(
-        Lens("general", "General", "G"),
-        Lens("security", "Security", "S"),
-        Lens("development", "Development", "D"),
-        Lens("design", "Design", "Ds"),
-    )
-
 enum class Verdict { APPROVED, DECLINED }
 
-/** Lookups over the bundled plan. Indexes only: every reading comes from the bundle as computed on the desk. */
+/**
+ * Lookups over the bundle. It indexes and counts; every reading and every rule result (what is in trouble, what an
+ * approval clears, when the scan reaches a feature) comes from the bundle as tools/bake.mjs wrote it.
+ */
 class Site(val bundle: KettleBundle) {
     val plan = bundle.plan
+    private val baked = bundle.baked
+
     val wings: List<PlanWing> = plan.wings.sortedBy { it.order }
     val rooms: List<PlanRoom> = plan.rooms.sortedWith(compareBy({ wingOrder(it.parentId) }, { it.order }))
     private val roomById = plan.rooms.associateBy { it.id }
@@ -41,6 +37,11 @@ class Site(val bundle: KettleBundle) {
 
     private fun wingOrder(id: String) = plan.wings.firstOrNull { it.id == id }?.order ?: Int.MAX_VALUE
 
+    /** The lenses in lens-bar order, General first. */
+    val lenses: List<Lens> = baked.lenses
+    private val lensById = lenses.associateBy { it.id }
+    fun lens(id: String): Lens = lensById[id] ?: lenses.first()
+
     fun room(id: String): PlanRoom? = roomById[id]
     fun wing(id: String): PlanWing? = plan.wings.firstOrNull { it.id == id }
     fun bays(roomId: String): List<PlanBay> = baysByRoom[roomId].orEmpty()
@@ -51,6 +52,12 @@ class Site(val bundle: KettleBundle) {
 
     fun health(tile: PlanTile, lens: String): Health = if (lens == "general") tile.general else tile.health[lens] ?: Health.NA
 
+    /** A feature's stage and scan position, as baked. */
+    fun feature(id: String): Feature? = baked.features[id]
+
+    /** Whether the scan line, at [progress] (0 to 1), has reached the feature yet. */
+    fun swept(featureId: String, progress: Float): Boolean = (baked.features[featureId]?.sweepAt ?: 1.0) <= progress
+
     /** Open findings: proposals the swarm raised that still wait for a decision. */
     val openFindings: List<Proposal> = bundle.scan.proposals.filter { it.status == ProposalStatus.PROPOSED }
 
@@ -60,19 +67,22 @@ class Site(val bundle: KettleBundle) {
         }
 
     /**
-     * Room height on the table: the features in trouble (bad or watch) under the lens. A feature with an approved
-     * decision is in hand and no longer counts, so approving lowers the room.
+     * Room height: the room's baked trouble list under the lens, less the features an approved decision cleared there.
+     * Which features an approval clears, and under which lenses, is baked; this only counts.
      */
     fun trouble(roomId: String, lens: String, decided: Map<String, Verdict>): Int {
-        val inHand = decided.filterValues { it == Verdict.APPROVED }.keys
-            .mapNotNull { id -> openFindings.firstOrNull { it.id == id } }
-            .filter { lens == "general" || it.lens == lens }
+        val list = baked.trouble[lens]?.get(roomId).orEmpty()
+        if (decided.isEmpty()) return list.size
+        val cleared = decided.filterValues { it == Verdict.APPROVED }.keys
+            .mapNotNull { baked.clears[it] }
+            .filter { lens in it.lenses }
             .map { it.feature }
             .toSet()
-        return tilesInRoom(roomId).count { t -> t.id !in inHand && health(t, lens).let { it == Health.BAD || it == Health.WATCH } }
+        return list.count { it !in cleared }
     }
 
-    val maxTrouble: Int by lazy { LENSES.maxOf { l -> rooms.maxOf { trouble(it.id, l.id, emptyMap()) } }.coerceAtLeast(1) }
+    /** The height of the tallest room over every lens, as baked. */
+    val maxTrouble: Int = baked.maxTrouble
 
     /** The decisions of the morning deck, in deck order. */
     val decisionCards: List<MorningCard> = bundle.morning.cards.filter { it.kind == CardKind.DECISION && it.decision != null }

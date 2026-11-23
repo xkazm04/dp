@@ -50,7 +50,6 @@ import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.STAGE_ID
 import io.github.xkazm04.dp.TABLE_ID
 import io.github.xkazm04.dp.contract.plan.PlanBox
-import io.github.xkazm04.dp.model.LENSES
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.ui.common.Palette
@@ -87,7 +86,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 Column(Modifier.weight(1f)) {
                     Text("Kettle", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Palette.ink)
                     val where = focus?.let { f -> s.room(f.roomId)?.name } ?: "Whole site"
-                    Text("$where · ${LENSES.first { it.id == lens }.label} lens", fontSize = 16.sp, color = Palette.inkQuiet)
+                    Text("$where · ${s.lens(lens).name} lens", fontSize = 16.sp, color = Palette.inkQuiet)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     if (focus != null) Button(onClick = { BlueprintStore.focusRoom(null) }) { Text("Site") }
@@ -106,19 +105,19 @@ fun SiteSheet(modifier: Modifier = Modifier) {
             Spacer(Modifier.padding(top = 8.dp))
             StatusLine(s, lens, focus?.roomId, decided)
         }
-        LensBar(lens)
+        LensBar(s, lens)
     }
 }
 
 @Composable
-private fun LensBar(lens: String) {
+private fun LensBar(site: Site, lens: String) {
     TabBar(followViewpoints = setOf(ViewPoint.Front, ViewPoint.Left)) {
-        LENSES.forEach { l ->
+        site.lenses.forEach { l ->
             item(
                 selected = l.id == lens,
                 onClick = { BlueprintStore.setLens(l.id) },
                 mainContent = { Text(l.short, fontSize = 18.sp, fontWeight = FontWeight.Bold) },
-                supportContent = { Text(l.label) },
+                supportContent = { Text(l.name) },
             )
         }
     }
@@ -203,7 +202,7 @@ private fun PlanCanvas(
                 }
             }
             if (scanStarted) {
-                val pins = site.findingsIn(room.id, lens, decided).count { f -> site.tile(f.feature)?.let { (it.box.x / site.width) <= scanProgress } == true }
+                val pins = site.findingsIn(room.id, lens, decided).count { f -> site.swept(f.feature, scanProgress) }
                 if (pins > 0 && !zoomed) pinBadge(measurer, Offset(r.right - 16f, r.top + 16f), pins)
             }
         }
@@ -222,7 +221,7 @@ private fun PlanCanvas(
                 }
             }
             if (scanStarted) {
-                site.findingsIn(roomId, lens, decided).filter { f -> site.tile(f.feature)?.let { (it.box.x / site.width) <= scanProgress } == true }
+                site.findingsIn(roomId, lens, decided).filter { f -> site.swept(f.feature, scanProgress) }
                     .groupBy { it.feature }
                     .forEach { (feature, list) -> site.tile(feature)?.let { t -> val tr = v.rect(t.box); pinBadge(measurer, Offset(tr.right - 12f, tr.top + 12f), list.size) } }
             }

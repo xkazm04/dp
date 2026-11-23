@@ -96,7 +96,7 @@ class TableScene(private val site: Site, private val span: Float) {
                 e.box.components.set(ModelComponent(e.mesh, material(colour)))
             }
             val swept = scan.started && site.findingsIn(room.id, lens, decided).any { f ->
-                site.tile(f.feature)?.let { (it.box.x / site.width) <= scan.progress } == true
+                site.swept(f.feature, scan.progress)
             }
             e.pin.enabled = swept
         }
