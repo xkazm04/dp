@@ -84,6 +84,19 @@ You download the emulator yourself; this file does not cover that step. The buil
    Use the SDK's `platform-tools\adb.exe` or the one in the emulator folder. Mixing two adb versions makes them keep
    restarting each other's server.
 
+**With PICO CLI (step 4).** The CLI has its own commands for the same steps, and it can also download the emulator.
+They were not tried on the ARM64 PC. Run `pico-cli emulator --help` for the details.
+
+```powershell
+pico-cli emulator doctor                       # checks the emulator prerequisites
+pico-cli emulator install                      # optional: downloads the emulator bundle for you
+pico-cli emulator start                        # waits until adb sees it
+pico-cli app install app\build\outputs\apk\release\app-release.apk --replace
+pico-cli app launch io.github.xkazm04.dp
+pico-cli app watch-crash io.github.xkazm04.dp  # surfaces exceptions
+pico-cli capture --help                        # screenshots and recordings for the agent log
+```
+
 ## 4. PICO CLI and agent tools (optional, for agent sessions)
 
 These give a coding agent PICO knowledge, the Spatial SDK skills and health checks. They are not needed to build or
