@@ -39,7 +39,7 @@ class TableScene(private val site: Site, private val span: Float) {
     private val unitPerMetre = site.width.toFloat() / span
     private val maxRise = span * 0.32f
 
-    private class RoomEntity(val box: Entity, val pin: Entity, var colour: Int = 0)
+    private class RoomEntity(val box: Entity, val pin: Entity, val mesh: MeshResource, var colour: Int = 0)
 
     init {
         root.components.set(TransformComponent())
@@ -54,7 +54,9 @@ class TableScene(private val site: Site, private val span: Float) {
             val cx = (room.box.x + room.box.w / 2).toFloat() / unitPerMetre - span / 2
             val cz = (room.box.y + room.box.h / 2).toFloat() / unitPerMetre - depth / 2
             // A unit-high box scaled on Y by the rise system, so the height animates without new meshes.
-            val box = ModelEntity(MeshResource.createBox(Vector3(w, 1f, d), 0f), material(Palette.roomFill))
+            // Global: replacing a ModelComponent releases the resources it held, and apply() reuses this mesh.
+            val mesh = MeshResource.createBox(Vector3(w, 1f, d), 0f).apply { toGlobal() }
+            val box = ModelEntity(mesh, material(Palette.roomFill))
             box.setName(room.id)
             box.components[TransformComponent::class.java]?.apply {
                 setPosition(Vector3(cx, MIN_RISE / 2, cz))
@@ -69,7 +71,7 @@ class TableScene(private val site: Site, private val span: Float) {
             box.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = pin, pinGap = span * 0.03f))
             root.addChild(box)
             root.addChild(pin)
-            rooms[room.id] = RoomEntity(box, pin)
+            rooms[room.id] = RoomEntity(box, pin, mesh)
             byUuid[box.getUUID()] = room.id
         }
 
@@ -91,7 +93,7 @@ class TableScene(private val site: Site, private val span: Float) {
             val key = colour.hashCode()
             if (e.colour != key) {
                 e.colour = key
-                e.box.components.set(ModelComponent(e.box.components[ModelComponent::class.java]!!.mesh, material(colour)))
+                e.box.components.set(ModelComponent(e.mesh, material(colour)))
             }
             val swept = scan.started && site.findingsIn(room.id, lens, decided).any { f ->
                 site.tile(f.feature)?.let { (it.box.x / site.width) <= scan.progress } == true
@@ -104,8 +106,12 @@ class TableScene(private val site: Site, private val span: Float) {
         }
     }
 
+    /**
+     * One shared material per colour. Global, because swapping a box's ModelComponent closes the material the old
+     * component held, and the cache would otherwise hand that closed material to the next box of the same colour.
+     */
     private fun material(c: Color): Material =
-        materials.getOrPut(c.hashCode()) { UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(c.toColor4()) } }
+        materials.getOrPut(c.hashCode()) { UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(c.toColor4()); toGlobal() } }
 
     companion object {
         const val MIN_RISE = 0.008f
