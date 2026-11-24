@@ -1,6 +1,5 @@
 package io.github.xkazm04.dp.ui.card
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,8 +29,12 @@ import com.pico.spatial.ui.design.Button
 import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Text
 import io.github.xkazm04.dp.contract.morning.CardTone
+import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
+import io.github.xkazm04.dp.state.Mood
+import io.github.xkazm04.dp.ui.common.GlimCaption
+import io.github.xkazm04.dp.ui.common.GlimLamp
 import io.github.xkazm04.dp.ui.common.LensGlyphIcon
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
@@ -41,21 +44,19 @@ import io.github.xkazm04.dp.ui.common.Type
 fun DecisionCard(modifier: Modifier = Modifier) {
     val site by BlueprintStore.site.collectAsState()
     val decided by BlueprintStore.decided.collectAsState()
+    val deferred by BlueprintStore.deferred.collectAsState()
+    val glim by BlueprintStore.glim.collectAsState()
     val s = site ?: return
-    val card = BlueprintStore.currentDecision(s, decided)
-    val waiting = s.decisionCards.count { it.decision!!.proposal !in decided }
-    val position = s.decisionCards.size - waiting + 1
+    val queue = s.queue(decided, deferred)
+    val card = queue.firstOrNull()
     val urgent = card?.tone == CardTone.BAD
     val edge = if (urgent) Palette.red else Palette.amber
 
-    Column(
-        modifier
-            .background(Brush.verticalGradient(listOf(Palette.paperHi, Palette.paper, Palette.paperLo)))
-    ) {
-        Box(Modifier.fillMaxWidth().height(4.dp).background(edge))
+    Column(modifier.background(Brush.verticalGradient(listOf(Palette.paperHi, Palette.paper, Palette.paperLo)))) {
+        Box(Modifier.fillMaxWidth().height(4.dp).background(if (card == null) Palette.mint else edge))
         Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 28.dp, top = 22.dp, bottom = 22.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                GlimMark()
+                GlimLamp(if (urgent) Mood.ALERT else Mood.IDLE)
                 Spacer(Modifier.size(14.dp))
                 Column {
                     Text("GLIM", fontSize = 18.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.em, color = Palette.inkHi)
@@ -65,19 +66,24 @@ fun DecisionCard(modifier: Modifier = Modifier) {
             Spacer(Modifier.height(20.dp))
             if (card == null) {
                 Text("The queue is clear. The swarm carries on with what you approved.", fontSize = 18.sp, fontFamily = Type.sans, color = Palette.ink)
+                Spacer(Modifier.height(16.dp))
+                Tally(decided)
+                Spacer(Modifier.weight(1f))
+                GlimCaption(glim, lamp = 28.dp, textSize = 14.sp)
                 return@Column
             }
             val d = card.decision!!
             val lens = s.openFindings.firstOrNull { it.id == d.proposal }?.lens?.let { s.lens(it) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 lens?.let { LensGlyphIcon(it.glyph, edge, 15.dp, heavy = urgent); Spacer(Modifier.width(8.dp)) }
+                val position = s.decisionCards.indexOf(card) + 1
                 val kicker = listOfNotNull("DECISION $position OF ${s.decisionCards.size}", lens?.name?.uppercase(), if (urgent) "STOP-SHIP" else null)
                 Text(kicker.joinToString("  ·  "), fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = edge)
             }
             Spacer(Modifier.height(8.dp))
             Text(card.headline, fontSize = 24.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
             s.roomOfCard(card)?.let { s.room(it)?.name }?.let {
-                Text("in ${it}", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.ink2)
+                Text("in $it", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.ink2)
             }
             Spacer(Modifier.height(10.dp))
             // The deck's first line repeats the queue position and room shown above, so the card starts at the second.
@@ -95,28 +101,56 @@ fun DecisionCard(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.weight(1f))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Button(onClick = { BlueprintStore.decide(card, Verdict.APPROVED) }, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text("Approve") }
-                Button(onClick = { BlueprintStore.decide(card, Verdict.DECLINED) }, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text("Decline") }
+            if (d.proposal in deferred) {
+                Text("DEFERRED  ·  BACK AGAIN", fontSize = 11.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
+                Spacer(Modifier.height(8.dp))
             }
+            Verdicts(card)
             Spacer(Modifier.height(10.dp))
             Text(
-                if (waiting > 1) "${waiting - 1} more behind it" else "The last one in the queue",
+                if (queue.size > 1) "${queue.size - 1} more behind it" else "The last one in the queue",
                 fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.06.em, color = Palette.ink3,
             )
         }
     }
 }
 
-/** Glim as the warm head of a drafting lamp: the one warm light in the scene. */
+/**
+ * The four answers to a decision. Approve and Decline are final; Defer sends it to the back of the queue; Hold parks it
+ * with the finding left open. Decline is always there and always free.
+ */
 @Composable
-fun GlimMark(size: Float = 44f) {
-    Canvas(Modifier.size(size.dp)) {
-        val r = this.size.minDimension / 2f
-        drawCircle(Brush.radialGradient(listOf(Palette.amber.copy(alpha = 0.55f), Color.Transparent), center, r), r, center)
-        drawCircle(Palette.amber, r * 0.42f, center)
-        drawCircle(Color(0xFFFFF1D6), r * 0.18f, center)
+fun Verdicts(card: MorningCard, modifier: Modifier = Modifier, oneRow: Boolean = false, onDecided: () -> Unit = {}) {
+    fun pick(v: Verdict) { BlueprintStore.decide(card, v); onDecided() }
+    if (oneRow) {
+        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Button(onClick = { pick(Verdict.APPROVED) }, modifier = Modifier.weight(1f)) { Text("Approve") }
+            Button(onClick = { pick(Verdict.DEFERRED) }, modifier = Modifier.weight(1f)) { Text("Defer") }
+            Button(onClick = { pick(Verdict.HELD) }, modifier = Modifier.weight(1f)) { Text("Hold") }
+            Button(onClick = { pick(Verdict.DECLINED) }, modifier = Modifier.weight(1f)) { Text("Decline") }
+        }
+        return
     }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { pick(Verdict.APPROVED) }, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text("Approve") }
+            Button(onClick = { pick(Verdict.DECLINED) }, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text("Decline") }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button(onClick = { pick(Verdict.DEFERRED) }, modifier = Modifier.weight(1f)) { Text("Defer") }
+            Button(onClick = { pick(Verdict.HELD) }, modifier = Modifier.weight(1f)) { Text("Hold") }
+        }
+    }
+}
+
+/** What you decided this session, by verdict. */
+@Composable
+fun Tally(decided: Map<String, Verdict>) {
+    fun n(v: Verdict) = decided.values.count { it == v }
+    Text(
+        "APPROVED ${n(Verdict.APPROVED)}  ·  HELD ${n(Verdict.HELD)}  ·  DECLINED ${n(Verdict.DECLINED)}",
+        fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2,
+    )
 }
 
 private fun tone(t: CardTone?): Color =

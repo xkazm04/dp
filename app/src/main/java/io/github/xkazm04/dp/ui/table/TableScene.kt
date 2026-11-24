@@ -92,7 +92,7 @@ class TableScene(private val site: Site, private val span: Float) {
     fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback) {
         for (room in site.rooms) {
             val e = rooms[room.id] ?: continue
-            val count = site.trouble(room.id, lens, decided)
+            val count = site.trouble(room.id, lens, decided, scan.revealed(lens))
             e.box.components[RiseComponent::class.java]?.target = MIN_RISE + maxRise * count / site.maxTrouble
             // Height carries the trouble; colour only marks the focused room.
             val focused = focus?.roomId == room.id

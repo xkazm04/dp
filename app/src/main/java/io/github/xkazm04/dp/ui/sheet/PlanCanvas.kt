@@ -39,6 +39,8 @@ import io.github.xkazm04.dp.contract.plan.PlanTileHealthValue as Health
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
+import io.github.xkazm04.dp.state.Focus
+import io.github.xkazm04.dp.state.ScanPlayback
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
 import io.github.xkazm04.dp.ui.common.grow
@@ -47,92 +49,124 @@ import io.github.xkazm04.dp.ui.common.lensGlyph
 /**
  * The plan as a drawing: walls as lit lines on navy paper, rooms as glass, features as fixtures whose fill shows their
  * stage. Health never fills anything; it shows as marks: a red cloud around a bad feature, amber ticks on a watched one.
- * Two zoom levels: the whole site (rooms with a ribbon of their features) and one room (its bays and features).
+ *
+ * Four levels, following [focus]: the whole site (rooms with a ribbon of their features), a wing (its rooms drawn with
+ * their fixtures, the other wings dimmed), a room (its bays and fixtures, large and named), and a feature (the room,
+ * with the feature selected; its sheet opens beside the plan). While a scan replays under the lens, readings appear
+ * only behind the scan line.
  */
 @Composable
 fun PlanCanvas(
     site: Site,
     lens: String,
-    roomId: String?,
-    tileId: String?,
+    focus: Focus?,
     decided: Map<String, Verdict>,
-    scanProgress: Float,
-    scanStarted: Boolean,
+    scan: ScanPlayback,
     modifier: Modifier,
 ) {
     val measurer = rememberTextMeasurer()
-    val target = roomId?.let { site.room(it)?.box } ?: PlanBox(0.0, 0.0, site.width, site.depth)
-    val pad = if (roomId == null) 60.0 else 24.0
+    val roomId = focus?.roomId
+    val wingId = focus?.wingId
+    val target = roomId?.let { site.room(it)?.box } ?: wingId?.let { site.wing(it)?.box } ?: PlanBox(0.0, 0.0, site.width, site.depth)
+    val pad = when { roomId != null -> 24.0; wingId != null -> 70.0; else -> 60.0 }
     val anim = tween<Float>(durationMillis = 450)
     val vx by animateFloatAsState((target.x - pad).toFloat(), anim, label = "vx")
     val vy by animateFloatAsState((target.y - pad).toFloat(), anim, label = "vy")
     val vw by animateFloatAsState((target.w + 2 * pad).toFloat(), anim, label = "vw")
     val vh by animateFloatAsState((target.h + 2 * pad).toFloat(), anim, label = "vh")
+    val revealed = scan.revealed(lens)
 
     Canvas(
         // Clipped: zoomed in, the neighbouring rooms extend past the canvas and would draw over the header.
-        modifier.clipToBounds().pointerInput(site, roomId) {
+        modifier.clipToBounds().pointerInput(site, focus) {
             detectTapGestures { pos ->
                 val v = View.fit(Size(size.width.toFloat(), size.height.toFloat()), Rect(vx, vy, vx + vw, vy + vh))
                 val wx = v.worldX(pos.x)
                 val wy = v.worldY(pos.y)
-                if (roomId != null) {
-                    val tile = site.tilesInRoom(roomId).firstOrNull { it.box.contains(wx, wy) }
-                    when {
-                        tile != null -> BlueprintStore.focusTile(tile.id)
-                        site.room(roomId)?.box?.contains(wx, wy) == true -> BlueprintStore.focusRoom(roomId)
-                        else -> BlueprintStore.focusRoom(site.rooms.firstOrNull { it.box.contains(wx, wy) }?.id)
+                val room = site.rooms.firstOrNull { it.box.contains(wx, wy) }
+                val wing = site.wings.firstOrNull { it.box.contains(wx, wy) }
+                when {
+                    // The whole site: a tap walks into a wing.
+                    wingId == null -> wing?.let { BlueprintStore.focusWing(it.id) }
+                    // A wing: a tap walks into a room; off the building, back out to the site.
+                    roomId == null -> when {
+                        room != null -> BlueprintStore.focusRoom(room.id)
+                        wing != null -> BlueprintStore.focusWing(wing.id)
+                        else -> BlueprintStore.focusSite()
                     }
-                } else {
-                    BlueprintStore.focusRoom(site.rooms.firstOrNull { it.box.contains(wx, wy) }?.id)
+                    // A room or a feature: a tap opens a feature, or moves to the room or wing tapped.
+                    else -> {
+                        val tile = site.tilesInRoom(roomId).firstOrNull { it.box.contains(wx, wy) }
+                        when {
+                            tile != null -> BlueprintStore.focusTile(tile.id)
+                            room != null -> BlueprintStore.focusRoom(room.id)
+                            wing != null -> BlueprintStore.focusWing(wing.id)
+                            else -> BlueprintStore.focusSite()
+                        }
+                    }
                 }
             }
         }
     ) {
         val v = View.fit(size, Rect(vx, vy, vx + vw, vy + vh))
-        val zoomed = roomId != null
         val pen = Pen(measurer)
 
         grid(v, site)
 
         site.wings.forEach { w ->
             val r = v.rect(w.box)
-            wall(r, (v.scale * 6f).coerceIn(1.6f, 4f), Palette.ink)
-            if (!zoomed) wingLabel(pen, w.letter, w.name, r)
+            val dim = wingId != null && w.id != wingId
+            wall(r, (v.scale * 6f).coerceIn(1.6f, 4f), if (dim) Palette.ink3 else Palette.ink)
+            if (roomId == null && !dim) wingLabel(pen, w.letter, w.name, r)
+            if (roomId == null && w.id == wingId) selection(r)
         }
 
         site.rooms.forEach { room ->
             val r = v.rect(room.box).deflate(3f)
-            val focused = room.id == roomId
-            val dim = zoomed && !focused
+            val inWing = wingId == null || room.parentId == wingId
+            val dim = if (roomId != null) room.id != roomId else !inWing
             glass(r, if (dim) 0.35f else 1f)
-            if (!zoomed) {
-                val count = site.trouble(room.id, lens, decided)
-                val labelBottom = roomLabel(pen, room.name, site.tilesInRoom(room.id).size, count, r)
-                ribbon(site, room.id, lens, r, labelBottom)
-                if (scanStarted) {
-                    val pins = site.findingsIn(room.id, lens, decided).count { site.swept(it.feature, scanProgress) }
-                    if (pins > 0) findingFlag(pen, Offset(r.right - 10f, r.top + 10f), pins)
+            when {
+                // Site level: label, counts and the ribbon of features.
+                wingId == null -> {
+                    val count = site.trouble(room.id, lens, decided, revealed)
+                    val labelBottom = roomLabel(pen, room.name, site.tilesInRoom(room.id).size, count, r)
+                    ribbon(site, room.id, lens, r, labelBottom, revealed)
+                    if (scan.started) {
+                        val pins = site.findingsIn(room.id, lens, decided).count { site.swept(it.feature, scan.progress) }
+                        if (pins > 0) findingFlag(pen, Offset(r.right - 10f, r.top + 10f), pins)
+                    }
                 }
-                if (focused) selection(r)
+                // Wing level: the wing's rooms with their bays and fixtures, the label in the room's top band.
+                roomId == null && inWing -> {
+                    roomLabel(pen, room.name, site.tilesInRoom(room.id).size, site.trouble(room.id, lens, decided, revealed), r, counts = false)
+                    roomDetail(pen, site, v, room.id, lens, null, decided, scan, revealed, named = false)
+                }
+                else -> Unit
             }
         }
 
-        if (zoomed) {
-            site.bays(roomId!!).forEach { bay ->
-                val r = v.rect(bay.box)
-                bayFrame(r)
-                site.tiles(bay.id).forEach { t -> fixture(pen, site, t, lens, v.rect(t.box).deflate(3f), t.id == tileId) }
-                bayTag(pen, bay.name, r)
-            }
-            if (scanStarted) {
-                site.findingsIn(roomId, lens, decided).filter { site.swept(it.feature, scanProgress) }
-                    .groupBy { it.feature }
-                    .forEach { (feature, list) -> site.tile(feature)?.let { t -> val tr = v.rect(t.box); findingFlag(pen, Offset(tr.right - 8f, tr.top - 4f), list.size) } }
-            }
-        }
+        if (roomId != null) roomDetail(pen, site, v, roomId, lens, focus.tileId, decided, scan, revealed)
 
-        if (scanStarted && scanProgress < 1f) scanLine(v.screenX(scanProgress * site.width.toFloat()))
+        if (scan.running) scanLine(v.screenX(scan.progress * site.width.toFloat()))
+    }
+}
+
+/** A room's bays and fixtures, and the findings the scan has reached in it. */
+private fun DrawScope.roomDetail(
+    pen: Pen, site: Site, v: View, roomId: String, lens: String, tileId: String?,
+    decided: Map<String, Verdict>, scan: ScanPlayback, revealed: Float, named: Boolean = true,
+) {
+    site.bays(roomId).forEach { bay ->
+        val r = v.rect(bay.box)
+        bayFrame(r)
+        site.tiles(bay.id).forEach { t -> fixture(pen, site, t, lens, v.rect(t.box).deflate(3f), t.id == tileId, revealed) }
+        if (named) bayTag(pen, bay.name, r)
+    }
+    if (scan.started) {
+        site.findingsIn(roomId, lens, decided).filter { site.swept(it.feature, scan.progress) }
+            .groupBy { it.feature }
+            .forEach { (feature, list) -> site.tile(feature)?.let { t -> val tr = v.rect(t.box); findingFlag(pen, Offset(tr.right - 8f, tr.top - 4f), list.size) } }
     }
 }
 
@@ -213,7 +247,7 @@ private fun DrawScope.scanLine(x: Float) {
  * At site zoom: one cell per feature in the room, in plan order, wrapped to the room's width. The cell's fill is its
  * stage; a red bar on top marks a bad feature under the lens, an amber bar a watched one.
  */
-private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, top: Float) {
+private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, top: Float, revealed: Float) {
     val cw = 18f; val ch = 28f; val gap = 5f
     val left = r.left + 12f
     val perRow = ((r.width - 24f + gap) / (cw + gap)).toInt().coerceAtLeast(1)
@@ -223,7 +257,7 @@ private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, 
         if (y + ch > r.bottom - 6f) return
         val cell = Rect(x, y, x + cw, y + ch)
         stage(cell, site.feature(t.id)?.stage, site.feature(t.id)?.progress, site.feature(t.id)?.rollout, fine = true)
-        when (site.health(t, lens)) {
+        when (if (site.swept(t.id, revealed)) site.health(t, lens) else Health.UNMEASURED) {
             Health.BAD -> drawRect(Palette.red, cell.topLeft, Size(cw, 3.5f))
             Health.WATCH -> drawRect(Palette.amber, cell.topLeft, Size(cw, 2.5f))
             else -> drawLine(Palette.glassEdge.copy(alpha = 0.7f), cell.topLeft, Offset(cell.right, cell.top), 1.2f)
@@ -232,16 +266,16 @@ private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, 
 }
 
 /** A feature at room zoom: stage fill, outline, health mark, the lens strip, its name and its stage word. */
-private fun DrawScope.fixture(pen: Pen, site: Site, t: PlanTile, lens: String, r: Rect, selected: Boolean) {
+private fun DrawScope.fixture(pen: Pen, site: Site, t: PlanTile, lens: String, r: Rect, selected: Boolean, revealed: Float) {
     val f = site.feature(t.id)
-    val h = site.health(t, lens)
+    val h = if (site.swept(t.id, revealed)) site.health(t, lens) else Health.UNMEASURED
     val faded = h == Health.NA && lens != "general"
     val a = if (faded) 0.35f else 1f
     stage(r, f?.stage, f?.progress, f?.rollout, fine = false, alpha = a)
     val dashed = f?.stage == FeatureStage.SPECIFIED || f?.stage == FeatureStage.IDEA
     drawRect(Palette.ink.copy(alpha = 0.9f * a), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) else null))
     healthMark(r, h)
-    lensStrip(site, t, lens, Offset(r.left + 8f, r.top + 10f), a)
+    if (site.swept(t.id, revealed)) lensStrip(site, t, lens, Offset(r.left + 8f, r.top + 10f), a)
     if (r.width > 90f && r.height > 50f) {
         // Name under the lens strip; the stage word sits clear of the bottom edge, and the name keeps to one line
         // when the fixture is too short for two lines and the stage word.
@@ -334,7 +368,7 @@ private fun DrawScope.lensStrip(site: Site, t: PlanTile, lens: String, at: Offse
     }
 }
 
-private fun stageWord(stage: FeatureStage, progress: Int?, rollout: Int?): String =
+internal fun stageWord(stage: FeatureStage, progress: Int?, rollout: Int?): String =
     when (stage) {
         FeatureStage.IDEA -> "IDEA"
         FeatureStage.SPECIFIED -> "SPECIFIED"
@@ -382,14 +416,14 @@ private fun DrawScope.wingLabel(pen: Pen, letter: String, name: String, r: Rect)
  * A room's name on a plate, in spaced capitals, and under it its counts: features, then "N in trouble" in red.
  * The counts show only when the room is tall enough for both lines. Returns the y below the label.
  */
-private fun DrawScope.roomLabel(pen: Pen, name: String, features: Int, trouble: Int, r: Rect): Float {
+private fun DrawScope.roomLabel(pen: Pen, name: String, features: Int, trouble: Int, r: Rect, counts: Boolean = true): Float {
     val maxW = r.width - 20f
     if (maxW < 24f) return r.top + 8f
     val title = pen.measure(AnnotatedString(name.uppercase()), maxW, pen.style(13.5f, Palette.inkHi, FontWeight.SemiBold, false, 0.05f), 2)
     drawRect(Palette.labelPlate.copy(alpha = 0.92f), Offset(r.left + 6f, r.top + 6f), Size(title.size.width + 10f, title.size.height + 4f))
     drawText(title, topLeft = Offset(r.left + 10f, r.top + 8f))
     var y = r.top + 8f + title.size.height + 4f
-    if (y + 22f < r.bottom) {
+    if (counts && y + 22f < r.bottom) {
         val counts = buildAnnotatedString {
             withStyle(SpanStyle(color = Palette.ink2)) { append("$features features") }
             if (trouble > 0) {

@@ -1,5 +1,6 @@
 package io.github.xkazm04.dp.ui.sheet
 
+import android.content.Context
 import android.os.Bundle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,6 +22,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,6 +41,9 @@ import io.github.xkazm04.dp.TABLE_ID
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
+import io.github.xkazm04.dp.state.Focus
+import io.github.xkazm04.dp.state.GlimLine
+import io.github.xkazm04.dp.ui.common.GlimCaption
 import io.github.xkazm04.dp.ui.common.LensGlyphIcon
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
@@ -45,7 +51,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The site sheet: the plan as a crisp 2D drawing in the planar window. Text lives here, where it is sharpest. A header
- * with the place and the lens, the lens picker, the plan, and a status line.
+ * with where you are and the lens, the lens picker, the plan with a panel beside it at wing and feature level, and Glim
+ * along the bottom with the counts, or the tour while it runs.
  */
 @Composable
 fun SiteSheet(modifier: Modifier = Modifier) {
@@ -54,8 +61,11 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     val focus by BlueprintStore.focus.collectAsState()
     val decided by BlueprintStore.decided.collectAsState()
     val scan by BlueprintStore.scan.collectAsState()
+    val glim by BlueprintStore.glim.collectAsState()
+    val tour by BlueprintStore.tour.collectAsState()
     val navigator = LocalSpatialNavigator.current
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val stageOpen by BlueprintStore.stageOpen.collectAsState()
     val s = site ?: return
 
@@ -68,39 +78,67 @@ fun SiteSheet(modifier: Modifier = Modifier) {
         }
     }
 
+    // The tour plays by itself on the first launch only; after that it waits under Tour.
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(TOURED, false)) {
+            prefs.edit().putBoolean(TOURED, true).apply()
+            BlueprintStore.startTour()
+        }
+    }
+
     Box(modifier.background(Brush.radialGradient(listOf(Palette.paperHi, Palette.paper, Palette.paperLo)))) {
         Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 24.dp, top = 22.dp, bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("KETTLE", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.sans, letterSpacing = 0.08.em, color = Palette.inkHi)
-                    val where = focus?.let { f -> s.room(f.roomId)?.name } ?: "Whole site"
-                    Text("${where.uppercase()}  ·  ${s.lens(lens).name.uppercase()} LENS", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2)
+                    Text(trail(s, focus, lens), fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2, maxLines = 1)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (focus != null) Button(onClick = { BlueprintStore.focusRoom(null) }) { Text("Site") }
-                    Button(onClick = { navigator.openWindowContainer(TABLE_ID, TABLE_ID, Bundle()) }) { Text("Light table") }
-                    Button(onClick = { BlueprintStore.runScan() }, enabled = !scan.running) { Text("Run scan") }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (focus != null) Button(onClick = { BlueprintStore.up() }) { Text("Up") }
+                    Button(onClick = { BlueprintStore.nextInTrouble() }) { Text("Next in trouble") }
+                    Button(onClick = { BlueprintStore.runScan() }, enabled = !scan.running) { Text("Scan") }
+                    Button(onClick = { navigator.openWindowContainer(TABLE_ID, TABLE_ID, Bundle()) }) { Text("Table") }
                     Button(onClick = { navigator.openWindowContainer(CARD_ID, CARD_ID, Bundle()) }) { Text("Decisions") }
                     Button(onClick = {
                         BlueprintStore.standupReset()
                         BlueprintStore.setStageOpen(true)
                         scope.launch { navigator.openStage(id = STAGE_ID, style = StageStyle.Full) }
                     }) { Text("Stand-up") }
+                    Button(onClick = { BlueprintStore.startTour() }, enabled = tour == null) { Text("Tour") }
                 }
             }
             Spacer(Modifier.height(14.dp))
             LensPicker(s, lens)
             Spacer(Modifier.height(10.dp))
-            PlanCanvas(s, lens, focus?.roomId, focus?.tileId, decided, scan.progress, scan.started, Modifier.weight(1f).fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            StatusLine(s, lens, focus?.roomId, decided)
+            Row(Modifier.weight(1f).fillMaxWidth()) {
+                PlanCanvas(s, lens, focus, decided, scan, Modifier.weight(1f).fillMaxHeight())
+                val f = focus
+                when {
+                    f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, Modifier.width(PANEL_W).fillMaxHeight()) }
+                    f != null && f.roomId == null -> { Spacer(Modifier.width(14.dp)); WingPanel(s, f.wingId, lens, decided, scan.revealed(lens), Modifier.width(PANEL_W).fillMaxHeight()) }
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            GlimBar(s, glim, tour, lens, focus, decided, scan.revealed(lens))
         }
     }
 }
 
+/** Where you are: site, wing, room and feature, then the lens. */
+private fun trail(s: Site, focus: Focus?, lens: String): String {
+    // At feature level the wing drops out, so the feature's name fits.
+    val parts = listOfNotNull(
+        if (focus?.tileId != null) null else focus?.let { s.wing(it.wingId)?.name } ?: "Whole site",
+        focus?.roomId?.let { s.room(it)?.name },
+        focus?.tileId?.let { s.tile(it)?.name },
+    )
+    return (parts + "${s.lens(lens).name} lens").joinToString("  ›  ") { it.uppercase() }
+}
+
 /**
  * Every lens, General first, as toggles carrying the lens's glyph and short code. Each announces itself to
- * accessibility as "<short> <name>", so it can be driven by name.
+ * accessibility by its name, so it can be driven by name.
  */
 @Composable
 private fun LensPicker(site: Site, lens: String) {
@@ -110,7 +148,7 @@ private fun LensPicker(site: Site, lens: String) {
             ToggleButton(
                 checked = on,
                 onCheckedChange = { BlueprintStore.setLens(l.id) },
-                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${l.short} ${l.name}" },
+                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "${l.name} lens" },
             ) {
                 LensGlyphIcon(l.glyph, if (on) Palette.accent else Palette.ink2, 16.dp, heavy = on)
                 Spacer(Modifier.width(6.dp))
@@ -120,17 +158,39 @@ private fun LensPicker(site: Site, lens: String) {
     }
 }
 
+/** Glim's latest line, and beside it the counts where you are, or the tour's controls while it runs. */
 @Composable
-private fun StatusLine(site: Site, lens: String, roomId: String?, decided: Map<String, Verdict>) {
-    val rooms = roomId?.let { listOfNotNull(site.room(it)) } ?: site.rooms
-    val trouble = rooms.sumOf { site.trouble(it.id, lens, decided) }
-    val findings = rooms.sumOf { site.findingsIn(it.id, lens, decided).size }
-    val waiting = site.decisionCards.count { it.decision!!.proposal !in decided }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text("$trouble features in trouble", fontSize = 15.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = if (trouble > 0) Palette.redText else Palette.ink2)
-        Spacer(Modifier.width(24.dp))
-        Text("$findings open findings", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.ink2)
-        Spacer(Modifier.width(24.dp))
-        Text("$waiting decisions wait for you", fontSize = 15.sp, fontFamily = Type.sans, fontWeight = FontWeight.Medium, color = if (waiting > 0) Palette.amber else Palette.ink2)
+private fun GlimBar(site: Site, glim: GlimLine, tour: Int?, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float) {
+    Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlimCaption(glim, Modifier.weight(1f))
+        Spacer(Modifier.width(20.dp))
+        if (tour != null) {
+            Text("TOUR  ${tour + 1} OF ${site.tour.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
+            Spacer(Modifier.width(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { BlueprintStore.tourStep(-1) }, enabled = tour > 0, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Previous tour step" }) { Text("Back") }
+                Button(onClick = { BlueprintStore.tourStep(1) }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Tour step forward" }) { Text(if (tour + 1 < site.tour.size) "Next" else "Done") }
+                Button(onClick = { BlueprintStore.endTour() }) { Text("End tour") }
+            }
+        } else {
+            Counts(site, lens, focus, decided, revealed)
+        }
     }
 }
+
+@Composable
+private fun Counts(site: Site, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float) {
+    val rooms = focus?.roomId?.let { listOfNotNull(site.room(it)) } ?: focus?.wingId?.let { site.roomsIn(it) } ?: site.rooms
+    val trouble = rooms.sumOf { site.trouble(it.id, lens, decided, revealed) }
+    val findings = rooms.sumOf { site.findingsIn(it.id, lens, decided).size }
+    val deferred by BlueprintStore.deferred.collectAsState()
+    val waiting = site.queue(decided, deferred).size
+    Column(horizontalAlignment = Alignment.End) {
+        Text("$trouble in trouble  ·  $findings findings", fontSize = 14.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = if (trouble > 0) Palette.redText else Palette.ink2)
+        Text(if (waiting > 0) "$waiting decisions wait for you" else "No decision waits", fontSize = 13.sp, fontFamily = Type.sans, color = if (waiting > 0) Palette.amber else Palette.ink2)
+    }
+}
+
+private val PANEL_W = 340.dp
+private const val PREFS = "dp"
+private const val TOURED = "toured"

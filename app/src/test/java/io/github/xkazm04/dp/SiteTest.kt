@@ -41,6 +41,41 @@ class SiteTest {
     }
 
     @Test
+    fun deferGoesToTheBackAndHoldLeavesTheQueue() {
+        val (a, b, c) = site.decisionCards.map { it.decision!!.proposal }
+        assertEquals(listOf(a, b, c), site.queue(emptyMap(), emptyList()).map { it.decision!!.proposal })
+        val deferredA = site.queue(mapOf(a to Verdict.DEFERRED), listOf(a)).map { it.decision!!.proposal }
+        assertEquals("a deferred decision comes up last", listOf(b, c, a), deferredA)
+        val held = site.queue(mapOf(b to Verdict.HELD), emptyList()).map { it.decision!!.proposal }
+        assertEquals("a held decision leaves the queue", listOf(a, c), held)
+        val room = site.roomOfCard(site.decisionCards[1])!!
+        assertEquals("holding clears nothing", site.trouble(room, "general", emptyMap()), site.trouble(room, "general", mapOf(b to Verdict.HELD)))
+    }
+
+    @Test
+    fun nextInTroubleWalksBadFirstAndSkipsWhatWasCleared() {
+        val first = site.nextInTrouble("security", null, emptyMap())!!
+        assertEquals("the walk starts with a bad feature", "BAD", site.reading(first, "security")!!.health.name)
+        var at: String? = null
+        val seen = mutableSetOf<String>()
+        repeat(site.bundle.baked.walk["security"]!!.size) { at = site.nextInTrouble("security", at, emptyMap()); seen += at!! }
+        assertEquals("the walk visits every feature in trouble once", site.bundle.baked.walk["security"]!!.toSet(), seen)
+        val card = site.decisionCards.first()
+        val cleared = site.featureOfCard(card)!!
+        val decided = mapOf(card.decision!!.proposal to Verdict.APPROVED)
+        var walk: String? = null
+        repeat(seen.size) { walk = site.nextInTrouble("security", walk, decided); assertTrue("$cleared was cleared", walk != cleared) }
+    }
+
+    @Test
+    fun theReplayRevealsTroubleBehindTheLine() {
+        val total = site.rooms.sumOf { site.trouble(it.id, "security", emptyMap()) }
+        assertEquals("nothing before the line moves", 0, site.rooms.sumOf { site.trouble(it.id, "security", emptyMap(), 0f) })
+        val half = site.rooms.sumOf { site.trouble(it.id, "security", emptyMap(), 0.5f) }
+        assertTrue("part of it halfway ($half of $total)", half in 1 until total)
+    }
+
+    @Test
     fun decidedFindingsLeaveThePins() {
         val card = site.decisionCards.first()
         val room = site.roomOfCard(card)!!

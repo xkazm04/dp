@@ -97,14 +97,15 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
             },
             attachments = {
                 AttachmentPanel(id = LABEL_ID) {
-                    val name = focus?.let { s.room(it.roomId)?.name }
+                    val roomId = focus?.roomId
+                    val name = roomId?.let { s.room(it)?.name }
                     if (name != null) {
                         Badge(
                             badgeColor = BadgeDefaults.badgeColors(backgroundColor = Palette.paper.copy(alpha = 0.85f), contentColor = Palette.ink),
                             radius = 28.dp,
                             contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
                         ) {
-                            Text("$name · ${s.trouble(focus!!.roomId, lens, decided)} in trouble", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            Text("$name · ${s.trouble(roomId!!, lens, decided, scan.revealed(lens))} in trouble", fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

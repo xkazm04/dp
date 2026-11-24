@@ -23,12 +23,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.EulerAngles
@@ -41,9 +41,16 @@ import com.pico.spatial.ui.foundation.dsl.unregisterSystem
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
 import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.app.LaunchActivity
+import io.github.xkazm04.dp.contract.morning.CardKind
+import io.github.xkazm04.dp.contract.morning.CardTone
 import io.github.xkazm04.dp.contract.morning.MorningCard
+import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
-import io.github.xkazm04.dp.ui.card.GlimMark
+import io.github.xkazm04.dp.state.Mood
+import io.github.xkazm04.dp.ui.card.Tally
+import io.github.xkazm04.dp.ui.card.Verdicts
+import io.github.xkazm04.dp.ui.common.GlimCaption
+import io.github.xkazm04.dp.ui.common.GlimLamp
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
 import io.github.xkazm04.dp.ui.table.RiseSystem
@@ -52,7 +59,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The stand-up stage: the room goes dark, a large table stands in front of the viewer, and Glim walks the morning deck
- * card by card on a panel just below eye height. Next, back, exit; exit returns to the same windows.
+ * card by card on a panel just below eye height. Decisions are answered on the deck itself. Next, back, exit; exit
+ * returns to the same windows.
  *
  * Stage space is metres with the origin on the floor under the viewer and +Z toward the viewer, so everything sits at
  * negative Z. Nothing is placed at the origin, or the viewer would stand inside it.
@@ -71,7 +79,9 @@ fun Standup() {
     var scene by remember { mutableStateOf<TableScene?>(null) }
 
     // Each card that names a place focuses it, so the big table shows what Glim is talking about.
-    LaunchedEffect(card.id) { s.roomOfCard(card)?.let { BlueprintStore.focusRoom(it) } }
+    LaunchedEffect(card.id) {
+        s.featureOfCard(card)?.let { BlueprintStore.focusTile(it) } ?: s.roomOfCard(card)?.let { BlueprintStore.focusRoom(it) }
+    }
 
     DisposableEffect(Unit) {
         registerSystem<RiseSystem>()
@@ -102,13 +112,14 @@ fun Standup() {
         },
         update = { _, _ -> scene?.apply(lens, focus, decided, scan) },
         attachments = {
-            AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample) }
+            AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample, decided) }
         },
     )
 }
 
 @Composable
-private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?) {
+private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, decided: Map<String, Verdict>) {
+    val glim by BlueprintStore.glim.collectAsState()
     val navigator = LocalSpatialNavigator.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -116,10 +127,10 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?) {
         Modifier.width(760.dp).clip(RoundedCornerShape(20.dp))
             .background(Brush.verticalGradient(listOf(Palette.paperHi, Palette.paper)))
             .border(1.dp, Palette.glassEdge.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
-            .padding(28.dp)
+            .padding(start = 28.dp, end = 28.dp, top = 22.dp, bottom = 22.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            GlimMark(36f)
+            GlimLamp(if (card.tone == CardTone.BAD) Mood.ALERT else Mood.SPEAKING, 36.dp)
             Spacer(Modifier.width(12.dp))
             Column {
                 Text("STAND-UP  ·  ${index + 1} OF $count", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2)
@@ -127,10 +138,25 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?) {
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text(card.headline, fontSize = 28.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
+        Text(card.headline, fontSize = 25.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
         Spacer(Modifier.height(8.dp))
-        card.lines.forEach { Text(it.text, fontSize = 18.sp, fontFamily = Type.sans, color = if (it.tone?.name == "BAD") Palette.redText else if (it.tone?.name == "WARN") Palette.amber else Palette.ink) }
-        Spacer(Modifier.height(20.dp))
+        card.lines.forEach { Text(it.text, fontSize = 16.sp, fontFamily = Type.sans, color = if (it.tone == CardTone.BAD) Palette.redText else if (it.tone == CardTone.WARN) Palette.amber else Palette.ink) }
+
+        // A decision is answered here with the same four verdicts as the card, and the deck moves on. One already
+        // settled shows its verdict instead. The closing card tallies the morning.
+        card.decision?.let { d ->
+            Spacer(Modifier.height(12.dp))
+            val verdict = decided[d.proposal]
+            if (verdict == null || verdict == Verdict.DEFERRED) {
+                Verdicts(card, oneRow = true, onDecided = { BlueprintStore.standupStep(1, count) })
+            } else {
+                Text("YOU ${verdict.name} THIS ONE", fontSize = 13.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = if (verdict == Verdict.APPROVED) Palette.mint else Palette.ink2)
+            }
+        }
+        if (card.kind == CardKind.CLOSE) { Spacer(Modifier.height(12.dp)); Tally(decided) }
+        Spacer(Modifier.height(12.dp))
+        GlimCaption(glim, lamp = 26.dp, textSize = 15.sp)
+        Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Button(onClick = { BlueprintStore.standupStep(-1, count) }, enabled = index > 0) { Text("Back") }
             Button(onClick = { BlueprintStore.standupStep(1, count) }, enabled = index < count - 1) { Text("Next") }
@@ -168,5 +194,5 @@ private val TABLE_AT = Vector3(0f, 1.2f, -2.0f)
 private const val TABLE_TILT = 20f
 
 /** The deck: a lectern 0.75 m ahead, below the line of sight to the table, tipped back to face the eye. */
-private val DECK_AT = Vector3(0f, 1.37f, -0.75f)
-private const val DECK_TILT = -25f
+private val DECK_AT = Vector3(0f, 1.28f, -0.72f)
+private const val DECK_TILT = -32f

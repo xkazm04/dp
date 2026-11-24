@@ -1,6 +1,8 @@
 package io.github.xkazm04.dp.state
 
 import android.content.Context
+import io.github.xkazm04.dp.contract.bake.ReadingHealth
+import io.github.xkazm04.dp.contract.bake.TourPlaceKind
 import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.data.KettleBundle
 import io.github.xkazm04.dp.model.Site
@@ -16,14 +18,27 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** The one place every container reads and writes: one focus, one lens, one decision queue, one playback clock. */
-data class Focus(val roomId: String, val tileId: String? = null)
+/**
+ * Where you are in the building. Four levels: the whole site (null), a wing, a room in it, and a feature in that room,
+ * which opens its sheet.
+ */
+data class Focus(val wingId: String, val roomId: String? = null, val tileId: String? = null)
 
-/** The sample scan replayed: the line sweeps left to right; pins rise behind it. */
-data class ScanPlayback(val progress: Float = 0f, val running: Boolean = false) {
+/** The sample scan replayed under one lens: the line sweeps left to right, and trouble shows up behind it. */
+data class ScanPlayback(val progress: Float = 0f, val running: Boolean = false, val lens: String = "general") {
     val started: Boolean get() = running || progress > 0f
+
+    /** How far the readings are revealed under [lens]: all of them, unless a scan under that lens is running. */
+    fun revealed(lens: String): Float = if (running && lens == this.lens) progress else 1f
 }
 
+/** Glim's state, which the lamp shows: resting, reading the site, talking, or warning. */
+enum class Mood { IDLE, SCANNING, SPEAKING, ALERT }
+
+/** One line from Glim. [seq] tells two equal lines apart, so saying the same thing twice still shows. */
+data class GlimLine(val text: String, val mood: Mood, val seq: Int = 0)
+
+/** The one place every container reads and writes: one focus, one lens, one decision queue, one playback clock. */
 object BlueprintStore {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -39,11 +54,22 @@ object BlueprintStore {
     private val _decided = MutableStateFlow<Map<String, Verdict>>(emptyMap())
     val decided: StateFlow<Map<String, Verdict>> = _decided.asStateFlow()
 
+    /** Deferred proposals, in the order they were deferred: the back of the queue. */
+    private val _deferred = MutableStateFlow<List<String>>(emptyList())
+    val deferred: StateFlow<List<String>> = _deferred.asStateFlow()
+
     private val _scan = MutableStateFlow(ScanPlayback())
     val scan: StateFlow<ScanPlayback> = _scan.asStateFlow()
 
     private val _standup = MutableStateFlow(0)
     val standup: StateFlow<Int> = _standup.asStateFlow()
+
+    private val _glim = MutableStateFlow(GlimLine("", Mood.IDLE))
+    val glim: StateFlow<GlimLine> = _glim.asStateFlow()
+
+    /** The tour step on show, or null when no tour runs. */
+    private val _tour = MutableStateFlow<Int?>(null)
+    val tour: StateFlow<Int?> = _tour.asStateFlow()
 
     /** True while the stand-up stage is open; the windows hide for it and come back when it closes. */
     private val _stageOpen = MutableStateFlow(false)
@@ -61,7 +87,11 @@ object BlueprintStore {
 
     /** Loads the bundled sample once per process. Every container calls it; only the first call reads. */
     fun init(context: Context) {
-        if (_site.value == null) _site.value = Site(KettleBundle.load(context.applicationContext.assets))
+        if (_site.value == null) {
+            val site = Site(KettleBundle.load(context.applicationContext.assets))
+            _site.value = site
+            _glim.value = GlimLine(site.glim.lens["general"].orEmpty(), Mood.IDLE)
+        }
     }
 
     /** For tests: start from a parsed bundle and a clean state. */
@@ -71,41 +101,147 @@ object BlueprintStore {
         _lens.value = "general"
         _focus.value = null
         _decided.value = emptyMap()
+        _deferred.value = emptyList()
         _scan.value = ScanPlayback()
         _standup.value = 0
+        _tour.value = null
+        _glim.value = GlimLine(site?.glim?.lens?.get("general").orEmpty(), Mood.IDLE)
     }
 
-    fun setLens(id: String) { _lens.value = id }
+    private fun say(text: String, mood: Mood = Mood.SPEAKING) {
+        if (text.isNotBlank()) _glim.update { GlimLine(text, mood, it.seq + 1) }
+    }
 
-    fun focusRoom(roomId: String?) { _focus.value = roomId?.let { Focus(it) } }
+    // ---- Lens and place ----------------------------------------------------------------------------------------------
+
+    fun setLens(id: String) {
+        _lens.value = id
+        _site.value?.glim?.lens?.get(id)?.let { say(it) }
+    }
+
+    fun focusSite() { _focus.value = null }
+
+    fun focusWing(wingId: String) { _focus.value = Focus(wingId) }
+
+    fun focusRoom(roomId: String?) {
+        val wing = roomId?.let { _site.value?.wingOfRoom(it) }
+        _focus.value = if (roomId == null || wing == null) null else Focus(wing, roomId)
+    }
 
     fun focusTile(tileId: String) {
-        val room = _site.value?.roomOfTile(tileId) ?: return
-        _focus.value = Focus(room, tileId)
+        val s = _site.value ?: return
+        val room = s.roomOfTile(tileId) ?: return
+        _focus.value = Focus(s.wingOfRoom(room) ?: return, room, tileId)
     }
 
-    /** The decision the card shows: the first in deck order not yet answered. */
-    fun currentDecision(site: Site?, decided: Map<String, Verdict>): MorningCard? =
-        site?.decisionCards?.firstOrNull { it.decision!!.proposal !in decided }
-
-    fun decide(card: MorningCard, verdict: Verdict) {
-        val proposal = card.decision?.proposal ?: return
-        _decided.update { it + (proposal to verdict) }
-        _site.value?.roomOfCard(card)?.let { room ->
-            _focus.value = Focus(room, card.place?.target?.id?.takeIf { _site.value?.tile(it) != null })
-        }
-    }
-
-    fun runScan(durationMs: Long = 6000L) {
-        scanJob?.cancel()
-        scanJob = scope.launch {
-            val frames = 120
-            for (i in 0..frames) {
-                _scan.value = ScanPlayback(progress = i / frames.toFloat(), running = i < frames)
-                delay(durationMs / frames)
+    /** One level up: feature to room, room to wing, wing to the whole site. */
+    fun up() {
+        _focus.update { f ->
+            when {
+                f == null -> null
+                f.tileId != null -> f.copy(tileId = null)
+                f.roomId != null -> Focus(f.wingId)
+                else -> null
             }
         }
     }
+
+    /** Walks to the next feature in trouble under the lens, and has Glim say why it is there. */
+    fun nextInTrouble() {
+        val s = _site.value ?: return
+        val lens = _lens.value
+        val next = s.nextInTrouble(lens, _focus.value?.tileId, _decided.value)
+        if (next == null) {
+            say("Nothing is left in trouble under ${s.lens(lens).name}.")
+            return
+        }
+        focusTile(next)
+        val r = s.reading(next, lens)
+        val where = s.roomOfTile(next)?.let { s.room(it)?.name }
+        say(listOfNotNull(s.tile(next)?.name, where).joinToString(", ") + ": " + (r?.why ?: "in trouble") + ".",
+            if (r?.health == ReadingHealth.BAD) Mood.ALERT else Mood.SPEAKING)
+    }
+
+    // ---- Decisions ---------------------------------------------------------------------------------------------------
+
+    /** The decision the card shows: the first still in the queue. */
+    fun currentDecision(site: Site?, decided: Map<String, Verdict>, deferred: List<String> = _deferred.value): MorningCard? =
+        site?.queue(decided, deferred)?.firstOrNull()
+
+    fun decide(card: MorningCard, verdict: Verdict) {
+        val s = _site.value ?: return
+        val proposal = card.decision?.proposal ?: return
+        _decided.update { it + (proposal to verdict) }
+        _deferred.update { d -> if (verdict == Verdict.DEFERRED) d - proposal + proposal else d - proposal }
+        s.featureOfCard(card)?.let { focusTile(it) } ?: s.roomOfCard(card)?.let { focusRoom(it) }
+        s.glim.decide[proposal]?.let { lines ->
+            say(when (verdict) {
+                Verdict.APPROVED -> lines.approve
+                Verdict.DECLINED -> lines.decline
+                Verdict.DEFERRED -> lines.defer
+                Verdict.HELD -> lines.hold
+            })
+        }
+    }
+
+    // ---- Scan replay -------------------------------------------------------------------------------------------------
+
+    /**
+     * Replays the sample scan under the current lens. The line sweeps left to right; trouble appears behind it, and Glim
+     * names each bad feature as the line reaches it.
+     */
+    fun runScan(durationMs: Long = 8000L) {
+        val s = _site.value ?: return
+        val lens = _lens.value
+        scanJob?.cancel()
+        scanJob = scope.launch {
+            s.glim.scan[lens]?.let { say(it.start, Mood.SCANNING) }
+            val bad = s.replay(lens).filter { s.reading(it, lens)?.health == ReadingHealth.BAD && !s.cleared(it, lens, _decided.value) }
+            var told = 0
+            val frames = 160
+            for (i in 0..frames) {
+                val p = i / frames.toFloat()
+                _scan.value = ScanPlayback(progress = p, running = i < frames, lens = lens)
+                while (told < bad.size && s.swept(bad[told], p)) {
+                    val id = bad[told++]
+                    say("${s.tile(id)?.name}: ${s.reading(id, lens)?.why}.", Mood.ALERT)
+                }
+                delay(durationMs / frames)
+            }
+            s.glim.scan[lens]?.let { say(it.done) }
+        }
+    }
+
+    // ---- Tour --------------------------------------------------------------------------------------------------------
+
+    fun startTour() = showTour(0)
+
+    fun tourStep(delta: Int) {
+        val i = _tour.value ?: return
+        val n = _site.value?.tour?.size ?: 0
+        if (i + delta in 0 until n) showTour(i + delta) else endTour()
+    }
+
+    fun endTour() {
+        _tour.value = null
+        say("That is the tour. Tap anything; the tour is under Tour when you want it again.", Mood.IDLE)
+    }
+
+    private fun showTour(i: Int) {
+        val s = _site.value ?: return
+        val step = s.tour.getOrNull(i) ?: return
+        _tour.value = i
+        _lens.value = step.lens
+        when (step.place.kind) {
+            TourPlaceKind.SITE -> focusSite()
+            TourPlaceKind.WING -> focusWing(step.place.id!!)
+            TourPlaceKind.ROOM -> focusRoom(step.place.id)
+            TourPlaceKind.FEATURE -> focusTile(step.place.id!!)
+        }
+        say(step.say)
+    }
+
+    // ---- Stand-up ----------------------------------------------------------------------------------------------------
 
     fun standupStep(delta: Int, count: Int) { _standup.update { (it + delta).coerceIn(0, (count - 1).coerceAtLeast(0)) } }
 

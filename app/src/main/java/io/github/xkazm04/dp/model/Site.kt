@@ -1,6 +1,9 @@
 package io.github.xkazm04.dp.model
 
+import io.github.xkazm04.dp.contract.bake.Dependency
 import io.github.xkazm04.dp.contract.bake.Feature
+import io.github.xkazm04.dp.contract.bake.Reading
+import io.github.xkazm04.dp.contract.bake.TourStep
 import io.github.xkazm04.dp.contract.bake.Lens
 import io.github.xkazm04.dp.contract.morning.CardKind
 import io.github.xkazm04.dp.contract.morning.MorningCard
@@ -13,7 +16,16 @@ import io.github.xkazm04.dp.contract.scan.Proposal
 import io.github.xkazm04.dp.contract.scan.ProposalStatus
 import io.github.xkazm04.dp.data.KettleBundle
 
-enum class Verdict { APPROVED, DECLINED }
+/**
+ * What you said to a decision. Approve and Decline are final. Defer sends it to the back of the queue; Hold parks it out
+ * of the queue, leaving the finding open. Only an approval clears trouble.
+ */
+enum class Verdict {
+    APPROVED, DECLINED, DEFERRED, HELD;
+
+    /** Whether the decision has left the queue for good. */
+    val settled: Boolean get() = this != DEFERRED
+}
 
 /**
  * Lookups over the bundle. It indexes and counts; every reading and every rule result (what is in trouble, what an
@@ -49,11 +61,44 @@ class Site(val bundle: KettleBundle) {
     fun tilesInRoom(roomId: String): List<PlanTile> = bays(roomId).flatMap { tiles(it.id) }
     fun tile(id: String): PlanTile? = tileById[id]
     fun roomOfTile(tileId: String): String? = tileById[tileId]?.let { roomOfBay[it.parentId] }
+    fun bayOfTile(tileId: String): PlanBay? = tileById[tileId]?.let { t -> plan.bays.firstOrNull { it.id == t.parentId } }
+    fun wingOfRoom(roomId: String): String? = roomById[roomId]?.parentId
+    fun roomsIn(wingId: String): List<PlanRoom> = rooms.filter { it.parentId == wingId }
 
     fun health(tile: PlanTile, lens: String): Health = if (lens == "general") tile.general else tile.health[lens] ?: Health.NA
 
     /** A feature's stage and scan position, as baked. */
     fun feature(id: String): Feature? = baked.features[id]
+
+    /** Why a feature is in trouble under a lens, and what would clear it; null when it is not in trouble there. */
+    fun reading(featureId: String, lens: String): Reading? = baked.readings[featureId]?.get(lens)
+
+    /** What a feature needs, and what needs it. */
+    fun depends(featureId: String): Dependency = baked.depends[featureId] ?: NO_DEPENDENCY
+
+    /** The tour, as baked. */
+    val tour: List<TourStep> = baked.tour
+
+    /** Glim's lines, as baked. */
+    val glim = baked.glim
+
+    /** Under a lens, the features in trouble in the order the scan line reaches them. */
+    fun replay(lens: String): List<String> = baked.replay[lens].orEmpty()
+
+    /** Whether an approved decision has cleared the feature under the lens. */
+    fun cleared(featureId: String, lens: String, decided: Map<String, Verdict>): Boolean =
+        decided.any { (p, v) -> v == Verdict.APPROVED && baked.clears[p]?.let { it.feature == featureId && lens in it.lenses } == true }
+
+    /**
+     * The next feature in trouble under the lens after [current], in the baked walk (bad first, then watch), skipping
+     * what an approval cleared. Wraps around; null when nothing is left.
+     */
+    fun nextInTrouble(lens: String, current: String?, decided: Map<String, Verdict>): String? {
+        val walk = baked.walk[lens].orEmpty().filter { !cleared(it, lens, decided) }
+        if (walk.isEmpty()) return null
+        val i = walk.indexOf(current)
+        return walk[(i + 1) % walk.size]
+    }
 
     /** Whether the scan line, at [progress] (0 to 1), has reached the feature yet. */
     fun swept(featureId: String, progress: Float): Boolean = (baked.features[featureId]?.sweepAt ?: 1.0) <= progress
@@ -70,8 +115,8 @@ class Site(val bundle: KettleBundle) {
      * Room height: the room's baked trouble list under the lens, less the features an approved decision cleared there.
      * Which features an approval clears, and under which lenses, is baked; this only counts.
      */
-    fun trouble(roomId: String, lens: String, decided: Map<String, Verdict>): Int {
-        val list = baked.trouble[lens]?.get(roomId).orEmpty()
+    fun trouble(roomId: String, lens: String, decided: Map<String, Verdict>, scanned: Float = 1f): Int {
+        val list = baked.trouble[lens]?.get(roomId).orEmpty().let { l -> if (scanned >= 1f) l else l.filter { swept(it, scanned) } }
         if (decided.isEmpty()) return list.size
         val cleared = decided.filterValues { it == Verdict.APPROVED }.keys
             .mapNotNull { baked.clears[it] }
@@ -88,4 +133,19 @@ class Site(val bundle: KettleBundle) {
     val decisionCards: List<MorningCard> = bundle.morning.cards.filter { it.kind == CardKind.DECISION && it.decision != null }
 
     fun roomOfCard(card: MorningCard): String? = card.place?.target?.id?.let { roomOfTile(it) ?: room(it)?.id }
+
+    /** The feature a card is about, when it names one. */
+    fun featureOfCard(card: MorningCard): String? = card.place?.target?.id?.takeIf { tile(it) != null }
+
+    /**
+     * The decisions still in the queue, in the order they come up: deck order, except that deferred ones go to the back
+     * in the order they were deferred. Approved, declined and held ones have left.
+     */
+    fun queue(decided: Map<String, Verdict>, deferred: List<String>): List<MorningCard> =
+        decisionCards.filter { decided[it.decision!!.proposal]?.settled != true }
+            .sortedBy { deferred.indexOf(it.decision!!.proposal) }
+
+    private companion object {
+        val NO_DEPENDENCY = Dependency(on = emptyList(), by = emptyList())
+    }
 }
