@@ -85,7 +85,7 @@ fun WingPanel(site: Site, wingId: String, lens: String, decided: Map<String, Ver
  * lens at a glance, and what it depends on and what depends on it. Every place named is a way in.
  */
 @Composable
-fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, Verdict>, modifier: Modifier = Modifier) {
+fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, Verdict>, revealed: Float, modifier: Modifier = Modifier) {
     val tile = site.tile(tileId) ?: return
     val f = site.feature(tileId)
     val room = site.roomOfTile(tileId)?.let { site.room(it) }
@@ -94,6 +94,8 @@ fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, 
     val health = site.health(tile, lens)
     val reading = site.reading(tileId, lens)
     val cleared = site.cleared(tileId, lens, decided)
+    // While a scan replays under this lens, the reading waits for the line, as it does on the plan.
+    val read = site.swept(tileId, revealed)
     SidePanel(modifier) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
             Kicker(listOfNotNull("FEATURE", bay?.name?.uppercase(), room?.name?.uppercase()).joinToString("  ·  "))
@@ -104,10 +106,11 @@ fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 LensGlyphIcon(l.glyph, Palette.mark(health), 16.dp, heavy = health == Health.BAD)
                 Spacer(Modifier.width(8.dp))
-                Kicker("UNDER ${l.name.uppercase()}  ·  ${word(health)}", color = if (cleared) Palette.mint else Palette.mark(health))
+                Kicker("UNDER ${l.name.uppercase()}  ·  ${if (read) word(health) else "SCANNING"}", color = if (!read) Palette.scan else if (cleared) Palette.mint else Palette.mark(health))
             }
             Spacer(Modifier.height(6.dp))
             when {
+                !read -> Text("The scan line has not reached it yet.", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.ink2)
                 cleared -> Text("Cleared by your approval. It leaves trouble once the swarm has built it.", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.mint)
                 reading != null -> Why(reading)
                 health == Health.GOOD -> Text("Reads good.", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.ink)
@@ -118,8 +121,8 @@ fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, 
             Kicker("EVERY LENS")
             Spacer(Modifier.height(4.dp))
             site.lenses.forEach { each ->
-                val h = site.health(tile, each.id)
                 val on = each.id == lens
+                val h = if (on && !read) Health.UNMEASURED else site.health(tile, each.id)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp))
                         .background(if (on) Palette.accent.copy(alpha = 0.10f) else Color.Transparent)

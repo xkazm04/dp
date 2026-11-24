@@ -95,7 +95,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                     Text(trail(s, focus, lens), fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2, maxLines = 1)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (focus != null) Button(onClick = { BlueprintStore.up() }) { Text("Up") }
+                    if (focus != null) Button(onClick = { BlueprintStore.up() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Zoom out" }) { Text("Up") }
                     Button(onClick = { BlueprintStore.nextInTrouble() }) { Text("Next in trouble") }
                     Button(onClick = { BlueprintStore.runScan() }, enabled = !scan.running) { Text("Scan") }
                     Button(onClick = { navigator.openWindowContainer(TABLE_ID, TABLE_ID, Bundle()) }) { Text("Table") }
@@ -115,7 +115,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 PlanCanvas(s, lens, focus, decided, scan, Modifier.weight(1f).fillMaxHeight())
                 val f = focus
                 when {
-                    f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, Modifier.width(PANEL_W).fillMaxHeight()) }
+                    f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, scan.revealed(lens), Modifier.width(PANEL_W).fillMaxHeight()) }
                     f != null && f.roomId == null -> { Spacer(Modifier.width(14.dp)); WingPanel(s, f.wingId, lens, decided, scan.revealed(lens), Modifier.width(PANEL_W).fillMaxHeight()) }
                 }
             }
@@ -125,14 +125,16 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     }
 }
 
-/** Where you are: site, wing, room and feature, then the lens. */
+/**
+ * Where you are, then the lens: the whole site, a wing, wing and room, or (at feature level, where the feature sheet
+ * names its bay and room) the feature alone, so the line fits beside the buttons.
+ */
 private fun trail(s: Site, focus: Focus?, lens: String): String {
-    // At feature level the wing drops out, so the feature's name fits.
-    val parts = listOfNotNull(
-        if (focus?.tileId != null) null else focus?.let { s.wing(it.wingId)?.name } ?: "Whole site",
-        focus?.roomId?.let { s.room(it)?.name },
-        focus?.tileId?.let { s.tile(it)?.name },
-    )
+    val parts = when {
+        focus == null -> listOf("Whole site")
+        focus.tileId != null -> listOfNotNull(s.tile(focus.tileId)?.name)
+        else -> listOfNotNull(s.wing(focus.wingId)?.name, focus.roomId?.let { s.room(it)?.name })
+    }
     return (parts + "${s.lens(lens).name} lens").joinToString("  ›  ") { it.uppercase() }
 }
 

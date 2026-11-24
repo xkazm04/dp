@@ -4,8 +4,15 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
@@ -69,18 +76,35 @@ fun PlanCanvas(
     val wingId = focus?.wingId
     val target = roomId?.let { site.room(it)?.box } ?: wingId?.let { site.wing(it)?.box } ?: PlanBox(0.0, 0.0, site.width, site.depth)
     val pad = when { roomId != null -> 24.0; wingId != null -> 70.0; else -> 60.0 }
+    var canvas by remember { mutableStateOf(Size.Zero) }
+    val fullW = (target.w + 2 * pad).toFloat()
+    val fullH = (target.h + 2 * pad).toFloat()
+    // A wing is tall and the sheet is wide, so fitting the whole wing would barely enlarge it. At wing level the view
+    // fits the wing's width instead (at most WING_ZOOM times the whole-wing fit) and the plan scrolls up and down.
+    val wingLevel = wingId != null && roomId == null && canvas.width > 0f
+    val fitBoth = if (canvas.width > 0f) minOf(canvas.width / fullW, canvas.height / fullH) else 1f
+    val scale = if (wingLevel) minOf(canvas.width / fullW, fitBoth * WING_ZOOM).coerceAtLeast(fitBoth) else fitBoth
+    val viewW = if (wingLevel) canvas.width / scale else fullW
+    val viewH = if (wingLevel) canvas.height / scale else fullH
+    val maxPan = if (wingLevel) (fullH - viewH).coerceAtLeast(0f) else 0f
+    var pan by remember(wingId, roomId) { mutableFloatStateOf(0f) }
+    val panLimit by rememberUpdatedState(maxPan)
     val anim = tween<Float>(durationMillis = 450)
-    val vx by animateFloatAsState((target.x - pad).toFloat(), anim, label = "vx")
+    val vx by animateFloatAsState((target.x + target.w / 2).toFloat() - viewW / 2, anim, label = "vx")
     val vy by animateFloatAsState((target.y - pad).toFloat(), anim, label = "vy")
-    val vw by animateFloatAsState((target.w + 2 * pad).toFloat(), anim, label = "vw")
-    val vh by animateFloatAsState((target.h + 2 * pad).toFloat(), anim, label = "vh")
+    val vw by animateFloatAsState(viewW, anim, label = "vw")
+    val vh by animateFloatAsState(viewH, anim, label = "vh")
     val revealed = scan.revealed(lens)
 
     Canvas(
         // Clipped: zoomed in, the neighbouring rooms extend past the canvas and would draw over the header.
-        modifier.clipToBounds().pointerInput(site, focus) {
+        modifier.clipToBounds().onSizeChanged { canvas = Size(it.width.toFloat(), it.height.toFloat()) }
+            .pointerInput(wingId, roomId) {
+                detectVerticalDragGestures { _, dy -> pan = (pan - dy * vh / size.height).coerceIn(0f, panLimit) }
+            }
+            .pointerInput(site, focus) {
             detectTapGestures { pos ->
-                val v = View.fit(Size(size.width.toFloat(), size.height.toFloat()), Rect(vx, vy, vx + vw, vy + vh))
+                val v = View.fit(Size(size.width.toFloat(), size.height.toFloat()), Rect(vx, vy + pan, vx + vw, vy + pan + vh))
                 val wx = v.worldX(pos.x)
                 val wy = v.worldY(pos.y)
                 val room = site.rooms.firstOrNull { it.box.contains(wx, wy) }
@@ -108,7 +132,7 @@ fun PlanCanvas(
             }
         }
     ) {
-        val v = View.fit(size, Rect(vx, vy, vx + vw, vy + vh))
+        val v = View.fit(size, Rect(vx, vy + pan, vx + vw, vy + pan + vh))
         val pen = Pen(measurer)
 
         grid(v, site)
@@ -140,7 +164,7 @@ fun PlanCanvas(
                 // Wing level: the wing's rooms with their bays and fixtures, the label in the room's top band.
                 roomId == null && inWing -> {
                     roomLabel(pen, room.name, site.tilesInRoom(room.id).size, site.trouble(room.id, lens, decided, revealed), r, counts = false)
-                    roomDetail(pen, site, v, room.id, lens, null, decided, scan, revealed, named = false)
+                    roomDetail(pen, site, v, room.id, lens, null, decided, scan, revealed)
                 }
                 else -> Unit
             }
@@ -149,7 +173,19 @@ fun PlanCanvas(
         if (roomId != null) roomDetail(pen, site, v, roomId, lens, focus.tileId, decided, scan, revealed)
 
         if (scan.running) scanLine(v.screenX(scan.progress * site.width.toFloat()))
+        if (maxPan > 0f) scrollBar(pan / maxPan, vh / (maxPan + vh))
     }
+}
+
+/** How much closer than a whole-wing fit the wing level may come. */
+private const val WING_ZOOM = 2.4f
+
+/** A thin bar on the right edge: where the view is in a plan taller than the canvas. Drag the plan to move it. */
+private fun DrawScope.scrollBar(at: Float, share: Float) {
+    val track = Rect(size.width - 8f, 10f, size.width - 4f, size.height - 10f)
+    drawRoundRect(Palette.ink.copy(alpha = 0.12f), track.topLeft, track.size, androidx.compose.ui.geometry.CornerRadius(2f))
+    val h = (track.height * share).coerceAtLeast(30f)
+    drawRoundRect(Palette.accent.copy(alpha = 0.7f), Offset(track.left, track.top + (track.height - h) * at), Size(track.width, h), androidx.compose.ui.geometry.CornerRadius(2f))
 }
 
 /** A room's bays and fixtures, and the findings the scan has reached in it. */
@@ -279,8 +315,10 @@ private fun DrawScope.fixture(pen: Pen, site: Site, t: PlanTile, lens: String, r
     if (r.width > 90f && r.height > 50f) {
         // Name under the lens strip; the stage word sits clear of the bottom edge, and the name keeps to one line
         // when the fixture is too short for two lines and the stage word.
+        // As many name lines (up to two) as fit between the lens strip and the stage word.
         val stageH = 26f
-        val nameLines = if (r.height > 120f) 2 else 1
+        val lineH = 15.sp.toPx() * 1.25f
+        val nameLines = ((r.height - 20f - (if (r.height > 76f) stageH else 6f)) / lineH).toInt().coerceIn(1, 2)
         text(pen, t.name, Offset(r.left + 8f, r.top + 20f), r.width - 16f, 15f, Palette.inkHi.copy(alpha = a), FontWeight.Medium, lines = nameLines)
         if (r.height > 76f) f?.let { text(pen, stageWord(it.stage, it.progress, it.rollout), Offset(r.left + 8f, r.bottom - stageH), r.width - 16f, 10.5f, Palette.ink2.copy(alpha = a), mono = true, tracking = 0.08f) }
     }
