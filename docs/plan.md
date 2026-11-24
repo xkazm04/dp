@@ -25,7 +25,7 @@ submit 2027-01-29, deadline 2027-02-01 21:00 Prague.
 ## Open bugs
 
 Phase 0 fixed the spike's stage placement, window placement, title overlap, canvas clipping and hint size
-(). The 2026-11-24 polish pass () closed:
+(`agent-log/2026-11-23-phase0.md`). The 2026-11-24 polish pass (`agent-log/2026-11-24-polish.md`) closed:
 
 - **The system closing the stage.** The windows come back on the next open.
 - **The small light table.** Its window is 1500 dp, and the table sits further forward in it.
