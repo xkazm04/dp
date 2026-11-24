@@ -47,3 +47,4 @@ Thumbs.db
 /.pico/
 /.pico-setup-resources.*.tmp/
 # <<< pico-cli managed <<<
+__pycache__/

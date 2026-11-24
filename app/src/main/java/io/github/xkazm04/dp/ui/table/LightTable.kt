@@ -82,8 +82,9 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                     )
                 },
             initial = { content, attachments ->
-                val built = TableScene(s, span)
+                val built = TableScene(context, s, span)
                 content.addEntity(built.root)
+                built.dress()
                 attachments.entity(LABEL_ID)?.let { label ->
                     label.components[TransformComponent::class.java]?.setPosition(Vector3(0f, span * 0.42f, 0f))
                     built.root.addChild(label)

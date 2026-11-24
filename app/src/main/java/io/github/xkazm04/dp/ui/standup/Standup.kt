@@ -106,12 +106,16 @@ fun Standup() {
     SpatialView(
         modifier = Modifier.fillMaxSize(),
         initial = { content, attachments ->
-            val built = TableScene(s, TABLE_SPAN)
+            val built = TableScene(context, s, TABLE_SPAN)
             built.root.components[TransformComponent::class.java]?.apply {
                 setPosition(TABLE_AT)
                 setEulerAngles(EulerAngles(TABLE_TILT, 0f, 0f))
             }
             content.addEntity(built.root)
+            built.dress()
+            // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
+            content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - built.depth / 2 * 0.342f - 0.08f))
+            content.addEntity(StageSet.lights(TABLE_AT))
             attachments.entity(DECK_ID)?.let { deck ->
                 deck.components[TransformComponent::class.java]?.apply {
                     setPosition(DECK_AT)
