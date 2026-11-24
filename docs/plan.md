@@ -25,14 +25,17 @@ submit 2027-01-29, deadline 2027-02-01 21:00 Prague.
 ## Open bugs
 
 Phase 0 fixed the spike's stage placement, window placement, title overlap, canvas clipping and hint size
-(`agent-log/2026-11-23-phase0.md`). Still open:
+(). The 2026-11-24 polish pass () closed:
 
-1. Not yet checked by hand: table hover, tap, drag and pinch.
-2. If the system closes the stage (not Exit to desk), the windows stay minimized until the app is opened again.
-3. The light table is small at its default size next to the sheet; the glass reads best in the stand-up stage.
+- **The system closing the stage.** The windows come back on the next open.
+- **The small light table.** Its window is 1500 dp, and the table sits further forward in it.
+- **The stand-up verdict row.** It now shows in the forward view.
+- **Wing zoom.** It now enlarges the wing and scrolls by drag.
+- **The feature sheet during a scan.** It no longer shows a reading ahead of the scan line.
 
-Phase 3 landed on 2026-11-24 (`agent-log/2026-11-24-phase3-features.md`). It added:
+Still open:
 
-4. In the stand-up, the verdict row sits below the view at the default head pose; a 20° glance down shows it.
-5. Wing zoom gains detail but not scale (tall wings in a wide sheet).
-6. The feature sheet shows its reading even ahead of a running scan line.
+1. Not yet checked by hand: table hover, tap, drag and pinch. adb input does not reach the volumetric window in the
+   emulator; it needs a mouse pass in the emulator or a headset.
+2. The light table opens about 3 m away beside the sheet, where the system places it; its labels are small at that
+   distance.
