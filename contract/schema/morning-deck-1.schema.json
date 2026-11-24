@@ -97,7 +97,7 @@
         },
         "by": {
           "type": "string",
-          "description": "Who decided, as bp signs a decision (user:<login>)."
+          "description": "Who decided, as a decision is signed (user:<login>)."
         },
         "until": {
           "type": "string",

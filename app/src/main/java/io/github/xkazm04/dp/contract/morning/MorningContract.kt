@@ -51,7 +51,7 @@ data class SteerRow(
     val proposal: String,
     val verdict: SteerVerdict,
     val title: String,
-    /** Who decided, as bp signs a decision (user:<login>). */
+    /** Who decided, as a decision is signed (user:<login>). */
     val by: String,
     /** defer: when the decision comes back to the deck. */
     val until: String? = null,

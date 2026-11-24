@@ -463,7 +463,7 @@ enum class ScanScopeKind {
 @Serializable
 data class ScanJob(
     val id: String,
-    /** prepare: adjust the product repo so lens-scan can measure a lens it would refuse. propose: backlog items from the latest measurements. adopt: onboard the product with the adopt-bp skill. */
+    /** prepare: adjust the product repo so lens-scan can measure a lens it would refuse. propose: backlog items from the latest measurements. adopt: onboard the product. */
     val kind: ScanJobKind,
     /** The lens a measure or propose job covers (all = every enabled lens, one job), or a prepare job makes measurable. */
     val lens: String? = null,
@@ -489,7 +489,7 @@ data class ScanJob(
     @SerialName("queued_at") val queuedAt: String,
     @SerialName("started_at") val startedAt: String? = null,
     @SerialName("ended_at") val endedAt: String? = null,
-    /** The store run this job produced, once lens-scan wrote its run-start (run note bp-job:<id>). */
+    /** The store run this job produced, once lens-scan wrote its run-start (the run note carries the job id). */
     @SerialName("run_id") val runId: String? = null,
     @SerialName("exit_code") val exitCode: Int? = null,
     val error: String? = null,
@@ -497,7 +497,7 @@ data class ScanJob(
     @SerialName("log_tail") val logTail: String? = null,
 )
 
-/** prepare: adjust the product repo so lens-scan can measure a lens it would refuse. propose: backlog items from the latest measurements. adopt: onboard the product with the adopt-bp skill. */
+/** prepare: adjust the product repo so lens-scan can measure a lens it would refuse. propose: backlog items from the latest measurements. adopt: onboard the product. */
 @Serializable
 enum class ScanJobKind {
     @SerialName("measure") MEASURE,

@@ -5,8 +5,8 @@ submit 2027-01-29, deadline 2027-02-01 21:00 Prague.
 
 ## Ground rules
 
-- **DP stands alone.** The web blueprint (BP) is inspiration only: its look, its feature set and its VR concept docs.
-  DP never imports, reads or copies BP code or data at build or run time. Every feature is a new implementation here.
+- **Built from scratch.** Every feature, tool and asset is a new implementation in this repository. DP depends on no
+  other codebase at build or run time.
 - **Thin renderer.** Anything that is a rule (health, trouble counts, heights, what a decision changes, tour steps) is
   computed by DP's own bake tool before the build and shipped as JSON. Kotlin indexes, counts and draws.
 - **Decisions keep a free Decline** on every card. Defer and Hold may be added next to Approve and Decline.
