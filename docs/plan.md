@@ -30,3 +30,9 @@ Phase 0 fixed the spike's stage placement, window placement, title overlap, canv
 1. Not yet checked by hand: table hover, tap, drag and pinch.
 2. If the system closes the stage (not Exit to desk), the windows stay minimized until the app is opened again.
 3. The light table is small at its default size next to the sheet; the glass reads best in the stand-up stage.
+
+Phase 3 landed on 2026-11-24 (`agent-log/2026-11-24-phase3-features.md`). It added:
+
+4. In the stand-up, the verdict row sits below the view at the default head pose; a 20° glance down shows it.
+5. Wing zoom gains detail but not scale (tall wings in a wide sheet).
+6. The feature sheet shows its reading even ahead of a running scan line.
