@@ -22,6 +22,17 @@ data class Bake(
     val maxTrouble: Int,
     /** Per open proposal id: what approving it takes out of trouble. Declining takes out nothing. */
     val clears: Map<String, Clearance>,
+    /** Per feature in trouble under any lens, per lens it is in trouble under (General included): why, and what would clear it. */
+    val readings: Map<String, Map<String, Reading>>,
+    /** Per feature that depends on another or is needed by one: both directions. */
+    val depends: Map<String, Dependency>,
+    /** Per lens: the features in trouble in "next in trouble" order, bad before watch, then plan order. */
+    val walk: Map<String, List<String>>,
+    /** Per lens: the features in trouble in the order the scan line reaches them. */
+    val replay: Map<String, List<String>>,
+    val glim: Glim,
+    /** The first-launch tour, in order. */
+    val tour: List<TourStep>,
 )
 
 @Serializable
@@ -95,3 +106,93 @@ data class Clearance(
     /** The lenses under which the feature leaves trouble once the proposal is approved. */
     val lenses: List<String>,
 )
+
+@Serializable
+data class Reading(
+    val health: ReadingHealth,
+    /** Why the feature reads this way, as one sentence without a full stop. */
+    val why: String,
+    /** Where the why comes from: a measurement on file, an open finding, the lens's plain sentence, or (General) the lenses that read trouble. */
+    val source: ReadingSource,
+    /** The open proposals that would clear it; empty when none is raised yet. */
+    val clears: List<Remedy>,
+)
+
+@Serializable
+enum class ReadingHealth {
+    @SerialName("bad") BAD,
+    @SerialName("watch") WATCH,
+}
+
+/** Where the why comes from: a measurement on file, an open finding, the lens's plain sentence, or (General) the lenses that read trouble. */
+@Serializable
+enum class ReadingSource {
+    @SerialName("measured") MEASURED,
+    @SerialName("finding") FINDING,
+    @SerialName("lens") LENS,
+    @SerialName("lenses") LENSES,
+}
+
+@Serializable
+data class Remedy(
+    val proposal: String,
+    val title: String,
+    /** What the proposal says it moves. */
+    val impact: String,
+)
+
+@Serializable
+data class Dependency(
+    /** The features this one needs. */
+    val on: List<String>,
+    /** The features that need this one. */
+    val by: List<String>,
+)
+
+/** Glim's lines, written by the bake. */
+@Serializable
+data class Glim(
+    /** Per lens: what Glim says when you pick it. */
+    val lens: Map<String, String>,
+    /** Per lens: what Glim says as a scan starts and ends. */
+    val scan: Map<String, ScanLines>,
+    /** Per decision proposal id: what Glim says after each verdict. */
+    val decide: Map<String, VerdictLines>,
+)
+
+@Serializable
+data class ScanLines(
+    val start: String,
+    val done: String,
+)
+
+@Serializable
+data class VerdictLines(
+    val approve: String,
+    val defer: String,
+    val hold: String,
+    val decline: String,
+)
+
+@Serializable
+data class TourStep(
+    val id: String,
+    val lens: String,
+    val place: TourPlace,
+    /** Glim's line, counts filled in. */
+    val say: String,
+)
+
+@Serializable
+data class TourPlace(
+    val kind: TourPlaceKind,
+    val id: String? = null,
+)
+
+@Serializable
+enum class TourPlaceKind {
+    @SerialName("site") SITE,
+    @SerialName("wing") WING,
+    @SerialName("room") ROOM,
+    @SerialName("feature") FEATURE,
+}

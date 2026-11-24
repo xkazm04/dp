@@ -8,6 +8,8 @@
 //   app/src/main/assets/kettle/plan.json, scan.json, morning.json   the sample as the app also reads it
 //   sample/kettle/lenses.json                                         the lens manifests, in lens-bar order
 //   sample/kettle/features.json                                       each feature's lifecycle stage
+//   sample/kettle/depends.json                                        what each feature needs to work
+//   sample/kettle/tour.json                                           the first-launch tour, with Glim's lines
 //
 // Rules baked (contract/schema/bake-1.schema.json describes the output):
 //   trouble     a feature is in trouble under a lens when its health there is bad or watch (General reads the
@@ -16,6 +18,14 @@
 //   clears      approving an open (proposed) proposal takes its feature out of trouble under General and under the
 //               proposal's own lens, wherever the feature is in trouble there; declining takes out nothing
 //   sweepAt     the scan line crosses the site left to right, reaching a feature at its left edge's share of the width
+//   readings    for every feature in trouble under a lens: why (the latest measurement's evidence, else the open
+//               finding's own reading, else the lens's plain sentence; under General, which lenses read bad or watch)
+//               and what clears it (the open proposals on that feature under that lens; under General, under any)
+//   depends     each feature's dependencies as written, and the reverse: what needs it
+//   walk        "next in trouble" order per lens: bad before watch, then plan order
+//   replay      per lens, the features in trouble in the order the scan line reaches them
+//   glim        Glim's lines: per lens, at the start and end of a scan, and after each verdict on each decision
+//   tour        the tour steps, places and lenses checked, counts filled in
 //
 // Exit 0 ok, 1 stale (--check) or a source that breaks a rule.
 import crypto from 'node:crypto';
@@ -33,6 +43,8 @@ const SOURCES = [
   path.join(ASSETS, 'morning.json'),
   path.join(SAMPLE, 'lenses.json'),
   path.join(SAMPLE, 'features.json'),
+  path.join(SAMPLE, 'depends.json'),
+  path.join(SAMPLE, 'tour.json'),
 ];
 const TROUBLE = new Set(['bad', 'watch']);
 const STAGES = new Set(['idea', 'specified', 'in-dev', 'in-review', 'flagged', 'live', 'deprecated']);
@@ -43,7 +55,7 @@ const rel = (p) => path.relative(ROOT, p).replaceAll('\\', '/');
 
 function bake() {
   const texts = SOURCES.map((p) => fs.readFileSync(p, 'utf8'));
-  const [plan, scan, , lensSrc, featureSrc] = texts.map((t, i) => {
+  const [plan, scan, morning, lensSrc, featureSrc, dependSrc, tourSrc] = texts.map((t, i) => {
     try { return JSON.parse(t); } catch (e) { throw new Error(`${rel(SOURCES[i])}: ${e.message}`); }
   });
 
@@ -56,6 +68,8 @@ function bake() {
   for (const id of plan.lenses) if (!others.includes(id)) problem(`lenses.json: plan.json lens ${id} has no manifest`);
   if (new Set(lenses.map((l) => l.id)).size !== lenses.length) problem('lenses.json: a lens id repeats');
   for (const l of lenses) if (!/^#[0-9A-F]{6}$/.test(l.accent)) problem(`lenses.json: ${l.id} accent ${l.accent} is not #RRGGBB`);
+  for (const l of lenses.slice(1)) if (!l.reads?.bad || !l.reads?.watch) problem(`lenses.json: ${l.id} needs reads.bad and reads.watch`);
+  const lensById = new Map(lenses.map((l) => [l.id, l]));
 
   // Plan order: wings by order, rooms by order within a wing, bays and tiles likewise.
   const byOrder = (a, b) => a.order - b.order;
@@ -105,8 +119,115 @@ function bake() {
   }
   for (const id of Object.keys(src)) if (!tileById.has(id)) problem(`features.json: ${id} is not a tile of plan.json`);
 
+  // Readings: why each troubled feature is in trouble under each lens, and what would clear it.
+  const open = scan.proposals.filter((p) => p.status === 'proposed').sort((a, b) => a.id.localeCompare(b.id));
+  const latest = new Map();
+  for (const m of [...scan.measurements].sort((a, b) => a.measured_at.localeCompare(b.measured_at))) latest.set(`${m.feature}|${m.lens}`, m);
+  const section = (body, name) => body.split(/^## /m).find((x) => x.startsWith(name + '\n'))?.slice(name.length + 1).trim();
+  const clearing = (p) => ({ proposal: p.id, title: p.title, impact: sentence(section(p.body, 'Impact') ?? '') });
+  const readings = {};
+  for (const t of [...plan.tiles].sort((a, b) => a.id.localeCompare(b.id))) {
+    const r = {};
+    for (const l of lenses.slice(1)) {
+      const h = healthOf(t, l.id);
+      if (!TROUBLE.has(h)) continue;
+      const m = latest.get(`${t.id}|${l.id}`);
+      const finding = open.find((p) => p.feature === t.id && p.lens === l.id);
+      const said = finding && /The .+? lens reads: (.+?)\.(\s|$)/.exec(section(finding.body, 'Summary') ?? '')?.[1];
+      const [why, source] = m ? [sentence(m.evidence.replace(/ at (base )?[0-9a-f]{7}( \(sample\))?$/, '')), 'measured']
+        : said ? [sentence(said), 'finding'] : [l.reads[h], 'lens'];
+      r[l.id] = { health: h, why, source, clears: open.filter((p) => p.feature === t.id && p.lens === l.id).map(clearing) };
+    }
+    if (TROUBLE.has(t.general)) {
+      const named = (h) => lenses.slice(1).filter((l) => r[l.id]?.health === h).map((l) => l.name);
+      const parts = [named('bad').length && `Reads bad under ${list(named('bad'))}`, named('watch').length && `watched under ${list(named('watch'))}`].filter(Boolean);
+      const why = parts.length ? sentence(parts.join('; ')) : 'The general reading is in trouble, though no single lens is';
+      r.general = { health: t.general, why, source: 'lenses', clears: open.filter((p) => p.feature === t.id).map(clearing) };
+    }
+    if (Object.keys(r).length) readings[t.id] = r;
+  }
+
+  // Dependencies, both ways.
+  const depends = {};
+  const dep = (id) => (depends[id] ??= { on: [], by: [] });
+  for (const [id, on] of Object.entries(dependSrc.depends).sort(([a], [b]) => a.localeCompare(b))) {
+    if (!tileById.has(id)) { problem(`depends.json: ${id} is not a tile of plan.json`); continue; }
+    for (const o of on) {
+      if (!tileById.has(o)) { problem(`depends.json: ${id} depends on unknown ${o}`); continue; }
+      if (o === id) { problem(`depends.json: ${id} depends on itself`); continue; }
+      dep(id).on.push(o);
+      dep(o).by.push(id);
+    }
+  }
+  for (const d of Object.values(depends)) d.by.sort();
+  const sortedDepends = Object.fromEntries(Object.entries(depends).sort(([a], [b]) => a.localeCompare(b)));
+
+  // Next in trouble: bad first, then watch, each in plan order. The replay: the same features as the line meets them.
+  const planOrder = rooms.flatMap((r) => tilesInRoom(r.id));
+  const walk = {};
+  const replay = {};
+  for (const l of lenses) {
+    const inTrouble = planOrder.filter((t) => TROUBLE.has(healthOf(t, l.id)));
+    walk[l.id] = [...inTrouble.filter((t) => healthOf(t, l.id) === 'bad'), ...inTrouble.filter((t) => healthOf(t, l.id) === 'watch')].map((t) => t.id);
+    replay[l.id] = [...inTrouble].sort((a, b) => features[a.id].sweepAt - features[b.id].sweepAt || planOrder.indexOf(a) - planOrder.indexOf(b)).map((t) => t.id);
+  }
+
+  // Glim's lines.
+  const countOf = (lens) => planOrder.filter((t) => TROUBLE.has(healthOf(t, lens))).length;
+  const badOf = (lens) => planOrder.filter((t) => healthOf(t, lens) === 'bad').length;
+  const openUnder = (lens) => open.filter((p) => lens === 'general' || p.lens === lens).length;
+  const under = (l) => (l.id === 'general' ? 'Across every lens' : `Under ${l.name}`);
+  const glim = { lens: {}, scan: {}, decide: {} };
+  for (const l of lenses) {
+    const n = countOf(l.id), b = badOf(l.id), o = openUnder(l.id);
+    glim.lens[l.id] = n === 0 ? `${under(l)}, nothing is in trouble.` : `${under(l)}, ${n} ${n === 1 ? 'feature is' : 'features are'} in trouble; ${b} ${b === 1 ? 'reads' : 'read'} bad.`;
+    glim.scan[l.id] = {
+      start: l.id === 'general' ? 'Scanning the whole site. The line reads every feature, left to right.' : `Scanning under ${l.name}. The line reads every feature, left to right.`,
+      done: `Scan done. ${n} in trouble, ${b} bad, ${o} ${o === 1 ? 'finding waits' : 'findings wait'} for a decision.`,
+    };
+  }
+  const nameOf = (id) => tileById.get(id)?.name ?? id;
+  for (const card of morning.cards.filter((c) => c.kind === 'decision' && c.decision)) {
+    const pid = card.decision.proposal;
+    const c = clears[pid];
+    if (!c) { problem(`morning.json: decision ${card.id} names ${pid}, which is not an open proposal`); continue; }
+    const f = nameOf(c.feature);
+    const leaves = c.lenses.map((id) => lensById.get(id).name);
+    glim.decide[pid] = {
+      approve: leaves.length ? `Approved. ${f} comes out of trouble under ${list(leaves)}; the swarm builds the fix next.` : `Approved. The swarm builds it next; it clears no trouble on ${f}.`,
+      defer: 'Deferred. It goes to the back of the queue; I will bring it up again.',
+      hold: `Held. ${f} stays as it is and the finding stays open; nothing is built until you pick it up.`,
+      decline: 'Declined. Nothing is built and nothing changes. A decline is final, and it is free.',
+    };
+  }
+
+  // The tour.
+  const tour = [];
+  const fill = (text, id) => text.replace(/\{(\w+)(?::([\w.]+))?\}/g, (all, key, lens) => {
+    if (key === 'features') return String(plan.tiles.length);
+    if ((key === 'trouble' || key === 'bad') && lensById.has(lens)) return String(key === 'trouble' ? countOf(lens) : badOf(lens));
+    problem(`tour.json: step ${id} has an unknown placeholder ${all}`);
+    return all;
+  });
+  const wingIds = new Set(plan.wings.map((w) => w.id));
+  for (const st of tourSrc.steps) {
+    const pl = st.place;
+    const known = pl.kind === 'site' ? pl.id == null
+      : pl.kind === 'wing' ? wingIds.has(pl.id)
+      : pl.kind === 'room' ? rooms.some((r) => r.id === pl.id)
+      : pl.kind === 'feature' ? tileById.has(pl.id) : false;
+    if (!known) problem(`tour.json: step ${st.id} names an unknown place ${pl.kind} ${pl.id ?? ''}`);
+    if (!lensById.has(st.lens)) problem(`tour.json: step ${st.id} names an unknown lens ${st.lens}`);
+    tour.push({ id: st.id, lens: st.lens, place: pl.id == null ? { kind: pl.kind } : { kind: pl.kind, id: pl.id }, say: fill(st.say, st.id) });
+  }
+  if (new Set(tour.map((t) => t.id)).size !== tour.length) problem('tour.json: a step id repeats');
+
   const rev = crypto.createHash('sha256').update(texts.join('\u0000')).digest('hex').slice(0, 16);
-  return { rev, lenses, features, trouble, maxTrouble, clears };
+  return {
+    rev,
+    lenses: lenses.map(({ reads, ...l }) => l),
+    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour,
+  };
 }
 
 function groupBy(items, key) {
@@ -114,6 +235,11 @@ function groupBy(items, key) {
   for (const it of items) m.set(it[key], [...(m.get(it[key]) ?? []), it]);
   return m;
 }
+
+/** A sentence: first letter up, no trailing full stop (the app adds none either; lines read as captions). */
+const sentence = (t) => (t.charAt(0).toUpperCase() + t.slice(1)).replace(/[.\s]+$/, '');
+/** "a", "a and b", "a, b and c". */
+const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
 
 const round = (x) => Math.round(x * 10000) / 10000;
 

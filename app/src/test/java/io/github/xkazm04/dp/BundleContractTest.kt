@@ -34,6 +34,20 @@ class BundleContractTest {
     }
 
     @Test
+    fun bakeExplainsEveryTrouble() {
+        val b = loadKettle(strict)
+        b.baked.walk.forEach { (lens, ids) ->
+            assertEquals("$lens walks exactly its trouble", b.baked.trouble[lens]!!.values.flatten().toSet(), ids.toSet())
+            assertEquals("$lens replays exactly its trouble", ids.toSet(), b.baked.replay[lens]!!.toSet())
+            ids.forEach { assertTrue("$it has no reading under $lens", b.baked.readings[it]?.get(lens)?.why?.isNotBlank() == true) }
+        }
+        assertTrue("Glim speaks after every verdict", b.morning.cards.mapNotNull { it.decision?.proposal }.all { it in b.baked.glim.decide })
+        assertTrue("Glim speaks for every lens", b.baked.lenses.all { it.id in b.baked.glim.lens && it.id in b.baked.glim.scan })
+        assertTrue("the tour has steps", b.baked.tour.isNotEmpty())
+        b.baked.depends.forEach { (id, d) -> d.on.forEach { assertTrue("$it should list $id as needing it", id in b.baked.depends[it]!!.by) } }
+    }
+
+    @Test
     fun everyFileIsBundled() {
         KettleBundle.FILES.forEach { assertTrue("$it is missing", File(ASSETS, it).isFile) }
     }

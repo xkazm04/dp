@@ -1,0 +1,21 @@
+{
+  "$comment": "Kettle sample, authored for DP: the first-launch tour. Each step sets the lens and the place, and Glim says the line. The bake checks every place and lens, and fills {trouble:<lens>} (features in trouble under that lens across the site), {bad:<lens>} (of those, the ones reading bad) and {features} (all features) from the sample.",
+  "steps": [
+    { "id": "site", "lens": "general", "place": { "kind": "site" },
+      "say": "This is Kettle, a studio booking product, drawn as a building. Wings are product areas, rooms are their parts, and each of the {features} fixtures is one feature." },
+    { "id": "marks", "lens": "general", "place": { "kind": "site" },
+      "say": "Trouble shows as marks, never as fill. Today {trouble:general} features are in trouble; {bad:general} of them read bad." },
+    { "id": "wing", "lens": "general", "place": { "kind": "wing", "id": "0:MNY" },
+      "say": "Tap a wing to walk into it. Money holds one room: memberships and payments." },
+    { "id": "room", "lens": "general", "place": { "kind": "room", "id": "payments" },
+      "say": "Inside a room the fixtures show their stage. Hatching is in development, cross-hatching in review, a part fill a flagged rollout." },
+    { "id": "lens", "lens": "security", "place": { "kind": "room", "id": "payments" },
+      "say": "A lens reads the same building another way. Under Security, {trouble:security} features are in trouble across the site." },
+    { "id": "feature", "lens": "security", "place": { "kind": "feature", "id": "payout-reconciliation" },
+      "say": "Tap a feature for its sheet: what each lens reads, what would clear it, and what depends on it." },
+    { "id": "decide", "lens": "security", "place": { "kind": "feature", "id": "payout-reconciliation" },
+      "say": "Three decisions wait for you. Approve, defer, hold or decline each one. Decline is always free." },
+    { "id": "standup", "lens": "general", "place": { "kind": "site" },
+      "say": "When you are ready, the stand-up walks the morning with you at a table in the room. I am Glim; I will be here." }
+  ]
+}

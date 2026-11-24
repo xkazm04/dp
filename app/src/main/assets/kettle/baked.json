@@ -1,5 +1,5 @@
 {
-  "rev": "f68252bd5316341d",
+  "rev": "d2dcaf6a71516b5b",
   "lenses": [
     {
       "id": "general",
@@ -1331,5 +1331,2998 @@
         "com.kettle.cost"
       ]
     }
-  }
+  },
+  "readings": {
+    "1-1-appointments": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "accounting-sync": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "attendance-history": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "performance": {
+        "health": "watch",
+        "why": "P95 217 ms, over the 200 ms budget",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-025",
+            "title": "Cut Interaction p95 on Attendance history",
+            "impact": "Interaction p95 goes from 217 to 154.6 ms on Attendance history (target 100)"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business, Operations and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-025",
+            "title": "Cut Interaction p95 on Attendance history",
+            "impact": "Interaction p95 goes from 217 to 154.6 ms on Attendance history (target 100)"
+          }
+        ]
+      }
+    },
+    "attendance-utilisation-heatmap": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "audit-log": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "auto-written-class-descriptions": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "design": {
+        "health": "bad",
+        "why": "Fails the design standards a member would notice",
+        "source": "lens",
+        "clears": []
+      },
+      "development": {
+        "health": "bad",
+        "why": "The code fails its build or contract checks",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Design and Development; watched under Business",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "bank-debit-sepa": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "performance": {
+        "health": "watch",
+        "why": "P95 301 ms, over the 200 ms budget",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-006",
+            "title": "Cut Memory on Bank debit (SEPA)",
+            "impact": "Memory goes from 82 to 28.3 MB on Bank debit (SEPA)"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development, Security, Quality and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-006",
+            "title": "Cut Memory on Bank debit (SEPA)",
+            "impact": "Memory goes from 82 to 28.3 MB on Bank debit (SEPA)"
+          },
+          {
+            "proposal": "kf-020",
+            "title": "Design the empty and error states of Bank debit (SEPA)",
+            "impact": "Undesigned states goes from 4 to 1 states on Bank debit (SEPA)"
+          }
+        ]
+      }
+    },
+    "book-a-class": {
+      "development": {
+        "health": "watch",
+        "why": "Heavy tech debt",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-038",
+            "title": "Split the Book a class bundle by route",
+            "impact": "Bundle share goes from 59.4 to 28.5 KB on Book a class"
+          }
+        ]
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Quality",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-038",
+            "title": "Split the Book a class bundle by route",
+            "impact": "Bundle share goes from 59.4 to 28.5 KB on Book a class"
+          }
+        ]
+      }
+    },
+    "book-for-friends-family": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "Security review pending",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-010",
+            "title": "Set strict headers on Book for friends & family responses",
+            "impact": "Low findings goes from 3 to 1 findings on Book for friends & family"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-010",
+            "title": "Set strict headers on Book for friends & family responses",
+            "impact": "Low findings goes from 3 to 1 findings on Book for friends & family"
+          }
+        ]
+      }
+    },
+    "branding-theme-editor": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "calendar-availability-sync": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "development": {
+        "health": "bad",
+        "why": "The code fails its build or contract checks",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Development; watched under Business",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "calendar-feed-ical": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design and Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "card-data-tokenization": {
+      "quality": {
+        "health": "watch",
+        "why": "Tests only partly pass",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-008",
+            "title": "Cover the Card data tokenization happy path end to end",
+            "impact": "Moves Card data tokenization toward good under Quality"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Quality",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-008",
+            "title": "Cover the Card data tokenization happy path end to end",
+            "impact": "Moves Card data tokenization toward good under Quality"
+          }
+        ]
+      }
+    },
+    "card-payments": {
+      "development": {
+        "health": "watch",
+        "why": "Heavy tech debt",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-033",
+            "title": "Drop the unused dependencies of Card payments",
+            "impact": "Dependencies goes from 11 to 6 packages on Card payments"
+          }
+        ]
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "performance": {
+        "health": "watch",
+        "why": "Near its performance budget",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development, Operations and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-033",
+            "title": "Drop the unused dependencies of Card payments",
+            "impact": "Dependencies goes from 11 to 6 packages on Card payments"
+          },
+          {
+            "proposal": "kf-040",
+            "title": "Bring Card payments in line with the design standards",
+            "impact": "Standards met goes from 72 to 95% on Card payments"
+          }
+        ]
+      }
+    },
+    "churn-risk-scores": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "ci-pipeline": {
+      "security": {
+        "health": "bad",
+        "why": "A security standard fails here",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "class-capacity-rules": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "class-packs-credits": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-022",
+            "title": "Move the Class packs & credits reports to the nightly job",
+            "impact": "Moves Class packs & credits toward good under Cost"
+          },
+          {
+            "proposal": "kf-055",
+            "title": "Cut Frame p95 on Class packs & credits",
+            "impact": "Frame p95 goes from 21.7 to 19.4 ms on Class packs & credits (target 16.7)"
+          }
+        ]
+      }
+    },
+    "class-roster-notes": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business and Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "class-types-catalog": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Tests only partly pass",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-051",
+            "title": "Cover the Class types catalog happy path end to end",
+            "impact": "Moves Class types catalog toward good under Quality"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Quality",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-051",
+            "title": "Cover the Class types catalog happy path end to end",
+            "impact": "Moves Class types catalog toward good under Quality"
+          }
+        ]
+      }
+    },
+    "cloud-cost-monitoring": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "cookie-consent": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business and Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "csv-data-export": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "custom-booking-domain": {
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "distributed-tracing": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "door-access-control": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "drag-and-drop-timetable-editor": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "email-campaigns": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "email-password-sign-in": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "embeddable-booking-widget": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "No alerting",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-027",
+            "title": "Alert on the Embeddable booking widget error rate",
+            "impact": "Moves Embeddable booking widget toward good under Operations"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Operations",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-027",
+            "title": "Alert on the Embeddable booking widget error rate",
+            "impact": "Moves Embeddable booking widget toward good under Operations"
+          }
+        ]
+      }
+    },
+    "end-to-end-test-suite": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "failed-payment-dunning": {
+      "design": {
+        "health": "watch",
+        "why": "Accessibility only partly passes",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-028",
+            "title": "Design the empty and error states of Failed-payment dunning",
+            "impact": "Undesigned states goes from 3 to 1 states on Failed-payment dunning"
+          }
+        ]
+      },
+      "development": {
+        "health": "bad",
+        "why": "Shipped without human review",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-047",
+            "title": "Fold the duplicated helpers in Failed-payment dunning",
+            "impact": "Duplicated sites goes from 2 to 1 sites on Failed-payment dunning"
+          }
+        ]
+      },
+      "security": {
+        "health": "bad",
+        "why": "A security standard fails here",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "com.kettle.cost": {
+        "health": "watch",
+        "why": "Sends SMS while the project's SMS bill is 2700 USD a month",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-060",
+            "title": "Cache the Failed-payment dunning provider calls for ten minutes",
+            "impact": "Moves Failed-payment dunning toward good under Cost"
+          }
+        ]
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Development and Security; watched under Design, Quality and Cost",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-028",
+            "title": "Design the empty and error states of Failed-payment dunning",
+            "impact": "Undesigned states goes from 3 to 1 states on Failed-payment dunning"
+          },
+          {
+            "proposal": "kf-047",
+            "title": "Fold the duplicated helpers in Failed-payment dunning",
+            "impact": "Duplicated sites goes from 2 to 1 sites on Failed-payment dunning"
+          },
+          {
+            "proposal": "kf-060",
+            "title": "Cache the Failed-payment dunning provider calls for ten minutes",
+            "impact": "Moves Failed-payment dunning toward good under Cost"
+          }
+        ]
+      }
+    },
+    "favourites-follow-instructors": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "Security review pending",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-048",
+            "title": "Tighten the Favourites & follow instructors CORS policy",
+            "impact": "Medium findings goes from 1 to 0 findings on Favourites & follow instructors"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-048",
+            "title": "Tighten the Favourites & follow instructors CORS policy",
+            "impact": "Medium findings goes from 1 to 0 findings on Favourites & follow instructors"
+          }
+        ]
+      }
+    },
+    "freeze-pause-membership": {
+      "security": {
+        "health": "watch",
+        "why": "Security review pending",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-012",
+            "title": "Tighten the Freeze & pause membership CORS policy",
+            "impact": "Medium findings goes from 2 to 1 findings on Freeze & pause membership"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-012",
+            "title": "Tighten the Freeze & pause membership CORS policy",
+            "impact": "Medium findings goes from 2 to 1 findings on Freeze & pause membership"
+          }
+        ]
+      }
+    },
+    "front-desk-check-in-kiosk": {
+      "design": {
+        "health": "bad",
+        "why": "Offline note under the scanner, check-ins kept, Retry in reach; the other-studio pass is still open",
+        "source": "measured",
+        "clears": []
+      },
+      "development": {
+        "health": "watch",
+        "why": "Unit coverage 34%",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-042",
+            "title": "Remove the dead code paths in Front-desk check-in kiosk",
+            "impact": "Code size goes from 5900 to 1951 lines on Front-desk check-in kiosk"
+          }
+        ]
+      },
+      "performance": {
+        "health": "watch",
+        "why": "P95 257 ms, over the 200 ms budget",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-030",
+            "title": "Cut Interaction p95 on Front-desk check-in kiosk",
+            "impact": "Interaction p95 goes from 257 to 151.1 ms on Front-desk check-in kiosk (target 100)"
+          }
+        ]
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Design; watched under Development and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-030",
+            "title": "Cut Interaction p95 on Front-desk check-in kiosk",
+            "impact": "Interaction p95 goes from 257 to 151.1 ms on Front-desk check-in kiosk (target 100)"
+          },
+          {
+            "proposal": "kf-042",
+            "title": "Remove the dead code paths in Front-desk check-in kiosk",
+            "impact": "Code size goes from 5900 to 1951 lines on Front-desk check-in kiosk"
+          }
+        ]
+      }
+    },
+    "gdpr-export-erasure": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "instructor-app-mode": {
+      "business": {
+        "health": "watch",
+        "why": "Only 23% adoption",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-041",
+            "title": "Cut the steps to first success in Instructor app mode",
+            "impact": "Moves Instructor app mode toward good under Business"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-041",
+            "title": "Cut the steps to first success in Instructor app mode",
+            "impact": "Moves Instructor app mode toward good under Business"
+          }
+        ]
+      }
+    },
+    "intro-offers": {
+      "development": {
+        "health": "watch",
+        "why": "Heavy tech debt",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-050",
+            "title": "Fold the duplicated helpers in Intro offers",
+            "impact": "Duplicated sites goes from 7 to 5 sites on Intro offers"
+          }
+        ]
+      },
+      "performance": {
+        "health": "watch",
+        "why": "P95 217 ms, over the 200 ms budget",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-059",
+            "title": "Cut Memory on Intro offers",
+            "impact": "Memory goes from 83 to 61.6 MB on Intro offers"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-014",
+            "title": "Apply the console errors baseline to Intro offers",
+            "impact": "Console errors goes from 1 to 0 errors on Intro offers (target 0)"
+          },
+          {
+            "proposal": "kf-016",
+            "title": "Design the empty and error states of Intro offers",
+            "impact": "Undesigned states goes from 2 to 1 states on Intro offers"
+          },
+          {
+            "proposal": "kf-050",
+            "title": "Fold the duplicated helpers in Intro offers",
+            "impact": "Duplicated sites goes from 7 to 5 sites on Intro offers"
+          },
+          {
+            "proposal": "kf-059",
+            "title": "Cut Memory on Intro offers",
+            "impact": "Memory goes from 83 to 61.6 MB on Intro offers"
+          }
+        ]
+      }
+    },
+    "invoice-ocr": {
+      "design": {
+        "health": "watch",
+        "why": "Text down to 11 px, under the 12 px floor",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-011",
+            "title": "Apply the console errors baseline to Paper invoice to payment (OCR)",
+            "impact": "Console errors goes from 1 to 0 errors on Paper invoice to payment (OCR) (target 0)"
+          }
+        ]
+      },
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design, Development, Security and Quality",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-011",
+            "title": "Apply the console errors baseline to Paper invoice to payment (OCR)",
+            "impact": "Console errors goes from 1 to 0 errors on Paper invoice to payment (OCR) (target 0)"
+          }
+        ]
+      }
+    },
+    "lead-capture-forms": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "legacy-landing-page-builder": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "bad",
+        "why": "A security standard fails here",
+        "source": "lens",
+        "clears": []
+      },
+      "com.kettle.cost": {
+        "health": "watch",
+        "why": "Its running cost is rising",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Security; watched under Business, Operations and Cost",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "legacy-system-migration": {
+      "business": {
+        "health": "bad",
+        "why": "38 customer requests in 30 days and nobody can use it yet",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-037",
+            "title": "Answer the top customer request on Legacy system migration",
+            "impact": "Moves Legacy system migration toward good under Business"
+          }
+        ]
+      },
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Business; watched under Development and Security",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-037",
+            "title": "Answer the top customer request on Legacy system migration",
+            "impact": "Moves Legacy system migration toward good under Business"
+          }
+        ]
+      }
+    },
+    "locations-rooms": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "magic-link-login": {
+      "operations": {
+        "health": "watch",
+        "why": "An incident this month",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-024",
+            "title": "Add a health probe for Magic-link login",
+            "impact": "Moves Magic-link login toward good under Operations"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Operations",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-024",
+            "title": "Add a health probe for Magic-link login",
+            "impact": "Moves Magic-link login toward good under Operations"
+          }
+        ]
+      }
+    },
+    "member-import-from-csv": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business and Design",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "member-mobile-app": {
+      "design": {
+        "health": "watch",
+        "why": "Accessibility only partly passes",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-001",
+            "title": "Design the empty and error states of Member mobile app",
+            "impact": "Undesigned states goes from 2 to 1 states on Member mobile app"
+          }
+        ]
+      },
+      "performance": {
+        "health": "watch",
+        "why": "Near its performance budget",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-001",
+            "title": "Design the empty and error states of Member mobile app",
+            "impact": "Undesigned states goes from 2 to 1 states on Member mobile app"
+          }
+        ]
+      }
+    },
+    "membership-plans": {
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Quality",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-023",
+            "title": "Cut Memory on Membership plans",
+            "impact": "Memory goes from 234 to 72.3 MB on Membership plans"
+          }
+        ]
+      }
+    },
+    "message-template-editor": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "development": {
+        "health": "bad",
+        "why": "The code fails its build or contract checks",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "bad",
+        "why": "A security standard fails here",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Development and Security; watched under Business and Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "multi-session-courses": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "multi-studio-account-switching": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "multi-tenant-data-isolation": {
+      "quality": {
+        "health": "watch",
+        "why": "Tests only partly pass",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-031",
+            "title": "Quarantine the flaky Multi-tenant data isolation retry test",
+            "impact": "Moves Multi-tenant data isolation toward good under Quality"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Quality",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-031",
+            "title": "Quarantine the flaky Multi-tenant data isolation retry test",
+            "impact": "Moves Multi-tenant data isolation toward good under Quality"
+          }
+        ]
+      }
+    },
+    "no-show-tracking-penalties": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "No alerting",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-034",
+            "title": "Add a health probe for No-show tracking & penalties",
+            "impact": "Moves No-show tracking & penalties toward good under Operations"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business and Operations",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-034",
+            "title": "Add a health probe for No-show tracking & penalties",
+            "impact": "Moves No-show tracking & penalties toward good under Operations"
+          }
+        ]
+      }
+    },
+    "notification-preferences": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design, Operations and Quality",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "pay-rates-payroll-export": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "payment-terminal": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "payout-reconciliation": {
+      "security": {
+        "health": "watch",
+        "why": "Security review pending",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-053",
+            "title": "Escape the Payout reconciliation HTML sinks",
+            "impact": "Unsafe sinks goes from 1 to 0 sinks on Payout reconciliation"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-053",
+            "title": "Escape the Payout reconciliation HTML sinks",
+            "impact": "Unsafe sinks goes from 1 to 0 sinks on Payout reconciliation"
+          }
+        ]
+      }
+    },
+    "progress-milestones": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "bad",
+        "why": "A security standard fails here",
+        "source": "lens",
+        "clears": []
+      },
+      "performance": {
+        "health": "watch",
+        "why": "P95 294 ms, over the 200 ms budget",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-058",
+            "title": "Cut Memory on Progress & milestones",
+            "impact": "Memory goes from 247 to 141.1 MB on Progress & milestones"
+          }
+        ]
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Security; watched under Business, Design and Performance",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-058",
+            "title": "Cut Memory on Progress & milestones",
+            "impact": "Memory goes from 247 to 141.1 MB on Progress & milestones"
+          }
+        ]
+      }
+    },
+    "promo-codes": {
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Quality",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "public-rest-api": {
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Operations and Quality",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "push-notifications": {
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "qr-check-in": {
+      "design": {
+        "health": "watch",
+        "why": "Accessibility only partly passes",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-009",
+            "title": "Bring QR check-in in line with the design standards",
+            "impact": "Standards met goes from 82 to 96% on QR check-in"
+          }
+        ]
+      },
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design and Development",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-009",
+            "title": "Bring QR check-in in line with the design standards",
+            "impact": "Standards met goes from 82 to 96% on QR check-in"
+          }
+        ]
+      }
+    },
+    "recurring-auto-booking": {
+      "business": {
+        "health": "bad",
+        "why": "Top priority, not started (specified)",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-021",
+            "title": "Cut the steps to first success in Recurring auto-booking",
+            "impact": "Moves Recurring auto-booking toward good under Business"
+          }
+        ]
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Business",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-021",
+            "title": "Cut the steps to first success in Recurring auto-booking",
+            "impact": "Moves Recurring auto-booking toward good under Business"
+          }
+        ]
+      }
+    },
+    "recurring-billing-engine": {
+      "development": {
+        "health": "bad",
+        "why": "Severe tech debt",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-035",
+            "title": "Cover the Recurring billing engine edge cases with unit tests",
+            "impact": "Test ratio goes from 45 to 75% on Recurring billing engine"
+          }
+        ]
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Development",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-035",
+            "title": "Cover the Recurring billing engine edge cases with unit tests",
+            "impact": "Test ratio goes from 45 to 75% on Recurring billing engine"
+          }
+        ]
+      }
+    },
+    "recurring-class-schedule": {
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Quality",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "refunds-account-credit": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business, Design and Development",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "release-train-automation": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "seo-class-pages": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "sessions-device-list": {
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "sms-reminders": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "com.kettle.cost": {
+        "health": "watch",
+        "why": "Costs 2840 USD a month",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-052",
+            "title": "Move the SMS reminders reports to the nightly job",
+            "impact": "Moves SMS reminders toward good under Cost"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design and Cost",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-052",
+            "title": "Move the SMS reminders reports to the nightly job",
+            "impact": "Moves SMS reminders toward good under Cost"
+          }
+        ]
+      }
+    },
+    "social-sign-in": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "development": {
+        "health": "bad",
+        "why": "The code fails its build or contract checks",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "watch",
+        "why": "Its tests only partly pass",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Development; watched under Business, Operations and Quality",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "studio-kpi-dashboard": {
+      "design": {
+        "health": "watch",
+        "why": "Meets the design standards only in part",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Design",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "sub-request-board": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "tax-handling": {
+      "security": {
+        "health": "watch",
+        "why": "Security review pending",
+        "source": "finding",
+        "clears": [
+          {
+            "proposal": "kf-018",
+            "title": "Bring Tax handling in line with the security standards",
+            "impact": "Standards met goes from 72 to 94% on Tax handling"
+          }
+        ]
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Security",
+        "source": "lenses",
+        "clears": [
+          {
+            "proposal": "kf-018",
+            "title": "Bring Tax handling in line with the security standards",
+            "impact": "Standards met goes from 72 to 94% on Tax handling"
+          }
+        ]
+      }
+    },
+    "two-factor-auth-for-staff": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "virtual-classes": {
+      "business": {
+        "health": "watch",
+        "why": "Usage is below the business goal",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Business and Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "waitlist-odds-prediction": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "waitlist-with-auto-promote": {
+      "operations": {
+        "health": "bad",
+        "why": "Fails its reliability standard: no probe, alert or runbook",
+        "source": "lens",
+        "clears": []
+      },
+      "quality": {
+        "health": "bad",
+        "why": "Its tests fail",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Operations and Quality",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "webhooks": {
+      "development": {
+        "health": "watch",
+        "why": "The code drifts from the house patterns",
+        "source": "lens",
+        "clears": []
+      },
+      "security": {
+        "health": "watch",
+        "why": "A security review is pending",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "watch",
+        "why": "Watched under Development and Security",
+        "source": "lenses",
+        "clears": []
+      }
+    },
+    "workshops-events": {
+      "development": {
+        "health": "bad",
+        "why": "The code fails its build or contract checks",
+        "source": "lens",
+        "clears": []
+      },
+      "operations": {
+        "health": "watch",
+        "why": "Reliability is only partly covered",
+        "source": "lens",
+        "clears": []
+      },
+      "general": {
+        "health": "bad",
+        "why": "Reads bad under Development; watched under Operations",
+        "source": "lenses",
+        "clears": []
+      }
+    }
+  },
+  "depends": {
+    "accounting-sync": {
+      "on": [
+        "payout-reconciliation",
+        "invoices-receipts"
+      ],
+      "by": []
+    },
+    "attendance-history": {
+      "on": [],
+      "by": [
+        "churn-risk-scores",
+        "no-show-tracking-penalties"
+      ]
+    },
+    "audit-log": {
+      "on": [],
+      "by": [
+        "gdpr-export-erasure"
+      ]
+    },
+    "automated-journeys": {
+      "on": [
+        "email-campaigns",
+        "sms-reminders"
+      ],
+      "by": []
+    },
+    "automation-connector": {
+      "on": [
+        "webhooks"
+      ],
+      "by": []
+    },
+    "background-job-queue": {
+      "on": [],
+      "by": [
+        "webhooks"
+      ]
+    },
+    "bank-debit-sepa": {
+      "on": [
+        "card-data-tokenization"
+      ],
+      "by": [
+        "invoice-ocr",
+        "payout-reconciliation"
+      ]
+    },
+    "book-a-class": {
+      "on": [
+        "class-capacity-rules",
+        "magic-link-login"
+      ],
+      "by": [
+        "book-for-friends-family",
+        "chat-booking-assistant",
+        "member-mobile-app",
+        "qr-check-in",
+        "recurring-auto-booking",
+        "waitlist-with-auto-promote"
+      ]
+    },
+    "book-for-friends-family": {
+      "on": [
+        "book-a-class"
+      ],
+      "by": []
+    },
+    "cancellation-late-cancel-policy": {
+      "on": [],
+      "by": [
+        "no-show-tracking-penalties"
+      ]
+    },
+    "card-data-tokenization": {
+      "on": [],
+      "by": [
+        "bank-debit-sepa",
+        "card-payments"
+      ]
+    },
+    "card-payments": {
+      "on": [
+        "card-data-tokenization"
+      ],
+      "by": [
+        "gift-cards",
+        "payout-reconciliation",
+        "promo-codes",
+        "recurring-billing-engine",
+        "refunds-account-credit",
+        "retail-point-of-sale"
+      ]
+    },
+    "chat-booking-assistant": {
+      "on": [
+        "book-a-class",
+        "public-rest-api"
+      ],
+      "by": []
+    },
+    "churn-outreach-drafts": {
+      "on": [
+        "churn-risk-scores",
+        "message-template-editor"
+      ],
+      "by": []
+    },
+    "churn-risk-scores": {
+      "on": [
+        "attendance-history"
+      ],
+      "by": [
+        "churn-outreach-drafts"
+      ]
+    },
+    "class-capacity-rules": {
+      "on": [],
+      "by": [
+        "book-a-class"
+      ]
+    },
+    "csv-data-export": {
+      "on": [],
+      "by": [
+        "custom-report-builder"
+      ]
+    },
+    "custom-report-builder": {
+      "on": [
+        "csv-data-export"
+      ],
+      "by": []
+    },
+    "custom-role-builder": {
+      "on": [
+        "staff-roles-permissions"
+      ],
+      "by": []
+    },
+    "data-retention-policies": {
+      "on": [],
+      "by": [
+        "gdpr-export-erasure"
+      ]
+    },
+    "door-access-control": {
+      "on": [
+        "qr-check-in"
+      ],
+      "by": []
+    },
+    "email-campaigns": {
+      "on": [
+        "transactional-email",
+        "message-template-editor"
+      ],
+      "by": [
+        "automated-journeys"
+      ]
+    },
+    "email-password-sign-in": {
+      "on": [],
+      "by": [
+        "two-factor-auth-for-staff"
+      ]
+    },
+    "failed-payment-dunning": {
+      "on": [
+        "recurring-billing-engine",
+        "transactional-email"
+      ],
+      "by": []
+    },
+    "family-plans": {
+      "on": [
+        "membership-plans"
+      ],
+      "by": []
+    },
+    "freeze-pause-membership": {
+      "on": [
+        "membership-plans",
+        "recurring-billing-engine"
+      ],
+      "by": []
+    },
+    "front-desk-check-in-kiosk": {
+      "on": [
+        "qr-check-in"
+      ],
+      "by": []
+    },
+    "gdpr-export-erasure": {
+      "on": [
+        "data-retention-policies",
+        "audit-log"
+      ],
+      "by": []
+    },
+    "gift-cards": {
+      "on": [
+        "card-payments"
+      ],
+      "by": []
+    },
+    "instructor-availability": {
+      "on": [],
+      "by": [
+        "substitute-instructor-swap"
+      ]
+    },
+    "instructor-reports": {
+      "on": [],
+      "by": [
+        "pay-rates-payroll-export"
+      ]
+    },
+    "intro-offers": {
+      "on": [],
+      "by": [
+        "trial-to-member-funnel"
+      ]
+    },
+    "invoice-ocr": {
+      "on": [
+        "bank-debit-sepa",
+        "invoices-receipts"
+      ],
+      "by": []
+    },
+    "invoices-receipts": {
+      "on": [],
+      "by": [
+        "accounting-sync",
+        "invoice-ocr"
+      ]
+    },
+    "lead-capture-forms": {
+      "on": [],
+      "by": [
+        "trial-to-member-funnel"
+      ]
+    },
+    "magic-link-login": {
+      "on": [],
+      "by": [
+        "book-a-class",
+        "member-mobile-app"
+      ]
+    },
+    "member-mobile-app": {
+      "on": [
+        "magic-link-login",
+        "book-a-class",
+        "push-notifications"
+      ],
+      "by": []
+    },
+    "membership-plans": {
+      "on": [],
+      "by": [
+        "family-plans",
+        "freeze-pause-membership",
+        "recurring-billing-engine"
+      ]
+    },
+    "message-template-editor": {
+      "on": [],
+      "by": [
+        "churn-outreach-drafts",
+        "email-campaigns"
+      ]
+    },
+    "no-show-tracking-penalties": {
+      "on": [
+        "attendance-history",
+        "cancellation-late-cancel-policy"
+      ],
+      "by": []
+    },
+    "notification-preferences": {
+      "on": [],
+      "by": [
+        "push-notifications",
+        "sms-reminders"
+      ]
+    },
+    "pay-rates-payroll-export": {
+      "on": [
+        "instructor-reports"
+      ],
+      "by": []
+    },
+    "payment-terminal": {
+      "on": [],
+      "by": [
+        "retail-point-of-sale"
+      ]
+    },
+    "payout-reconciliation": {
+      "on": [
+        "card-payments",
+        "bank-debit-sepa"
+      ],
+      "by": [
+        "accounting-sync"
+      ]
+    },
+    "promo-codes": {
+      "on": [
+        "card-payments"
+      ],
+      "by": []
+    },
+    "public-rest-api": {
+      "on": [],
+      "by": [
+        "chat-booking-assistant",
+        "webhooks"
+      ]
+    },
+    "push-notifications": {
+      "on": [
+        "notification-preferences"
+      ],
+      "by": [
+        "member-mobile-app",
+        "waitlist-with-auto-promote"
+      ]
+    },
+    "qr-check-in": {
+      "on": [
+        "book-a-class",
+        "wallet-pass"
+      ],
+      "by": [
+        "door-access-control",
+        "front-desk-check-in-kiosk"
+      ]
+    },
+    "recurring-auto-booking": {
+      "on": [
+        "book-a-class",
+        "recurring-class-schedule"
+      ],
+      "by": []
+    },
+    "recurring-billing-engine": {
+      "on": [
+        "card-payments",
+        "membership-plans"
+      ],
+      "by": [
+        "failed-payment-dunning",
+        "freeze-pause-membership"
+      ]
+    },
+    "recurring-class-schedule": {
+      "on": [],
+      "by": [
+        "recurring-auto-booking"
+      ]
+    },
+    "refunds-account-credit": {
+      "on": [
+        "card-payments"
+      ],
+      "by": []
+    },
+    "retail-point-of-sale": {
+      "on": [
+        "payment-terminal",
+        "card-payments"
+      ],
+      "by": []
+    },
+    "revenue-reports": {
+      "on": [],
+      "by": [
+        "scheduled-report-emails"
+      ]
+    },
+    "scheduled-report-emails": {
+      "on": [
+        "revenue-reports",
+        "transactional-email"
+      ],
+      "by": []
+    },
+    "sms-reminders": {
+      "on": [
+        "notification-preferences"
+      ],
+      "by": [
+        "automated-journeys"
+      ]
+    },
+    "staff-roles-permissions": {
+      "on": [],
+      "by": [
+        "custom-role-builder"
+      ]
+    },
+    "sub-request-board": {
+      "on": [],
+      "by": [
+        "substitute-instructor-swap"
+      ]
+    },
+    "substitute-instructor-swap": {
+      "on": [
+        "sub-request-board",
+        "instructor-availability"
+      ],
+      "by": []
+    },
+    "transactional-email": {
+      "on": [],
+      "by": [
+        "email-campaigns",
+        "failed-payment-dunning",
+        "scheduled-report-emails"
+      ]
+    },
+    "trial-to-member-funnel": {
+      "on": [
+        "intro-offers",
+        "lead-capture-forms"
+      ],
+      "by": []
+    },
+    "two-factor-auth-for-staff": {
+      "on": [
+        "email-password-sign-in"
+      ],
+      "by": []
+    },
+    "waitlist-odds-prediction": {
+      "on": [
+        "waitlist-with-auto-promote"
+      ],
+      "by": []
+    },
+    "waitlist-with-auto-promote": {
+      "on": [
+        "book-a-class",
+        "push-notifications"
+      ],
+      "by": [
+        "waitlist-odds-prediction"
+      ]
+    },
+    "wallet-pass": {
+      "on": [],
+      "by": [
+        "qr-check-in"
+      ]
+    },
+    "webhooks": {
+      "on": [
+        "public-rest-api",
+        "background-job-queue"
+      ],
+      "by": [
+        "automation-connector"
+      ]
+    }
+  },
+  "walk": {
+    "general": [
+      "ci-pipeline",
+      "social-sign-in",
+      "workshops-events",
+      "waitlist-with-auto-promote",
+      "recurring-auto-booking",
+      "front-desk-check-in-kiosk",
+      "legacy-system-migration",
+      "calendar-availability-sync",
+      "recurring-billing-engine",
+      "failed-payment-dunning",
+      "progress-milestones",
+      "message-template-editor",
+      "legacy-landing-page-builder",
+      "auto-written-class-descriptions",
+      "multi-tenant-data-isolation",
+      "distributed-tracing",
+      "cloud-cost-monitoring",
+      "card-data-tokenization",
+      "cookie-consent",
+      "gdpr-export-erasure",
+      "release-train-automation",
+      "end-to-end-test-suite",
+      "magic-link-login",
+      "email-password-sign-in",
+      "sessions-device-list",
+      "two-factor-auth-for-staff",
+      "multi-studio-account-switching",
+      "audit-log",
+      "class-capacity-rules",
+      "class-types-catalog",
+      "recurring-class-schedule",
+      "drag-and-drop-timetable-editor",
+      "1-1-appointments",
+      "virtual-classes",
+      "multi-session-courses",
+      "book-a-class",
+      "book-for-friends-family",
+      "qr-check-in",
+      "attendance-history",
+      "no-show-tracking-penalties",
+      "member-import-from-csv",
+      "branding-theme-editor",
+      "custom-booking-domain",
+      "locations-rooms",
+      "instructor-app-mode",
+      "class-roster-notes",
+      "sub-request-board",
+      "pay-rates-payroll-export",
+      "membership-plans",
+      "intro-offers",
+      "class-packs-credits",
+      "freeze-pause-membership",
+      "card-payments",
+      "refunds-account-credit",
+      "tax-handling",
+      "bank-debit-sepa",
+      "payout-reconciliation",
+      "invoice-ocr",
+      "member-mobile-app",
+      "push-notifications",
+      "favourites-follow-instructors",
+      "embeddable-booking-widget",
+      "seo-class-pages",
+      "sms-reminders",
+      "notification-preferences",
+      "email-campaigns",
+      "promo-codes",
+      "lead-capture-forms",
+      "studio-kpi-dashboard",
+      "attendance-utilisation-heatmap",
+      "csv-data-export",
+      "churn-risk-scores",
+      "public-rest-api",
+      "webhooks",
+      "calendar-feed-ical",
+      "accounting-sync",
+      "door-access-control",
+      "payment-terminal",
+      "waitlist-odds-prediction"
+    ],
+    "business": [
+      "recurring-auto-booking",
+      "legacy-system-migration",
+      "cookie-consent",
+      "social-sign-in",
+      "class-capacity-rules",
+      "1-1-appointments",
+      "virtual-classes",
+      "attendance-history",
+      "no-show-tracking-penalties",
+      "member-import-from-csv",
+      "branding-theme-editor",
+      "instructor-app-mode",
+      "class-roster-notes",
+      "calendar-availability-sync",
+      "refunds-account-credit",
+      "progress-milestones",
+      "message-template-editor",
+      "legacy-landing-page-builder",
+      "auto-written-class-descriptions"
+    ],
+    "design": [
+      "front-desk-check-in-kiosk",
+      "auto-written-class-descriptions",
+      "email-password-sign-in",
+      "drag-and-drop-timetable-editor",
+      "qr-check-in",
+      "member-import-from-csv",
+      "refunds-account-credit",
+      "failed-payment-dunning",
+      "invoice-ocr",
+      "member-mobile-app",
+      "progress-milestones",
+      "sms-reminders",
+      "notification-preferences",
+      "studio-kpi-dashboard",
+      "attendance-utilisation-heatmap",
+      "csv-data-export",
+      "calendar-feed-ical"
+    ],
+    "development": [
+      "social-sign-in",
+      "workshops-events",
+      "calendar-availability-sync",
+      "recurring-billing-engine",
+      "failed-payment-dunning",
+      "message-template-editor",
+      "auto-written-class-descriptions",
+      "gdpr-export-erasure",
+      "release-train-automation",
+      "two-factor-auth-for-staff",
+      "audit-log",
+      "class-types-catalog",
+      "multi-session-courses",
+      "book-a-class",
+      "book-for-friends-family",
+      "qr-check-in",
+      "front-desk-check-in-kiosk",
+      "legacy-system-migration",
+      "locations-rooms",
+      "sub-request-board",
+      "intro-offers",
+      "class-packs-credits",
+      "card-payments",
+      "refunds-account-credit",
+      "bank-debit-sepa",
+      "invoice-ocr",
+      "favourites-follow-instructors",
+      "embeddable-booking-widget",
+      "seo-class-pages",
+      "email-campaigns",
+      "lead-capture-forms",
+      "webhooks",
+      "accounting-sync",
+      "payment-terminal",
+      "waitlist-odds-prediction"
+    ],
+    "operations": [
+      "waitlist-with-auto-promote",
+      "cookie-consent",
+      "magic-link-login",
+      "social-sign-in",
+      "virtual-classes",
+      "workshops-events",
+      "attendance-history",
+      "no-show-tracking-penalties",
+      "custom-booking-domain",
+      "class-roster-notes",
+      "card-payments",
+      "push-notifications",
+      "embeddable-booking-widget",
+      "notification-preferences",
+      "message-template-editor",
+      "legacy-landing-page-builder",
+      "public-rest-api",
+      "calendar-feed-ical"
+    ],
+    "security": [
+      "ci-pipeline",
+      "failed-payment-dunning",
+      "progress-milestones",
+      "message-template-editor",
+      "legacy-landing-page-builder",
+      "distributed-tracing",
+      "cloud-cost-monitoring",
+      "gdpr-export-erasure",
+      "release-train-automation",
+      "end-to-end-test-suite",
+      "sessions-device-list",
+      "multi-studio-account-switching",
+      "audit-log",
+      "book-for-friends-family",
+      "legacy-system-migration",
+      "pay-rates-payroll-export",
+      "freeze-pause-membership",
+      "tax-handling",
+      "bank-debit-sepa",
+      "payout-reconciliation",
+      "invoice-ocr",
+      "favourites-follow-instructors",
+      "seo-class-pages",
+      "email-campaigns",
+      "lead-capture-forms",
+      "churn-risk-scores",
+      "webhooks",
+      "accounting-sync",
+      "door-access-control",
+      "payment-terminal"
+    ],
+    "quality": [
+      "waitlist-with-auto-promote",
+      "multi-tenant-data-isolation",
+      "card-data-tokenization",
+      "social-sign-in",
+      "class-types-catalog",
+      "recurring-class-schedule",
+      "book-a-class",
+      "membership-plans",
+      "failed-payment-dunning",
+      "bank-debit-sepa",
+      "invoice-ocr",
+      "notification-preferences",
+      "promo-codes",
+      "public-rest-api"
+    ],
+    "performance": [
+      "attendance-history",
+      "front-desk-check-in-kiosk",
+      "intro-offers",
+      "card-payments",
+      "bank-debit-sepa",
+      "member-mobile-app",
+      "progress-milestones"
+    ],
+    "com.kettle.cost": [
+      "failed-payment-dunning",
+      "sms-reminders",
+      "legacy-landing-page-builder"
+    ]
+  },
+  "replay": {
+    "general": [
+      "distributed-tracing",
+      "card-data-tokenization",
+      "release-train-automation",
+      "magic-link-login",
+      "audit-log",
+      "multi-tenant-data-isolation",
+      "cloud-cost-monitoring",
+      "cookie-consent",
+      "gdpr-export-erasure",
+      "ci-pipeline",
+      "end-to-end-test-suite",
+      "email-password-sign-in",
+      "sessions-device-list",
+      "social-sign-in",
+      "two-factor-auth-for-staff",
+      "multi-studio-account-switching",
+      "class-capacity-rules",
+      "1-1-appointments",
+      "virtual-classes",
+      "qr-check-in",
+      "instructor-app-mode",
+      "calendar-availability-sync",
+      "class-types-catalog",
+      "workshops-events",
+      "book-a-class",
+      "attendance-history",
+      "member-import-from-csv",
+      "locations-rooms",
+      "class-roster-notes",
+      "recurring-class-schedule",
+      "multi-session-courses",
+      "waitlist-with-auto-promote",
+      "no-show-tracking-penalties",
+      "branding-theme-editor",
+      "sub-request-board",
+      "pay-rates-payroll-export",
+      "drag-and-drop-timetable-editor",
+      "book-for-friends-family",
+      "front-desk-check-in-kiosk",
+      "custom-booking-domain",
+      "recurring-auto-booking",
+      "legacy-system-migration",
+      "membership-plans",
+      "class-packs-credits",
+      "card-payments",
+      "refunds-account-credit",
+      "tax-handling",
+      "intro-offers",
+      "freeze-pause-membership",
+      "recurring-billing-engine",
+      "failed-payment-dunning",
+      "bank-debit-sepa",
+      "invoice-ocr",
+      "payout-reconciliation",
+      "member-mobile-app",
+      "favourites-follow-instructors",
+      "embeddable-booking-widget",
+      "sms-reminders",
+      "promo-codes",
+      "legacy-landing-page-builder",
+      "push-notifications",
+      "progress-milestones",
+      "notification-preferences",
+      "lead-capture-forms",
+      "seo-class-pages",
+      "message-template-editor",
+      "email-campaigns",
+      "csv-data-export",
+      "public-rest-api",
+      "door-access-control",
+      "auto-written-class-descriptions",
+      "studio-kpi-dashboard",
+      "calendar-feed-ical",
+      "payment-terminal",
+      "waitlist-odds-prediction",
+      "attendance-utilisation-heatmap",
+      "churn-risk-scores",
+      "webhooks",
+      "accounting-sync"
+    ],
+    "business": [
+      "cookie-consent",
+      "social-sign-in",
+      "class-capacity-rules",
+      "1-1-appointments",
+      "virtual-classes",
+      "instructor-app-mode",
+      "calendar-availability-sync",
+      "attendance-history",
+      "member-import-from-csv",
+      "class-roster-notes",
+      "no-show-tracking-penalties",
+      "branding-theme-editor",
+      "recurring-auto-booking",
+      "legacy-system-migration",
+      "refunds-account-credit",
+      "legacy-landing-page-builder",
+      "progress-milestones",
+      "message-template-editor",
+      "auto-written-class-descriptions"
+    ],
+    "design": [
+      "email-password-sign-in",
+      "qr-check-in",
+      "member-import-from-csv",
+      "drag-and-drop-timetable-editor",
+      "front-desk-check-in-kiosk",
+      "refunds-account-credit",
+      "failed-payment-dunning",
+      "invoice-ocr",
+      "member-mobile-app",
+      "sms-reminders",
+      "progress-milestones",
+      "notification-preferences",
+      "csv-data-export",
+      "auto-written-class-descriptions",
+      "studio-kpi-dashboard",
+      "calendar-feed-ical",
+      "attendance-utilisation-heatmap"
+    ],
+    "development": [
+      "release-train-automation",
+      "audit-log",
+      "gdpr-export-erasure",
+      "social-sign-in",
+      "two-factor-auth-for-staff",
+      "qr-check-in",
+      "calendar-availability-sync",
+      "class-types-catalog",
+      "workshops-events",
+      "book-a-class",
+      "locations-rooms",
+      "multi-session-courses",
+      "sub-request-board",
+      "book-for-friends-family",
+      "front-desk-check-in-kiosk",
+      "legacy-system-migration",
+      "class-packs-credits",
+      "card-payments",
+      "refunds-account-credit",
+      "intro-offers",
+      "recurring-billing-engine",
+      "failed-payment-dunning",
+      "bank-debit-sepa",
+      "invoice-ocr",
+      "favourites-follow-instructors",
+      "embeddable-booking-widget",
+      "lead-capture-forms",
+      "seo-class-pages",
+      "message-template-editor",
+      "email-campaigns",
+      "auto-written-class-descriptions",
+      "payment-terminal",
+      "waitlist-odds-prediction",
+      "webhooks",
+      "accounting-sync"
+    ],
+    "operations": [
+      "magic-link-login",
+      "cookie-consent",
+      "social-sign-in",
+      "virtual-classes",
+      "workshops-events",
+      "attendance-history",
+      "class-roster-notes",
+      "waitlist-with-auto-promote",
+      "no-show-tracking-penalties",
+      "custom-booking-domain",
+      "card-payments",
+      "embeddable-booking-widget",
+      "legacy-landing-page-builder",
+      "push-notifications",
+      "notification-preferences",
+      "message-template-editor",
+      "public-rest-api",
+      "calendar-feed-ical"
+    ],
+    "security": [
+      "distributed-tracing",
+      "release-train-automation",
+      "audit-log",
+      "cloud-cost-monitoring",
+      "gdpr-export-erasure",
+      "ci-pipeline",
+      "end-to-end-test-suite",
+      "sessions-device-list",
+      "multi-studio-account-switching",
+      "pay-rates-payroll-export",
+      "book-for-friends-family",
+      "legacy-system-migration",
+      "tax-handling",
+      "freeze-pause-membership",
+      "failed-payment-dunning",
+      "bank-debit-sepa",
+      "invoice-ocr",
+      "payout-reconciliation",
+      "favourites-follow-instructors",
+      "legacy-landing-page-builder",
+      "progress-milestones",
+      "lead-capture-forms",
+      "seo-class-pages",
+      "message-template-editor",
+      "email-campaigns",
+      "door-access-control",
+      "payment-terminal",
+      "churn-risk-scores",
+      "webhooks",
+      "accounting-sync"
+    ],
+    "quality": [
+      "card-data-tokenization",
+      "multi-tenant-data-isolation",
+      "social-sign-in",
+      "class-types-catalog",
+      "book-a-class",
+      "recurring-class-schedule",
+      "waitlist-with-auto-promote",
+      "membership-plans",
+      "failed-payment-dunning",
+      "bank-debit-sepa",
+      "invoice-ocr",
+      "promo-codes",
+      "notification-preferences",
+      "public-rest-api"
+    ],
+    "performance": [
+      "attendance-history",
+      "front-desk-check-in-kiosk",
+      "card-payments",
+      "intro-offers",
+      "bank-debit-sepa",
+      "member-mobile-app",
+      "progress-milestones"
+    ],
+    "com.kettle.cost": [
+      "failed-payment-dunning",
+      "sms-reminders",
+      "legacy-landing-page-builder"
+    ]
+  },
+  "glim": {
+    "lens": {
+      "general": "Across every lens, 79 features are in trouble; 14 read bad.",
+      "business": "Under Business, 19 features are in trouble; 2 read bad.",
+      "design": "Under Design, 17 features are in trouble; 2 read bad.",
+      "development": "Under Development, 35 features are in trouble; 7 read bad.",
+      "operations": "Under Operations, 18 features are in trouble; 1 reads bad.",
+      "security": "Under Security, 30 features are in trouble; 5 read bad.",
+      "quality": "Under Quality, 14 features are in trouble; 1 reads bad.",
+      "performance": "Under Performance, 7 features are in trouble; 0 read bad.",
+      "com.kettle.cost": "Under Cost, 3 features are in trouble; 0 read bad."
+    },
+    "scan": {
+      "general": {
+        "start": "Scanning the whole site. The line reads every feature, left to right.",
+        "done": "Scan done. 79 in trouble, 14 bad, 40 findings wait for a decision."
+      },
+      "business": {
+        "start": "Scanning under Business. The line reads every feature, left to right.",
+        "done": "Scan done. 19 in trouble, 2 bad, 3 findings wait for a decision."
+      },
+      "design": {
+        "start": "Scanning under Design. The line reads every feature, left to right.",
+        "done": "Scan done. 17 in trouble, 2 bad, 9 findings wait for a decision."
+      },
+      "development": {
+        "start": "Scanning under Development. The line reads every feature, left to right.",
+        "done": "Scan done. 35 in trouble, 7 bad, 6 findings wait for a decision."
+      },
+      "operations": {
+        "start": "Scanning under Operations. The line reads every feature, left to right.",
+        "done": "Scan done. 18 in trouble, 1 bad, 3 findings wait for a decision."
+      },
+      "security": {
+        "start": "Scanning under Security. The line reads every feature, left to right.",
+        "done": "Scan done. 30 in trouble, 5 bad, 5 findings wait for a decision."
+      },
+      "quality": {
+        "start": "Scanning under Quality. The line reads every feature, left to right.",
+        "done": "Scan done. 14 in trouble, 1 bad, 3 findings wait for a decision."
+      },
+      "performance": {
+        "start": "Scanning under Performance. The line reads every feature, left to right.",
+        "done": "Scan done. 7 in trouble, 0 bad, 7 findings wait for a decision."
+      },
+      "com.kettle.cost": {
+        "start": "Scanning under Cost. The line reads every feature, left to right.",
+        "done": "Scan done. 3 in trouble, 0 bad, 4 findings wait for a decision."
+      }
+    },
+    "decide": {
+      "kf-053": {
+        "approve": "Approved. Payout reconciliation comes out of trouble under General and Security; the swarm builds the fix next.",
+        "defer": "Deferred. It goes to the back of the queue; I will bring it up again.",
+        "hold": "Held. Payout reconciliation stays as it is and the finding stays open; nothing is built until you pick it up.",
+        "decline": "Declined. Nothing is built and nothing changes. A decline is final, and it is free."
+      },
+      "kf-024": {
+        "approve": "Approved. Magic-link login comes out of trouble under General and Operations; the swarm builds the fix next.",
+        "defer": "Deferred. It goes to the back of the queue; I will bring it up again.",
+        "hold": "Held. Magic-link login stays as it is and the finding stays open; nothing is built until you pick it up.",
+        "decline": "Declined. Nothing is built and nothing changes. A decline is final, and it is free."
+      },
+      "kf-020": {
+        "approve": "Approved. Bank debit (SEPA) comes out of trouble under General; the swarm builds the fix next.",
+        "defer": "Deferred. It goes to the back of the queue; I will bring it up again.",
+        "hold": "Held. Bank debit (SEPA) stays as it is and the finding stays open; nothing is built until you pick it up.",
+        "decline": "Declined. Nothing is built and nothing changes. A decline is final, and it is free."
+      }
+    }
+  },
+  "tour": [
+    {
+      "id": "site",
+      "lens": "general",
+      "place": {
+        "kind": "site"
+      },
+      "say": "This is Kettle, a studio booking product, drawn as a building. Wings are product areas, rooms are their parts, and each of the 133 fixtures is one feature."
+    },
+    {
+      "id": "marks",
+      "lens": "general",
+      "place": {
+        "kind": "site"
+      },
+      "say": "Trouble shows as marks, never as fill. Today 79 features are in trouble; 14 of them read bad."
+    },
+    {
+      "id": "wing",
+      "lens": "general",
+      "place": {
+        "kind": "wing",
+        "id": "0:MNY"
+      },
+      "say": "Tap a wing to walk into it. Money holds one room: memberships and payments."
+    },
+    {
+      "id": "room",
+      "lens": "general",
+      "place": {
+        "kind": "room",
+        "id": "payments"
+      },
+      "say": "Inside a room the fixtures show their stage. Hatching is in development, cross-hatching in review, a part fill a flagged rollout."
+    },
+    {
+      "id": "lens",
+      "lens": "security",
+      "place": {
+        "kind": "room",
+        "id": "payments"
+      },
+      "say": "A lens reads the same building another way. Under Security, 30 features are in trouble across the site."
+    },
+    {
+      "id": "feature",
+      "lens": "security",
+      "place": {
+        "kind": "feature",
+        "id": "payout-reconciliation"
+      },
+      "say": "Tap a feature for its sheet: what each lens reads, what would clear it, and what depends on it."
+    },
+    {
+      "id": "decide",
+      "lens": "security",
+      "place": {
+        "kind": "feature",
+        "id": "payout-reconciliation"
+      },
+      "say": "Three decisions wait for you. Approve, defer, hold or decline each one. Decline is always free."
+    },
+    {
+      "id": "standup",
+      "lens": "general",
+      "place": {
+        "kind": "site"
+      },
+      "say": "When you are ready, the stand-up walks the morning with you at a table in the room. I am Glim; I will be here."
+    }
+  ]
 }

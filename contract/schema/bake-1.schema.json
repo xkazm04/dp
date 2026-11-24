@@ -4,7 +4,20 @@
   "title": "Baked readings v1",
   "description": "Everything the app would otherwise have to work out by rule, worked out once by tools/bake.mjs from the sample sources. The app looks these up and counts them; it evaluates no rule.",
   "type": "object",
-  "required": ["rev", "lenses", "features", "trouble", "maxTrouble", "clears"],
+  "required": [
+    "rev",
+    "lenses",
+    "features",
+    "trouble",
+    "maxTrouble",
+    "clears",
+    "readings",
+    "depends",
+    "walk",
+    "replay",
+    "glim",
+    "tour"
+  ],
   "additionalProperties": false,
   "properties": {
     "rev": {
@@ -14,12 +27,16 @@
     },
     "lenses": {
       "type": "array",
-      "items": { "$ref": "#/$defs/lens" },
+      "items": {
+        "$ref": "#/$defs/lens"
+      },
       "description": "The lenses in lens-bar order, General first. Every other id is a key of every tile's health in the plan."
     },
     "features": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/feature" },
+      "additionalProperties": {
+        "$ref": "#/$defs/feature"
+      },
       "description": "Per feature (plan tile id): its stage and when the scan line reaches it."
     },
     "trouble": {
@@ -27,7 +44,12 @@
       "description": "Per lens id, per room id: the features in trouble (health bad or watch) under that lens, in plan order. A room's height is the length of its list.",
       "additionalProperties": {
         "type": "object",
-        "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        "additionalProperties": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     },
     "maxTrouble": {
@@ -37,41 +59,148 @@
     },
     "clears": {
       "type": "object",
-      "additionalProperties": { "$ref": "#/$defs/clearance" },
+      "additionalProperties": {
+        "$ref": "#/$defs/clearance"
+      },
       "description": "Per open proposal id: what approving it takes out of trouble. Declining takes out nothing."
+    },
+    "readings": {
+      "type": "object",
+      "description": "Per feature in trouble under any lens, per lens it is in trouble under (General included): why, and what would clear it.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/reading"
+        }
+      }
+    },
+    "depends": {
+      "type": "object",
+      "description": "Per feature that depends on another or is needed by one: both directions.",
+      "additionalProperties": {
+        "$ref": "#/$defs/dependency"
+      }
+    },
+    "walk": {
+      "type": "object",
+      "description": "Per lens: the features in trouble in \"next in trouble\" order, bad before watch, then plan order.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "replay": {
+      "type": "object",
+      "description": "Per lens: the features in trouble in the order the scan line reaches them.",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "glim": {
+      "$ref": "#/$defs/glim"
+    },
+    "tour": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tourStep"
+      },
+      "description": "The first-launch tour, in order."
     }
   },
   "$defs": {
     "lens": {
       "type": "object",
-      "required": ["id", "name", "short", "glyph", "line", "accent"],
+      "required": [
+        "id",
+        "name",
+        "short",
+        "glyph",
+        "line",
+        "accent"
+      ],
       "additionalProperties": false,
       "properties": {
-        "id": { "type": "string" },
-        "name": { "type": "string" },
-        "short": { "type": "string", "description": "One or two letters for the lens bar." },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "short": {
+          "type": "string",
+          "description": "One or two letters for the lens bar."
+        },
         "glyph": {
           "description": "The mark a lens puts on a feature.",
-          "enum": ["plan", "bars", "set-square", "brackets", "pulse", "padlock", "check", "stopwatch", "coin"]
+          "enum": [
+            "plan",
+            "bars",
+            "set-square",
+            "brackets",
+            "pulse",
+            "padlock",
+            "check",
+            "stopwatch",
+            "coin"
+          ]
         },
         "line": {
           "description": "The line style a lens draws its reading with.",
-          "enum": ["solid", "double", "dotted", "comb", "chain", "hatched", "dimension", "wave"]
+          "enum": [
+            "solid",
+            "double",
+            "dotted",
+            "comb",
+            "chain",
+            "hatched",
+            "dimension",
+            "wave"
+          ]
         },
-        "accent": { "type": "string", "pattern": "^#[0-9A-F]{6}$", "description": "The lens colour on dark paper." }
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9A-F]{6}$",
+          "description": "The lens colour on dark paper."
+        }
       }
     },
     "feature": {
       "type": "object",
-      "required": ["stage", "sweepAt"],
+      "required": [
+        "stage",
+        "sweepAt"
+      ],
       "additionalProperties": false,
       "properties": {
         "stage": {
           "description": "Where the feature is in its life.",
-          "enum": ["idea", "specified", "in-dev", "in-review", "flagged", "live", "deprecated"]
+          "enum": [
+            "idea",
+            "specified",
+            "in-dev",
+            "in-review",
+            "flagged",
+            "live",
+            "deprecated"
+          ]
         },
-        "progress": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Percent built, for in-dev." },
-        "rollout": { "type": "integer", "minimum": 0, "maximum": 100, "description": "Percent of users, for flagged." },
+        "progress": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percent built, for in-dev."
+        },
+        "rollout": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Percent of users, for flagged."
+        },
         "sweepAt": {
           "type": "number",
           "minimum": 0,
@@ -82,14 +211,222 @@
     },
     "clearance": {
       "type": "object",
-      "required": ["feature", "lenses"],
+      "required": [
+        "feature",
+        "lenses"
+      ],
       "additionalProperties": false,
       "properties": {
-        "feature": { "type": "string" },
+        "feature": {
+          "type": "string"
+        },
         "lenses": {
           "type": "array",
-          "items": { "type": "string" },
+          "items": {
+            "type": "string"
+          },
           "description": "The lenses under which the feature leaves trouble once the proposal is approved."
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "required": [
+        "health",
+        "why",
+        "source",
+        "clears"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "health": {
+          "enum": [
+            "bad",
+            "watch"
+          ]
+        },
+        "why": {
+          "type": "string",
+          "description": "Why the feature reads this way, as one sentence without a full stop."
+        },
+        "source": {
+          "description": "Where the why comes from: a measurement on file, an open finding, the lens's plain sentence, or (General) the lenses that read trouble.",
+          "enum": [
+            "measured",
+            "finding",
+            "lens",
+            "lenses"
+          ]
+        },
+        "clears": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/remedy"
+          },
+          "description": "The open proposals that would clear it; empty when none is raised yet."
+        }
+      }
+    },
+    "remedy": {
+      "type": "object",
+      "required": [
+        "proposal",
+        "title",
+        "impact"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "proposal": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "impact": {
+          "type": "string",
+          "description": "What the proposal says it moves."
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "required": [
+        "on",
+        "by"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The features this one needs."
+        },
+        "by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The features that need this one."
+        }
+      }
+    },
+    "glim": {
+      "type": "object",
+      "required": [
+        "lens",
+        "scan",
+        "decide"
+      ],
+      "additionalProperties": false,
+      "description": "Glim's lines, written by the bake.",
+      "properties": {
+        "lens": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Per lens: what Glim says when you pick it."
+        },
+        "scan": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/scanLines"
+          },
+          "description": "Per lens: what Glim says as a scan starts and ends."
+        },
+        "decide": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/verdictLines"
+          },
+          "description": "Per decision proposal id: what Glim says after each verdict."
+        }
+      }
+    },
+    "scanLines": {
+      "type": "object",
+      "required": [
+        "start",
+        "done"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "done": {
+          "type": "string"
+        }
+      }
+    },
+    "verdictLines": {
+      "type": "object",
+      "required": [
+        "approve",
+        "defer",
+        "hold",
+        "decline"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "approve": {
+          "type": "string"
+        },
+        "defer": {
+          "type": "string"
+        },
+        "hold": {
+          "type": "string"
+        },
+        "decline": {
+          "type": "string"
+        }
+      }
+    },
+    "tourStep": {
+      "type": "object",
+      "required": [
+        "id",
+        "lens",
+        "place",
+        "say"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "lens": {
+          "type": "string"
+        },
+        "place": {
+          "$ref": "#/$defs/tourPlace"
+        },
+        "say": {
+          "type": "string",
+          "description": "Glim's line, counts filled in."
+        }
+      }
+    },
+    "tourPlace": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "site",
+            "wing",
+            "room",
+            "feature"
+          ]
+        },
+        "id": {
+          "type": "string"
         }
       }
     }

@@ -1,14 +1,109 @@
 {
-  "$comment": "Kettle sample, authored for DP: the lenses in the order the lens bar shows them. General comes first and reads the general health; the others match plan.json's lens ids. glyph and line name how a lens marks a feature; accent is the lens colour on dark paper.",
+  "$comment": "Kettle sample, authored for DP: the lenses in the order the lens bar shows them. General comes first and reads the general health; the others match plan.json's lens ids. glyph and line name how a lens marks a feature; accent is the lens colour on dark paper. reads gives the plain sentence a lens says about a bad or watched feature when no measurement or finding on file explains it.",
   "lenses": [
-    { "id": "general", "name": "General", "short": "G", "glyph": "plan", "line": "solid", "accent": "#DCEBFA" },
-    { "id": "business", "name": "Business", "short": "Bu", "glyph": "bars", "line": "double", "accent": "#B9DD6E" },
-    { "id": "design", "name": "Design", "short": "Ds", "glyph": "set-square", "line": "dotted", "accent": "#F29CC9" },
-    { "id": "development", "name": "Development", "short": "Dv", "glyph": "brackets", "line": "comb", "accent": "#A6B0FA" },
-    { "id": "operations", "name": "Operations", "short": "Op", "glyph": "pulse", "line": "chain", "accent": "#52D0CB" },
-    { "id": "security", "name": "Security", "short": "Se", "glyph": "padlock", "line": "hatched", "accent": "#CBA4F6" },
-    { "id": "quality", "name": "Quality", "short": "Qa", "glyph": "check", "line": "dimension", "accent": "#7DB8F2" },
-    { "id": "performance", "name": "Performance", "short": "Pf", "glyph": "stopwatch", "line": "wave", "accent": "#8DD898" },
-    { "id": "com.kettle.cost", "name": "Cost", "short": "Co", "glyph": "coin", "line": "solid", "accent": "#F3C462" }
+    {
+      "id": "general",
+      "name": "General",
+      "short": "G",
+      "glyph": "plan",
+      "line": "solid",
+      "accent": "#DCEBFA"
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "short": "Bu",
+      "glyph": "bars",
+      "line": "double",
+      "accent": "#B9DD6E",
+      "reads": {
+        "bad": "Misses its business goal: few members reach it, or it loses money",
+        "watch": "Usage is below the business goal"
+      }
+    },
+    {
+      "id": "design",
+      "name": "Design",
+      "short": "Ds",
+      "glyph": "set-square",
+      "line": "dotted",
+      "accent": "#F29CC9",
+      "reads": {
+        "bad": "Fails the design standards a member would notice",
+        "watch": "Meets the design standards only in part"
+      }
+    },
+    {
+      "id": "development",
+      "name": "Development",
+      "short": "Dv",
+      "glyph": "brackets",
+      "line": "comb",
+      "accent": "#A6B0FA",
+      "reads": {
+        "bad": "The code fails its build or contract checks",
+        "watch": "The code drifts from the house patterns"
+      }
+    },
+    {
+      "id": "operations",
+      "name": "Operations",
+      "short": "Op",
+      "glyph": "pulse",
+      "line": "chain",
+      "accent": "#52D0CB",
+      "reads": {
+        "bad": "Fails its reliability standard: no probe, alert or runbook",
+        "watch": "Reliability is only partly covered"
+      }
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "short": "Se",
+      "glyph": "padlock",
+      "line": "hatched",
+      "accent": "#CBA4F6",
+      "reads": {
+        "bad": "A security standard fails here",
+        "watch": "A security review is pending"
+      }
+    },
+    {
+      "id": "quality",
+      "name": "Quality",
+      "short": "Qa",
+      "glyph": "check",
+      "line": "dimension",
+      "accent": "#7DB8F2",
+      "reads": {
+        "bad": "Its tests fail",
+        "watch": "Its tests only partly pass"
+      }
+    },
+    {
+      "id": "performance",
+      "name": "Performance",
+      "short": "Pf",
+      "glyph": "stopwatch",
+      "line": "wave",
+      "accent": "#8DD898",
+      "reads": {
+        "bad": "Over its performance budget",
+        "watch": "Near its performance budget"
+      }
+    },
+    {
+      "id": "com.kettle.cost",
+      "name": "Cost",
+      "short": "Co",
+      "glyph": "coin",
+      "line": "solid",
+      "accent": "#F3C462",
+      "reads": {
+        "bad": "Costs more than it earns",
+        "watch": "Its running cost is rising"
+      }
+    }
   ]
 }
