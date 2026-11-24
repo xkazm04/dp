@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -120,27 +121,24 @@ fun DecisionCard(modifier: Modifier = Modifier) {
  * with the finding left open. Decline is always there and always free.
  */
 @Composable
-fun Verdicts(card: MorningCard, modifier: Modifier = Modifier, oneRow: Boolean = false, onDecided: () -> Unit = {}) {
+fun Verdicts(card: MorningCard, modifier: Modifier = Modifier, large: Boolean = true, onDecided: () -> Unit = {}) {
     fun pick(v: Verdict) { BlueprintStore.decide(card, v); onDecided() }
-    if (oneRow) {
-        Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Button(onClick = { pick(Verdict.APPROVED) }, modifier = Modifier.weight(1f)) { Text("Approve") }
-            Button(onClick = { pick(Verdict.DEFERRED) }, modifier = Modifier.weight(1f)) { Text("Defer") }
-            Button(onClick = { pick(Verdict.HELD) }, modifier = Modifier.weight(1f)) { Text("Hold") }
-            Button(onClick = { pick(Verdict.DECLINED) }, modifier = Modifier.weight(1f)) { Text("Decline") }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Answer("Approve", large) { pick(Verdict.APPROVED) }
+            Answer("Decline", large) { pick(Verdict.DECLINED) }
         }
-        return
-    }
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { pick(Verdict.APPROVED) }, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text("Approve") }
-            Button(onClick = { pick(Verdict.DECLINED) }, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text("Decline") }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Button(onClick = { pick(Verdict.DEFERRED) }, modifier = Modifier.weight(1f)) { Text("Defer") }
             Button(onClick = { pick(Verdict.HELD) }, modifier = Modifier.weight(1f)) { Text("Hold") }
         }
     }
+}
+
+@Composable
+private fun RowScope.Answer(label: String, large: Boolean, onClick: () -> Unit) {
+    if (large) Button(onClick = onClick, modifier = Modifier.weight(1f), size = ButtonDefaults.Max) { Text(label) }
+    else Button(onClick = onClick, modifier = Modifier.weight(1f)) { Text(label) }
 }
 
 /** What you decided this session, by verdict. */

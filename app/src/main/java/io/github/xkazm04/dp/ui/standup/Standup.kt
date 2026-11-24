@@ -1,5 +1,6 @@
 package io.github.xkazm04.dp.ui.standup
 
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +40,7 @@ import com.pico.spatial.ui.foundation.content.SpatialView
 import com.pico.spatial.ui.foundation.dsl.registerSystem
 import com.pico.spatial.ui.foundation.dsl.unregisterSystem
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
+import com.pico.spatial.ui.platform.containers.SpatialNavigator
 import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.app.LaunchActivity
 import io.github.xkazm04.dp.contract.morning.CardKind
@@ -55,6 +57,7 @@ import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
 import io.github.xkazm04.dp.ui.table.RiseSystem
 import io.github.xkazm04.dp.ui.table.TableScene
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
 /**
@@ -83,12 +86,18 @@ fun Standup() {
         s.featureOfCard(card)?.let { BlueprintStore.focusTile(it) } ?: s.roomOfCard(card)?.let { BlueprintStore.focusRoom(it) }
     }
 
+    val navigator = LocalSpatialNavigator.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     DisposableEffect(Unit) {
         registerSystem<RiseSystem>()
         onDispose {
             unregisterSystem<RiseSystem>()
-            // However the stage closed (Exit to desk or the system), the windows come back.
             BlueprintStore.setStageOpen(false)
+            // Closed by the system rather than by Exit to desk: the windows still come back. Exit to desk has already
+            // brought them back and emptied the list, so this does nothing then.
+            if (BlueprintStore.hiddenForStage.isNotEmpty()) MainScope().launch { leave(navigator, context, closing = false) }
         }
     }
 
@@ -112,71 +121,80 @@ fun Standup() {
         },
         update = { _, _ -> scene?.apply(lens, focus, decided, scan) },
         attachments = {
-            AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample, decided) }
+            AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample, decided, onExit = { scope.launch { leave(navigator, context, closing = true) } }) }
         },
     )
 }
 
+/**
+ * Brings the desk back: restores the windows minimized for the stage, closes the stage when it is still open, and
+ * brings the sheet back. A minimized window cannot restore itself, and the sheet is the default container, which the
+ * navigator cannot restore by name, so the sheet returns the way the launcher brings it back: by starting the launch
+ * activity again.
+ */
+private suspend fun leave(navigator: SpatialNavigator, context: Context, closing: Boolean) {
+    val hidden = BlueprintStore.hiddenForStage
+    BlueprintStore.hiddenForStage = emptyList()
+    hidden.filter { it != SHEET_ID }.forEach { navigator.restoreWindowContainer(it, it) }
+    if (closing) navigator.closeStage()
+    if (SHEET_ID in hidden) {
+        context.startActivity(
+            Intent(context, LaunchActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        )
+    }
+}
+
+/**
+ * Glim's lectern: wide and low, so it sits under the table without hiding it. What Glim says on the left; the answers
+ * and the way through the deck on the right.
+ */
 @Composable
-private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, decided: Map<String, Verdict>) {
+private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, decided: Map<String, Verdict>, onExit: () -> Unit) {
     val glim by BlueprintStore.glim.collectAsState()
-    val navigator = LocalSpatialNavigator.current
-    val scope = rememberCoroutineScope()
-    val context = LocalContext.current
-    Column(
-        Modifier.width(760.dp).clip(RoundedCornerShape(20.dp))
+    Row(
+        Modifier.width(1060.dp).clip(RoundedCornerShape(20.dp))
             .background(Brush.verticalGradient(listOf(Palette.paperHi, Palette.paper)))
             .border(1.dp, Palette.glassEdge.copy(alpha = 0.5f), RoundedCornerShape(20.dp))
-            .padding(start = 28.dp, end = 28.dp, top = 22.dp, bottom = 22.dp)
+            .padding(horizontal = 26.dp, vertical = 20.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            GlimLamp(if (card.tone == CardTone.BAD) Mood.ALERT else Mood.SPEAKING, 36.dp)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text("STAND-UP  ·  ${index + 1} OF $count", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2)
-                sample?.let { Text(it, fontSize = 12.sp, fontFamily = Type.sans, color = Palette.amber) }
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(card.headline, fontSize = 25.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
-        Spacer(Modifier.height(8.dp))
-        card.lines.forEach { Text(it.text, fontSize = 16.sp, fontFamily = Type.sans, color = if (it.tone == CardTone.BAD) Palette.redText else if (it.tone == CardTone.WARN) Palette.amber else Palette.ink) }
-
-        // A decision is answered here with the same four verdicts as the card, and the deck moves on. One already
-        // settled shows its verdict instead. The closing card tallies the morning.
-        card.decision?.let { d ->
-            Spacer(Modifier.height(12.dp))
-            val verdict = decided[d.proposal]
-            if (verdict == null || verdict == Verdict.DEFERRED) {
-                Verdicts(card, oneRow = true, onDecided = { BlueprintStore.standupStep(1, count) })
-            } else {
-                Text("YOU ${verdict.name} THIS ONE", fontSize = 13.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = if (verdict == Verdict.APPROVED) Palette.mint else Palette.ink2)
-            }
-        }
-        if (card.kind == CardKind.CLOSE) { Spacer(Modifier.height(12.dp)); Tally(decided) }
-        Spacer(Modifier.height(12.dp))
-        GlimCaption(glim, lamp = 26.dp, textSize = 15.sp)
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Button(onClick = { BlueprintStore.standupStep(-1, count) }, enabled = index > 0) { Text("Back") }
-            Button(onClick = { BlueprintStore.standupStep(1, count) }, enabled = index < count - 1) { Text("Next") }
-            Button(onClick = {
-                // Bring the windows back from here: while minimized they cannot restore themselves. The sheet is the
-                // default container, which the navigator cannot restore by name, so it returns the way the launcher
-                // brings it back: by starting the launch activity again.
-                val hidden = BlueprintStore.hiddenForStage
-                BlueprintStore.hiddenForStage = emptyList()
-                hidden.filter { it != SHEET_ID }.forEach { navigator.restoreWindowContainer(it, it) }
-                scope.launch {
-                    navigator.closeStage()
-                    if (SHEET_ID in hidden) {
-                        context.startActivity(
-                            Intent(context, LaunchActivity::class.java)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
-                        )
-                    }
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                GlimLamp(if (card.tone == CardTone.BAD) Mood.ALERT else Mood.SPEAKING, 32.dp)
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text("STAND-UP  ·  ${index + 1} OF $count", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2)
+                    sample?.let { Text(it, fontSize = 11.sp, fontFamily = Type.sans, color = Palette.amber) }
                 }
-            }) { Text("Exit to desk") }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(card.headline, fontSize = 24.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
+            Spacer(Modifier.height(4.dp))
+            card.lines.take(3).forEach {
+                Text(it.text, fontSize = 15.sp, fontFamily = Type.sans, maxLines = 1, color = if (it.tone == CardTone.BAD) Palette.redText else if (it.tone == CardTone.WARN) Palette.amber else Palette.ink)
+            }
+            if (card.lines.size > 3) Text("and ${card.lines.size - 3} more", fontSize = 13.sp, fontFamily = Type.sans, color = Palette.ink3)
+            if (card.kind == CardKind.CLOSE) { Spacer(Modifier.height(8.dp)); Tally(decided) }
+            Spacer(Modifier.height(10.dp))
+            GlimCaption(glim, lamp = 24.dp, textSize = 14.sp)
+        }
+        Spacer(Modifier.width(22.dp))
+        Column(Modifier.width(340.dp)) {
+            // A decision is answered here with the same four verdicts as the card, and the deck moves on. One already
+            // settled shows its verdict instead.
+            card.decision?.let { d ->
+                val verdict = decided[d.proposal]
+                if (verdict == null || verdict == Verdict.DEFERRED) {
+                    Verdicts(card, large = false, onDecided = { BlueprintStore.standupStep(1, count) })
+                } else {
+                    Text("YOU ${verdict.name} THIS ONE", fontSize = 13.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = if (verdict == Verdict.APPROVED) Palette.mint else Palette.ink2)
+                }
+                Spacer(Modifier.height(14.dp))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = { BlueprintStore.standupStep(-1, count) }, enabled = index > 0) { Text("Back") }
+                Button(onClick = { BlueprintStore.standupStep(1, count) }, enabled = index < count - 1) { Text("Next") }
+                Button(onClick = onExit) { Text("Exit to desk") }
+            }
         }
     }
 }
@@ -185,7 +203,7 @@ private const val DECK_ID = "standup_deck"
 
 /*
  * Laid out for a standing eye about 1.7 m up (measured in the emulator): the table fills roughly 2°–14° below the
- * horizon, and the deck 14°–36° below it, so both are in view together and neither hides the other.
+ * horizon, and the deck about 16°–28° below it, so both are in view together and neither hides the other.
  */
 
 /** The table: 1.3 m wide, 2 m ahead, far edge tipped up toward the viewer. */
@@ -193,6 +211,6 @@ private const val TABLE_SPAN = 1.3f
 private val TABLE_AT = Vector3(0f, 1.2f, -2.0f)
 private const val TABLE_TILT = 20f
 
-/** The deck: a lectern 0.75 m ahead, below the line of sight to the table, tipped back to face the eye. */
-private val DECK_AT = Vector3(0f, 1.28f, -0.72f)
-private const val DECK_TILT = -32f
+/** The deck: a wide, low lectern 1 m ahead, about 22° below the horizon and under the table, tipped back to face the eye. */
+private val DECK_AT = Vector3(0f, 1.26f, -1.0f)
+private const val DECK_TILT = -22f
