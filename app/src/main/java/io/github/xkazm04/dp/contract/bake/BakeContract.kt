@@ -33,6 +33,11 @@ data class Bake(
     val glim: Glim,
     /** The first-launch tour, in order. */
     val tour: List<TourStep>,
+    val history: History,
+    /** The swarm's night, in time order. */
+    val night: List<NightEvent>,
+    /** Every proposal: open ones first, then by how far it got, newest first within each. */
+    val ledger: List<LedgerEntry>,
 )
 
 @Serializable
@@ -195,4 +200,92 @@ enum class TourPlaceKind {
     @SerialName("wing") WING,
     @SerialName("room") ROOM,
     @SerialName("feature") FEATURE,
+}
+
+@Serializable
+data class History(
+    /** The date the plan reads as today (YYYY-MM-DD). */
+    val today: String,
+    /** Past snapshots, newest first. */
+    val snapshots: List<Snapshot>,
+)
+
+@Serializable
+data class Snapshot(
+    val id: String,
+    val date: String,
+    /** How long ago, in words. */
+    val label: String,
+    /** Per feature that read differently then, per lens (and general): the health then. Everything not listed read as today. */
+    val readings: Map<String, Map<String, SnapshotReadingsValueValue>>,
+    /** Per lens, per room: the features in trouble then, in plan order. */
+    val trouble: Map<String, Map<String, List<String>>>,
+    /** Per lens: what got better or worse between then and today. */
+    val since: Map<String, Change>,
+    /** Per lens: what Glim says when you go back to this snapshot. */
+    val say: Map<String, String>,
+)
+
+@Serializable
+enum class SnapshotReadingsValueValue {
+    @SerialName("good") GOOD,
+    @SerialName("watch") WATCH,
+    @SerialName("bad") BAD,
+    @SerialName("unmeasured") UNMEASURED,
+    @SerialName("na") NA,
+}
+
+@Serializable
+data class Change(
+    /** Out of trouble since, or bad then and only watched now. */
+    val better: List<String>,
+    /** In trouble since, or watched then and bad now. */
+    val worse: List<String>,
+)
+
+@Serializable
+data class NightEvent(
+    /** ISO time. */
+    val at: String,
+    val kind: NightEventKind,
+    val feature: String? = null,
+    val lens: String? = null,
+    /** Glim's line for the event. */
+    val say: String,
+)
+
+@Serializable
+enum class NightEventKind {
+    @SerialName("run") RUN,
+    @SerialName("measure") MEASURE,
+    @SerialName("build") BUILD,
+    @SerialName("commit") COMMIT,
+    @SerialName("fail") FAIL,
+    @SerialName("note") NOTE,
+}
+
+@Serializable
+data class LedgerEntry(
+    val id: String,
+    val title: String,
+    val feature: String,
+    val lens: String,
+    val status: LedgerEntryStatus,
+    val size: String,
+    val risk: Int,
+    /** The date it was raised (YYYY-MM-DD). */
+    val raised: String,
+    /** What it says it moves. */
+    val impact: String,
+)
+
+@Serializable
+enum class LedgerEntryStatus {
+    @SerialName("proposed") PROPOSED,
+    @SerialName("approved") APPROVED,
+    @SerialName("executing") EXECUTING,
+    @SerialName("rework") REWORK,
+    @SerialName("failed") FAILED,
+    @SerialName("done") DONE,
+    @SerialName("declined") DECLINED,
 }

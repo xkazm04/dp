@@ -16,7 +16,10 @@
     "walk",
     "replay",
     "glim",
-    "tour"
+    "tour",
+    "history",
+    "night",
+    "ledger"
   ],
   "additionalProperties": false,
   "properties": {
@@ -110,6 +113,23 @@
         "$ref": "#/$defs/tourStep"
       },
       "description": "The first-launch tour, in order."
+    },
+    "history": {
+      "$ref": "#/$defs/history"
+    },
+    "night": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/nightEvent"
+      },
+      "description": "The swarm's night, in time order."
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ledgerEntry"
+      },
+      "description": "Every proposal: open ones first, then by how far it got, newest first within each."
     }
   },
   "$defs": {
@@ -427,6 +447,208 @@
         },
         "id": {
           "type": "string"
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "required": [
+        "today",
+        "snapshots"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "today": {
+          "type": "string",
+          "description": "The date the plan reads as today (YYYY-MM-DD)."
+        },
+        "snapshots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/snapshot"
+          },
+          "description": "Past snapshots, newest first."
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "id",
+        "date",
+        "label",
+        "readings",
+        "trouble",
+        "since",
+        "say"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "description": "How long ago, in words."
+        },
+        "readings": {
+          "type": "object",
+          "description": "Per feature that read differently then, per lens (and general): the health then. Everything not listed read as today.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "enum": [
+                "good",
+                "watch",
+                "bad",
+                "unmeasured",
+                "na"
+              ]
+            }
+          }
+        },
+        "trouble": {
+          "type": "object",
+          "description": "Per lens, per room: the features in trouble then, in plan order.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "since": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/change"
+          },
+          "description": "Per lens: what got better or worse between then and today."
+        },
+        "say": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Per lens: what Glim says when you go back to this snapshot."
+        }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "better",
+        "worse"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "better": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Out of trouble since, or bad then and only watched now."
+        },
+        "worse": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "In trouble since, or watched then and bad now."
+        }
+      }
+    },
+    "nightEvent": {
+      "type": "object",
+      "required": [
+        "at",
+        "kind",
+        "say"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "type": "string",
+          "description": "ISO time."
+        },
+        "kind": {
+          "enum": [
+            "run",
+            "measure",
+            "build",
+            "commit",
+            "fail",
+            "note"
+          ]
+        },
+        "feature": {
+          "type": "string"
+        },
+        "lens": {
+          "type": "string"
+        },
+        "say": {
+          "type": "string",
+          "description": "Glim's line for the event."
+        }
+      }
+    },
+    "ledgerEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "feature",
+        "lens",
+        "status",
+        "size",
+        "risk",
+        "raised",
+        "impact"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "feature": {
+          "type": "string"
+        },
+        "lens": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "proposed",
+            "approved",
+            "executing",
+            "rework",
+            "failed",
+            "done",
+            "declined"
+          ]
+        },
+        "size": {
+          "type": "string"
+        },
+        "risk": {
+          "type": "integer"
+        },
+        "raised": {
+          "type": "string",
+          "description": "The date it was raised (YYYY-MM-DD)."
+        },
+        "impact": {
+          "type": "string",
+          "description": "What it says it moves."
         }
       }
     }

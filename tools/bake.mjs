@@ -10,6 +10,7 @@
 //   sample/kettle/features.json                                       each feature's lifecycle stage
 //   sample/kettle/depends.json                                        what each feature needs to work
 //   sample/kettle/tour.json                                           the first-launch tour, with Glim's lines
+//   sample/kettle/history.json                                        what the site read in the weeks before today
 //
 // Rules baked (contract/schema/bake-1.schema.json describes the output):
 //   trouble     a feature is in trouble under a lens when its health there is bad or watch (General reads the
@@ -26,6 +27,11 @@
 //   replay      per lens, the features in trouble in the order the scan line reaches them
 //   glim        Glim's lines: per lens, at the start and end of a scan, and after each verdict on each decision
 //   tour        the tour steps, places and lenses checked, counts filled in
+//   history     per past snapshot: every reading that differs from today (General is the worst lens reading), the
+//               trouble lists as then, what has got better or worse since, and Glim's line for each lens
+//   night       the swarm's night from scan.json (runs, builds, commits, failed checks, measurements) in time order,
+//               each tied to its feature where one is named, with Glim's line
+//   ledger      every proposal, open ones first, then by how far it got, each with what it says it moves
 //
 // Exit 0 ok, 1 stale (--check) or a source that breaks a rule.
 import crypto from 'node:crypto';
@@ -45,6 +51,7 @@ const SOURCES = [
   path.join(SAMPLE, 'features.json'),
   path.join(SAMPLE, 'depends.json'),
   path.join(SAMPLE, 'tour.json'),
+  path.join(SAMPLE, 'history.json'),
 ];
 const TROUBLE = new Set(['bad', 'watch']);
 const STAGES = new Set(['idea', 'specified', 'in-dev', 'in-review', 'flagged', 'live', 'deprecated']);
@@ -55,7 +62,7 @@ const rel = (p) => path.relative(ROOT, p).replaceAll('\\', '/');
 
 function bake() {
   const texts = SOURCES.map((p) => fs.readFileSync(p, 'utf8'));
-  const [plan, scan, morning, lensSrc, featureSrc, dependSrc, tourSrc] = texts.map((t, i) => {
+  const [plan, scan, morning, lensSrc, featureSrc, dependSrc, tourSrc, historySrc] = texts.map((t, i) => {
     try { return JSON.parse(t); } catch (e) { throw new Error(`${rel(SOURCES[i])}: ${e.message}`); }
   });
 
@@ -222,11 +229,90 @@ function bake() {
   }
   if (new Set(tour.map((t) => t.id)).size !== tour.length) problem('tour.json: a step id repeats');
 
+  // History: the past snapshots, newest first. A snapshot lists only what differs from today; General is the worst
+  // lens reading, as it is today for every feature (checked below), so it is worked out rather than listed.
+  const RANK = { bad: 3, watch: 2, good: 1, unmeasured: 0, na: 0 };
+  const worst = (healths) => {
+    const w = healths.reduce((a, h) => (RANK[h] > RANK[a] ? h : a), 'na');
+    return RANK[w] >= 2 ? w : 'good';
+  };
+  for (const t of plan.tiles) {
+    if (worst(Object.values(t.health)) !== t.general) problem(`plan.json: ${t.id} general ${t.general} is not its worst lens reading`);
+  }
+  const HEALTHS = new Set(Object.keys(RANK));
+  const history = { today: historySrc.today, snapshots: [] };
+  let newer = historySrc.today;
+  for (const snap of historySrc.snapshots) {
+    if (!(snap.date < newer)) problem(`history.json: snapshot ${snap.id} is not older than the one before it`);
+    newer = snap.date;
+    const readings = {};
+    for (const [fid, byLens] of Object.entries(snap.readings).sort(([a], [b]) => a.localeCompare(b))) {
+      const tile = tileById.get(fid);
+      if (!tile) { problem(`history.json: ${snap.id} names unknown feature ${fid}`); continue; }
+      const then = { ...tile.health };
+      for (const [lid, h] of Object.entries(byLens)) {
+        if (!planLenses.has(lid)) problem(`history.json: ${snap.id} ${fid} names unknown lens ${lid}`);
+        if (!HEALTHS.has(h)) problem(`history.json: ${snap.id} ${fid} has unknown health ${h}`);
+        if (tile.health[lid] === h) problem(`history.json: ${snap.id} ${fid} ${lid} reads ${h}, the same as today`);
+        then[lid] = h;
+      }
+      readings[fid] = { ...Object.fromEntries(Object.entries(byLens).sort(([a], [b]) => a.localeCompare(b))), general: worst(Object.values(then)) };
+    }
+    const healthThen = (t, lens) => readings[t.id]?.[lens] ?? healthOf(t, lens);
+    const troubleThen = {};
+    const since = {};
+    const lines = {};
+    for (const l of lenses) {
+      troubleThen[l.id] = Object.fromEntries(rooms.map((r) => [r.id, tilesInRoom(r.id).filter((t) => TROUBLE.has(healthThen(t, l.id))).map((t) => t.id)]));
+      const was = (t) => TROUBLE.has(healthThen(t, l.id));
+      const now = (t) => TROUBLE.has(healthOf(t, l.id));
+      // Better: out of trouble since, or bad then and watch now. Worse: the other way round.
+      const better = planOrder.filter((t) => (was(t) && !now(t)) || (healthThen(t, l.id) === 'bad' && healthOf(t, l.id) === 'watch')).map((t) => t.id);
+      const worse = planOrder.filter((t) => (!was(t) && now(t)) || (healthThen(t, l.id) === 'watch' && healthOf(t, l.id) === 'bad')).map((t) => t.id);
+      since[l.id] = { better, worse };
+      const n = planOrder.filter(was).length;
+      lines[l.id] = `${snap.label}, ${n} ${n === 1 ? 'feature was' : 'features were'} in trouble ${l.id === 'general' ? 'across every lens' : `under ${l.name}`}. Since then ${better.length || "none"} got better and ${worse.length || "none"} got worse.`;
+    }
+    history.snapshots.push({ id: snap.id, date: snap.date, label: snap.label, readings, trouble: troubleThen, since, say: lines });
+  }
+
+  // The night: the swarm's runs, packs, builds and checks, in time order, with Glim's line for each.
+  const byTitle = new Map(scan.proposals.map((p) => [p.title, p]));
+  const clock = (iso) => iso.slice(11, 16);
+  const night = [];
+  for (const r of scan.runs) {
+    const what = r.phase === 'propose' ? `reads ${r.scope?.features?.length ?? 'some'} features under ${list(r.lenses.map((id) => lensById.get(id)?.name ?? id))}` : `builds a pack of ${lensById.get(scan.packs.find((k) => r.note.includes(k.id))?.lens)?.name ?? 'approved'} fixes`;
+    night.push({ at: r.started_at, kind: 'run', say: `${clock(r.started_at)}. ${/^[aeiou]/.test(r.phase) ? "An" : "A"} ${r.phase} run starts and ${what}.` });
+  }
+  for (const m of scan.measurements) {
+    const l = lensById.get(m.lens);
+    const name = nameOf(m.feature);
+    night.push({ at: m.measured_at, kind: 'measure', feature: m.feature, lens: m.lens,
+      say: `${clock(m.measured_at)}. ${name} measured ${m.phase === 'after' ? 'again ' : ''}under ${l?.name ?? m.lens}: ${m.value} ${m.value === 1 ? m.unit.replace(/s$/, "") : m.unit}.` });
+  }
+  for (const a of scan.activity) {
+    if (a.kind === 'note') continue; // the run line already says the pack
+    const title = a.text.replace(/^building /, '').replace(/ · [0-9a-f]{7} \(sample\)$/, '').replace(/^gate failed on (.+?): .*$/, '$1');
+    const p = byTitle.get(title);
+    const kind = a.kind === 'executing' ? 'build' : a.kind === 'committed' ? 'commit' : a.kind === 'error' ? 'fail' : 'note';
+    const verb = { build: 'An agent starts on', commit: 'Committed', fail: 'A check failed on', note: 'Note on' }[kind];
+    night.push({ at: a.at, kind, ...(p && { feature: p.feature, lens: p.lens }), say: `${clock(a.at)}. ${verb} "${title}"${p ? ` (${nameOf(p.feature)})` : ''}.` });
+  }
+  night.sort((x, y) => x.at.localeCompare(y.at) || x.kind.localeCompare(y.kind));
+  for (const e of night) if (e.feature && !tileById.has(e.feature)) problem(`scan.json: the night names unknown feature ${e.feature}`);
+
+  // The ledger: every proposal, open first, then by how far it got; newest first within each.
+  const ORDER = ['proposed', 'approved', 'executing', 'rework', 'failed', 'done', 'declined'];
+  for (const p of scan.proposals) if (!ORDER.includes(p.status)) problem(`scan.json: proposal ${p.id} has unknown status ${p.status}`);
+  const ledger = [...scan.proposals]
+    .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id))
+    .map((p) => ({ id: p.id, title: p.title, feature: p.feature, lens: p.lens, status: p.status, size: p.size, risk: p.risk, raised: p.created_at.slice(0, 10), impact: sentence(section(p.body, 'Impact') ?? '') }));
+
   const rev = crypto.createHash('sha256').update(texts.join('\u0000')).digest('hex').slice(0, 16);
   return {
     rev,
     lenses: lenses.map(({ reads, ...l }) => l),
-    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour,
+    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger,
   };
 }
 

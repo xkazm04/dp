@@ -48,6 +48,20 @@ class BundleContractTest {
     }
 
     @Test
+    fun bakeKeepsThePastTheNightAndTheLedger() {
+        val b = loadKettle(strict)
+        val snaps = b.baked.history.snapshots
+        assertTrue("there is a past", snaps.isNotEmpty())
+        assertEquals("snapshots run newest first", snaps.map { it.date }.sortedDescending(), snaps.map { it.date })
+        snaps.forEach { snap ->
+            assertEquals("${snap.id} has trouble for every lens", b.baked.lenses.map { it.id }.toSet(), snap.trouble.keys)
+            assertTrue("${snap.id} has a line for every lens", b.baked.lenses.all { it.id in snap.say })
+        }
+        assertEquals("the night runs in time order", b.baked.night.map { it.at }.sorted(), b.baked.night.map { it.at })
+        assertEquals("the ledger holds every proposal", b.scan.proposals.map { it.id }.toSet(), b.baked.ledger.map { it.id }.toSet())
+    }
+
+    @Test
     fun everyFileIsBundled() {
         KettleBundle.FILES.forEach { assertTrue("$it is missing", File(ASSETS, it).isFile) }
     }

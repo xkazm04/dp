@@ -1,0 +1,457 @@
+{
+  "$comment": "Kettle sample, authored for DP: what the site read in the weeks before today (2026-11-10), newest first. Each snapshot lists only the readings that differ from today, per feature and lens; General is not listed, because it is the worst lens reading and the bake works it out.",
+  "today": "2026-11-10",
+  "snapshots": [
+    {
+      "id": "w-1",
+      "date": "2026-11-03",
+      "label": "A week ago",
+      "readings": {
+        "agent-sandbox-guardrails": {
+          "operations": "watch"
+        },
+        "calendar-availability-sync": {
+          "quality": "watch"
+        },
+        "csv-data-export": {
+          "development": "watch"
+        },
+        "custom-booking-domain": {
+          "design": "bad"
+        },
+        "drag-and-drop-timetable-editor": {
+          "com.kettle.cost": "watch"
+        },
+        "email-campaigns": {
+          "development": "good"
+        },
+        "embeddable-booking-widget": {
+          "performance": "watch"
+        },
+        "end-to-end-test-suite": {
+          "security": "good"
+        },
+        "invoice-ocr": {
+          "development": "bad"
+        },
+        "member-import-from-csv": {
+          "business": "good"
+        },
+        "member-profile": {
+          "design": "watch"
+        },
+        "push-notifications": {
+          "quality": "bad"
+        },
+        "revenue-reports": {
+          "business": "watch"
+        },
+        "transactional-email": {
+          "quality": "watch"
+        },
+        "trial-to-member-funnel": {
+          "design": "bad"
+        },
+        "uptime-slo-dashboards": {
+          "development": "watch"
+        }
+      }
+    },
+    {
+      "id": "w-2",
+      "date": "2026-10-27",
+      "label": "2 weeks ago",
+      "readings": {
+        "agent-sandbox-guardrails": {
+          "operations": "watch"
+        },
+        "background-job-queue": {
+          "quality": "bad"
+        },
+        "calendar-availability-sync": {
+          "quality": "watch"
+        },
+        "calendar-feed-ical": {
+          "business": "watch"
+        },
+        "cancellation-late-cancel-policy": {
+          "performance": "watch"
+        },
+        "csv-data-export": {
+          "development": "watch"
+        },
+        "custom-booking-domain": {
+          "design": "bad"
+        },
+        "distributed-tracing": {
+          "security": "good"
+        },
+        "drag-and-drop-timetable-editor": {
+          "com.kettle.cost": "watch"
+        },
+        "email-campaigns": {
+          "development": "good"
+        },
+        "embeddable-booking-widget": {
+          "performance": "watch"
+        },
+        "end-to-end-test-suite": {
+          "security": "good"
+        },
+        "favourites-follow-instructors": {
+          "design": "watch"
+        },
+        "invoice-ocr": {
+          "development": "bad"
+        },
+        "lead-capture-forms": {
+          "design": "watch"
+        },
+        "legacy-system-migration": {
+          "security": "good"
+        },
+        "loyalty-points": {
+          "design": "watch"
+        },
+        "member-import-from-csv": {
+          "business": "good"
+        },
+        "member-profile": {
+          "design": "watch"
+        },
+        "multi-tenant-data-isolation": {
+          "quality": "good"
+        },
+        "payment-terminal": {
+          "business": "watch"
+        },
+        "push-notifications": {
+          "quality": "bad"
+        },
+        "recurring-auto-booking": {
+          "design": "bad"
+        },
+        "revenue-reports": {
+          "business": "watch"
+        },
+        "spot-selection": {
+          "business": "watch"
+        },
+        "structured-logging": {
+          "operations": "watch"
+        },
+        "transactional-email": {
+          "quality": "watch"
+        },
+        "trial-to-member-funnel": {
+          "design": "bad"
+        },
+        "uptime-slo-dashboards": {
+          "development": "watch"
+        }
+      }
+    },
+    {
+      "id": "w-3",
+      "date": "2026-10-20",
+      "label": "3 weeks ago",
+      "readings": {
+        "agent-sandbox-guardrails": {
+          "operations": "watch"
+        },
+        "background-job-queue": {
+          "quality": "bad"
+        },
+        "book-for-friends-family": {
+          "design": "bad"
+        },
+        "calendar-availability-sync": {
+          "quality": "watch"
+        },
+        "calendar-feed-ical": {
+          "business": "watch"
+        },
+        "cancellation-late-cancel-policy": {
+          "performance": "watch"
+        },
+        "cloud-cost-monitoring": {
+          "business": "watch"
+        },
+        "corporate-memberships": {
+          "business": "watch"
+        },
+        "csv-data-export": {
+          "design": "good",
+          "development": "watch"
+        },
+        "custom-booking-domain": {
+          "design": "bad"
+        },
+        "distributed-tracing": {
+          "security": "good"
+        },
+        "door-access-control": {
+          "business": "watch"
+        },
+        "drag-and-drop-timetable-editor": {
+          "com.kettle.cost": "watch"
+        },
+        "email-campaigns": {
+          "development": "good"
+        },
+        "embeddable-booking-widget": {
+          "performance": "watch"
+        },
+        "end-to-end-test-suite": {
+          "security": "good"
+        },
+        "favourites-follow-instructors": {
+          "design": "watch"
+        },
+        "intro-offers": {
+          "performance": "good"
+        },
+        "invoice-ocr": {
+          "development": "bad"
+        },
+        "lead-capture-forms": {
+          "design": "watch"
+        },
+        "legacy-system-migration": {
+          "security": "good"
+        },
+        "loyalty-points": {
+          "design": "watch"
+        },
+        "member-import-from-csv": {
+          "business": "good"
+        },
+        "member-profile": {
+          "design": "watch"
+        },
+        "message-template-editor": {
+          "development": "good"
+        },
+        "multi-tenant-data-isolation": {
+          "quality": "good"
+        },
+        "on-call-alerting": {
+          "development": "bad"
+        },
+        "pay-rates-payroll-export": {
+          "design": "watch"
+        },
+        "payment-terminal": {
+          "business": "watch"
+        },
+        "progress-milestones": {
+          "development": "watch"
+        },
+        "promo-codes": {
+          "security": "watch"
+        },
+        "push-notifications": {
+          "quality": "bad"
+        },
+        "recurring-auto-booking": {
+          "design": "bad"
+        },
+        "revenue-reports": {
+          "business": "watch"
+        },
+        "small-group-private-sessions": {
+          "business": "bad"
+        },
+        "social-booking-button": {
+          "design": "watch"
+        },
+        "spot-selection": {
+          "business": "watch"
+        },
+        "structured-logging": {
+          "operations": "watch"
+        },
+        "substitute-instructor-swap": {
+          "business": "watch"
+        },
+        "transactional-email": {
+          "quality": "watch"
+        },
+        "trial-to-member-funnel": {
+          "design": "bad"
+        },
+        "uptime-slo-dashboards": {
+          "development": "watch"
+        }
+      }
+    },
+    {
+      "id": "w-4",
+      "date": "2026-10-13",
+      "label": "4 weeks ago",
+      "readings": {
+        "accounting-sync": {
+          "design": "watch"
+        },
+        "agent-sandbox-guardrails": {
+          "operations": "watch"
+        },
+        "background-job-queue": {
+          "quality": "bad"
+        },
+        "book-for-friends-family": {
+          "design": "bad"
+        },
+        "branding-theme-editor": {
+          "design": "watch"
+        },
+        "calendar-availability-sync": {
+          "quality": "watch"
+        },
+        "calendar-feed-ical": {
+          "business": "watch"
+        },
+        "cancellation-late-cancel-policy": {
+          "performance": "watch"
+        },
+        "chat-booking-assistant": {
+          "business": "watch"
+        },
+        "class-roster-notes": {
+          "security": "watch"
+        },
+        "class-types-catalog": {
+          "security": "watch"
+        },
+        "cloud-cost-monitoring": {
+          "business": "watch"
+        },
+        "corporate-memberships": {
+          "business": "watch"
+        },
+        "csv-data-export": {
+          "design": "good",
+          "development": "watch"
+        },
+        "custom-booking-domain": {
+          "design": "bad"
+        },
+        "distributed-tracing": {
+          "development": "watch",
+          "security": "good"
+        },
+        "door-access-control": {
+          "business": "watch"
+        },
+        "drag-and-drop-timetable-editor": {
+          "com.kettle.cost": "watch"
+        },
+        "email-campaigns": {
+          "development": "good"
+        },
+        "embeddable-booking-widget": {
+          "performance": "watch"
+        },
+        "end-to-end-test-suite": {
+          "security": "good"
+        },
+        "favourites-follow-instructors": {
+          "design": "watch"
+        },
+        "intro-offers": {
+          "performance": "good"
+        },
+        "invoice-ocr": {
+          "development": "bad"
+        },
+        "lead-capture-forms": {
+          "design": "watch"
+        },
+        "legacy-system-migration": {
+          "security": "good"
+        },
+        "loyalty-points": {
+          "design": "watch"
+        },
+        "member-import-from-csv": {
+          "business": "good"
+        },
+        "member-profile": {
+          "design": "watch"
+        },
+        "message-template-editor": {
+          "development": "good",
+          "quality": "watch"
+        },
+        "multi-tenant-data-isolation": {
+          "quality": "good"
+        },
+        "on-call-alerting": {
+          "development": "bad"
+        },
+        "operations-anomaly-alerts": {
+          "design": "bad"
+        },
+        "pay-rates-payroll-export": {
+          "design": "watch"
+        },
+        "payment-terminal": {
+          "business": "watch"
+        },
+        "progress-milestones": {
+          "business": "good",
+          "development": "watch"
+        },
+        "promo-codes": {
+          "design": "bad",
+          "security": "watch"
+        },
+        "push-notifications": {
+          "quality": "bad"
+        },
+        "recurring-auto-booking": {
+          "design": "bad"
+        },
+        "release-train-automation": {
+          "development": "good"
+        },
+        "revenue-reports": {
+          "business": "watch"
+        },
+        "seo-class-pages": {
+          "development": "good"
+        },
+        "small-group-private-sessions": {
+          "business": "bad"
+        },
+        "social-booking-button": {
+          "design": "watch"
+        },
+        "spot-selection": {
+          "business": "watch"
+        },
+        "structured-logging": {
+          "operations": "watch"
+        },
+        "substitute-instructor-swap": {
+          "business": "watch"
+        },
+        "transactional-email": {
+          "quality": "watch"
+        },
+        "trial-to-member-funnel": {
+          "design": "bad"
+        },
+        "uptime-slo-dashboards": {
+          "development": "watch"
+        },
+        "waitlist-odds-prediction": {
+          "design": "watch"
+        },
+        "workshops-events": {
+          "com.kettle.cost": "watch"
+        }
+      }
+    }
+  ]
+}

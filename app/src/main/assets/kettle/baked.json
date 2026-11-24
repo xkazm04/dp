@@ -1,5 +1,5 @@
 {
-  "rev": "d2dcaf6a71516b5b",
+  "rev": "d0a50232a9a128c3",
   "lenses": [
     {
       "id": "general",
@@ -4323,6 +4323,4072 @@
         "kind": "site"
       },
       "say": "When you are ready, the stand-up walks the morning with you at a table in the room. I am Glim; I will be here."
+    }
+  ],
+  "history": {
+    "today": "2026-11-10",
+    "snapshots": [
+      {
+        "id": "w-1",
+        "date": "2026-11-03",
+        "label": "A week ago",
+        "readings": {
+          "agent-sandbox-guardrails": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "calendar-availability-sync": {
+            "quality": "watch",
+            "general": "bad"
+          },
+          "csv-data-export": {
+            "development": "watch",
+            "general": "watch"
+          },
+          "custom-booking-domain": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "drag-and-drop-timetable-editor": {
+            "com.kettle.cost": "watch",
+            "general": "watch"
+          },
+          "email-campaigns": {
+            "development": "good",
+            "general": "watch"
+          },
+          "embeddable-booking-widget": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "end-to-end-test-suite": {
+            "security": "good",
+            "general": "good"
+          },
+          "invoice-ocr": {
+            "development": "bad",
+            "general": "bad"
+          },
+          "member-import-from-csv": {
+            "business": "good",
+            "general": "watch"
+          },
+          "member-profile": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "push-notifications": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "revenue-reports": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "transactional-email": {
+            "quality": "watch",
+            "general": "watch"
+          },
+          "trial-to-member-funnel": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "uptime-slo-dashboards": {
+            "development": "watch",
+            "general": "watch"
+          }
+        },
+        "trouble": {
+          "general": {
+            "platform": [
+              "multi-tenant-data-isolation",
+              "uptime-slo-dashboards",
+              "distributed-tracing",
+              "cloud-cost-monitoring",
+              "card-data-tokenization",
+              "cookie-consent",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "agent-sandbox-guardrails",
+              "release-train-automation"
+            ],
+            "identity": [
+              "magic-link-login",
+              "email-password-sign-in",
+              "social-sign-in",
+              "sessions-device-list",
+              "two-factor-auth-for-staff",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "class-types-catalog",
+              "recurring-class-schedule",
+              "drag-and-drop-timetable-editor",
+              "1-1-appointments",
+              "virtual-classes",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "book-a-class",
+              "waitlist-with-auto-promote",
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "qr-check-in",
+              "attendance-history",
+              "no-show-tracking-penalties",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "branding-theme-editor",
+              "custom-booking-domain",
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "sub-request-board",
+              "calendar-availability-sync",
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "membership-plans",
+              "intro-offers",
+              "class-packs-credits",
+              "freeze-pause-membership",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "push-notifications",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences",
+              "message-template-editor",
+              "transactional-email",
+              "email-campaigns"
+            ],
+            "growth": [
+              "trial-to-member-funnel",
+              "promo-codes",
+              "lead-capture-forms",
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "revenue-reports",
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap",
+              "csv-data-export",
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "public-rest-api",
+              "webhooks",
+              "calendar-feed-ical",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "business": {
+            "platform": [
+              "cookie-consent"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "1-1-appointments",
+              "virtual-classes"
+            ],
+            "booking": [
+              "recurring-auto-booking",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "branding-theme-editor",
+              "legacy-system-migration"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "refunds-account-credit"
+            ],
+            "member-experience": [
+              "progress-milestones"
+            ],
+            "communications": [
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "revenue-reports"
+            ],
+            "integrations": [],
+            "assistant": [
+              "auto-written-class-descriptions"
+            ]
+          },
+          "design": {
+            "platform": [],
+            "identity": [
+              "email-password-sign-in"
+            ],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [],
+            "payments": [
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "member-profile",
+              "progress-milestones"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences"
+            ],
+            "growth": [
+              "trial-to-member-funnel"
+            ],
+            "analytics": [
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap",
+              "csv-data-export"
+            ],
+            "integrations": [
+              "calendar-feed-ical"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions"
+            ]
+          },
+          "development": {
+            "platform": [
+              "uptime-slo-dashboards",
+              "gdpr-export-erasure",
+              "release-train-automation"
+            ],
+            "identity": [
+              "social-sign-in",
+              "two-factor-auth-for-staff",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "book-a-class",
+              "book-for-friends-family",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "sub-request-board",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "intro-offers",
+              "class-packs-credits",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "message-template-editor"
+            ],
+            "growth": [
+              "lead-capture-forms"
+            ],
+            "analytics": [
+              "csv-data-export"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "operations": {
+            "platform": [
+              "cookie-consent",
+              "agent-sandbox-guardrails"
+            ],
+            "identity": [
+              "magic-link-login",
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "virtual-classes",
+              "workshops-events"
+            ],
+            "booking": [
+              "waitlist-with-auto-promote",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [
+              "class-roster-notes"
+            ],
+            "payments": [
+              "card-payments"
+            ],
+            "member-experience": [
+              "push-notifications",
+              "embeddable-booking-widget"
+            ],
+            "communications": [
+              "notification-preferences",
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api",
+              "calendar-feed-ical"
+            ],
+            "assistant": []
+          },
+          "security": {
+            "platform": [
+              "distributed-tracing",
+              "cloud-cost-monitoring",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "release-train-automation"
+            ],
+            "identity": [
+              "sessions-device-list",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [],
+            "booking": [
+              "book-for-friends-family"
+            ],
+            "studio-setup": [
+              "legacy-system-migration"
+            ],
+            "instructor-tools": [
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "freeze-pause-membership",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "message-template-editor",
+              "email-campaigns"
+            ],
+            "growth": [
+              "lead-capture-forms",
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": []
+          },
+          "quality": {
+            "platform": [
+              "multi-tenant-data-isolation",
+              "card-data-tokenization"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "recurring-class-schedule"
+            ],
+            "booking": [
+              "book-a-class",
+              "waitlist-with-auto-promote"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "membership-plans",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "push-notifications"
+            ],
+            "communications": [
+              "notification-preferences",
+              "transactional-email"
+            ],
+            "growth": [
+              "promo-codes"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api"
+            ],
+            "assistant": []
+          },
+          "performance": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [],
+            "booking": [
+              "attendance-history",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "intro-offers",
+              "card-payments",
+              "bank-debit-sepa"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "progress-milestones",
+              "embeddable-booking-widget"
+            ],
+            "communications": [],
+            "growth": [],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          },
+          "com.kettle.cost": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "failed-payment-dunning"
+            ],
+            "member-experience": [],
+            "communications": [
+              "sms-reminders"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          }
+        },
+        "since": {
+          "general": {
+            "better": [
+              "uptime-slo-dashboards",
+              "agent-sandbox-guardrails",
+              "custom-booking-domain",
+              "invoice-ocr",
+              "push-notifications",
+              "member-profile",
+              "transactional-email",
+              "trial-to-member-funnel",
+              "revenue-reports"
+            ],
+            "worse": [
+              "end-to-end-test-suite"
+            ]
+          },
+          "business": {
+            "better": [
+              "revenue-reports"
+            ],
+            "worse": [
+              "member-import-from-csv"
+            ]
+          },
+          "design": {
+            "better": [
+              "custom-booking-domain",
+              "member-profile",
+              "trial-to-member-funnel"
+            ],
+            "worse": []
+          },
+          "development": {
+            "better": [
+              "uptime-slo-dashboards",
+              "invoice-ocr",
+              "csv-data-export"
+            ],
+            "worse": [
+              "email-campaigns"
+            ]
+          },
+          "operations": {
+            "better": [
+              "agent-sandbox-guardrails"
+            ],
+            "worse": []
+          },
+          "security": {
+            "better": [],
+            "worse": [
+              "end-to-end-test-suite"
+            ]
+          },
+          "quality": {
+            "better": [
+              "calendar-availability-sync",
+              "push-notifications",
+              "transactional-email"
+            ],
+            "worse": []
+          },
+          "performance": {
+            "better": [
+              "embeddable-booking-widget"
+            ],
+            "worse": []
+          },
+          "com.kettle.cost": {
+            "better": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "worse": []
+          }
+        },
+        "say": {
+          "general": "A week ago, 84 features were in trouble across every lens. Since then 9 got better and 1 got worse.",
+          "business": "A week ago, 19 features were in trouble under Business. Since then 1 got better and 1 got worse.",
+          "design": "A week ago, 20 features were in trouble under Design. Since then 3 got better and none got worse.",
+          "development": "A week ago, 36 features were in trouble under Development. Since then 3 got better and 1 got worse.",
+          "operations": "A week ago, 19 features were in trouble under Operations. Since then 1 got better and none got worse.",
+          "security": "A week ago, 29 features were in trouble under Security. Since then none got better and 1 got worse.",
+          "quality": "A week ago, 17 features were in trouble under Quality. Since then 3 got better and none got worse.",
+          "performance": "A week ago, 8 features were in trouble under Performance. Since then 1 got better and none got worse.",
+          "com.kettle.cost": "A week ago, 4 features were in trouble under Cost. Since then 1 got better and none got worse."
+        }
+      },
+      {
+        "id": "w-2",
+        "date": "2026-10-27",
+        "label": "2 weeks ago",
+        "readings": {
+          "agent-sandbox-guardrails": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "background-job-queue": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "calendar-availability-sync": {
+            "quality": "watch",
+            "general": "bad"
+          },
+          "calendar-feed-ical": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "cancellation-late-cancel-policy": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "csv-data-export": {
+            "development": "watch",
+            "general": "watch"
+          },
+          "custom-booking-domain": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "distributed-tracing": {
+            "security": "good",
+            "general": "good"
+          },
+          "drag-and-drop-timetable-editor": {
+            "com.kettle.cost": "watch",
+            "general": "watch"
+          },
+          "email-campaigns": {
+            "development": "good",
+            "general": "watch"
+          },
+          "embeddable-booking-widget": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "end-to-end-test-suite": {
+            "security": "good",
+            "general": "good"
+          },
+          "favourites-follow-instructors": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "invoice-ocr": {
+            "development": "bad",
+            "general": "bad"
+          },
+          "lead-capture-forms": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "legacy-system-migration": {
+            "security": "good",
+            "general": "bad"
+          },
+          "loyalty-points": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "member-import-from-csv": {
+            "business": "good",
+            "general": "watch"
+          },
+          "member-profile": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "multi-tenant-data-isolation": {
+            "quality": "good",
+            "general": "good"
+          },
+          "payment-terminal": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "push-notifications": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "recurring-auto-booking": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "revenue-reports": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "spot-selection": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "structured-logging": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "transactional-email": {
+            "quality": "watch",
+            "general": "watch"
+          },
+          "trial-to-member-funnel": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "uptime-slo-dashboards": {
+            "development": "watch",
+            "general": "watch"
+          }
+        },
+        "trouble": {
+          "general": {
+            "platform": [
+              "background-job-queue",
+              "structured-logging",
+              "uptime-slo-dashboards",
+              "cloud-cost-monitoring",
+              "card-data-tokenization",
+              "cookie-consent",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "agent-sandbox-guardrails",
+              "release-train-automation"
+            ],
+            "identity": [
+              "magic-link-login",
+              "email-password-sign-in",
+              "social-sign-in",
+              "sessions-device-list",
+              "two-factor-auth-for-staff",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "class-types-catalog",
+              "recurring-class-schedule",
+              "drag-and-drop-timetable-editor",
+              "1-1-appointments",
+              "virtual-classes",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "cancellation-late-cancel-policy",
+              "book-a-class",
+              "waitlist-with-auto-promote",
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "spot-selection",
+              "qr-check-in",
+              "attendance-history",
+              "no-show-tracking-penalties",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "branding-theme-editor",
+              "custom-booking-domain",
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "sub-request-board",
+              "calendar-availability-sync",
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "membership-plans",
+              "intro-offers",
+              "class-packs-credits",
+              "freeze-pause-membership",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "push-notifications",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences",
+              "message-template-editor",
+              "transactional-email",
+              "email-campaigns"
+            ],
+            "growth": [
+              "trial-to-member-funnel",
+              "promo-codes",
+              "lead-capture-forms",
+              "legacy-landing-page-builder",
+              "loyalty-points"
+            ],
+            "analytics": [
+              "revenue-reports",
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap",
+              "csv-data-export",
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "public-rest-api",
+              "webhooks",
+              "calendar-feed-ical",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "business": {
+            "platform": [
+              "cookie-consent"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "1-1-appointments",
+              "virtual-classes"
+            ],
+            "booking": [
+              "recurring-auto-booking",
+              "spot-selection",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "branding-theme-editor",
+              "legacy-system-migration"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "refunds-account-credit"
+            ],
+            "member-experience": [
+              "progress-milestones"
+            ],
+            "communications": [
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "revenue-reports"
+            ],
+            "integrations": [
+              "calendar-feed-ical",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions"
+            ]
+          },
+          "design": {
+            "platform": [],
+            "identity": [
+              "email-password-sign-in"
+            ],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [
+              "recurring-auto-booking",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [],
+            "payments": [
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences"
+            ],
+            "growth": [
+              "trial-to-member-funnel",
+              "lead-capture-forms",
+              "loyalty-points"
+            ],
+            "analytics": [
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap",
+              "csv-data-export"
+            ],
+            "integrations": [
+              "calendar-feed-ical"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions"
+            ]
+          },
+          "development": {
+            "platform": [
+              "uptime-slo-dashboards",
+              "gdpr-export-erasure",
+              "release-train-automation"
+            ],
+            "identity": [
+              "social-sign-in",
+              "two-factor-auth-for-staff",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "book-a-class",
+              "book-for-friends-family",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "sub-request-board",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "intro-offers",
+              "class-packs-credits",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "message-template-editor"
+            ],
+            "growth": [
+              "lead-capture-forms"
+            ],
+            "analytics": [
+              "csv-data-export"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "operations": {
+            "platform": [
+              "structured-logging",
+              "cookie-consent",
+              "agent-sandbox-guardrails"
+            ],
+            "identity": [
+              "magic-link-login",
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "virtual-classes",
+              "workshops-events"
+            ],
+            "booking": [
+              "waitlist-with-auto-promote",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [
+              "class-roster-notes"
+            ],
+            "payments": [
+              "card-payments"
+            ],
+            "member-experience": [
+              "push-notifications",
+              "embeddable-booking-widget"
+            ],
+            "communications": [
+              "notification-preferences",
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api",
+              "calendar-feed-ical"
+            ],
+            "assistant": []
+          },
+          "security": {
+            "platform": [
+              "cloud-cost-monitoring",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "release-train-automation"
+            ],
+            "identity": [
+              "sessions-device-list",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [],
+            "booking": [
+              "book-for-friends-family"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "freeze-pause-membership",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "message-template-editor",
+              "email-campaigns"
+            ],
+            "growth": [
+              "lead-capture-forms",
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": []
+          },
+          "quality": {
+            "platform": [
+              "background-job-queue",
+              "card-data-tokenization"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "recurring-class-schedule"
+            ],
+            "booking": [
+              "book-a-class",
+              "waitlist-with-auto-promote"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "membership-plans",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "push-notifications"
+            ],
+            "communications": [
+              "notification-preferences",
+              "transactional-email"
+            ],
+            "growth": [
+              "promo-codes"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api"
+            ],
+            "assistant": []
+          },
+          "performance": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [],
+            "booking": [
+              "cancellation-late-cancel-policy",
+              "attendance-history",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "intro-offers",
+              "card-payments",
+              "bank-debit-sepa"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "progress-milestones",
+              "embeddable-booking-widget"
+            ],
+            "communications": [],
+            "growth": [],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          },
+          "com.kettle.cost": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "failed-payment-dunning"
+            ],
+            "member-experience": [],
+            "communications": [
+              "sms-reminders"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          }
+        },
+        "since": {
+          "general": {
+            "better": [
+              "background-job-queue",
+              "structured-logging",
+              "uptime-slo-dashboards",
+              "agent-sandbox-guardrails",
+              "cancellation-late-cancel-policy",
+              "spot-selection",
+              "custom-booking-domain",
+              "invoice-ocr",
+              "push-notifications",
+              "member-profile",
+              "transactional-email",
+              "trial-to-member-funnel",
+              "loyalty-points",
+              "revenue-reports"
+            ],
+            "worse": [
+              "multi-tenant-data-isolation",
+              "distributed-tracing",
+              "end-to-end-test-suite"
+            ]
+          },
+          "business": {
+            "better": [
+              "spot-selection",
+              "revenue-reports",
+              "calendar-feed-ical",
+              "payment-terminal"
+            ],
+            "worse": [
+              "member-import-from-csv"
+            ]
+          },
+          "design": {
+            "better": [
+              "recurring-auto-booking",
+              "custom-booking-domain",
+              "member-profile",
+              "favourites-follow-instructors",
+              "trial-to-member-funnel",
+              "lead-capture-forms",
+              "loyalty-points"
+            ],
+            "worse": []
+          },
+          "development": {
+            "better": [
+              "uptime-slo-dashboards",
+              "invoice-ocr",
+              "csv-data-export"
+            ],
+            "worse": [
+              "email-campaigns"
+            ]
+          },
+          "operations": {
+            "better": [
+              "structured-logging",
+              "agent-sandbox-guardrails"
+            ],
+            "worse": []
+          },
+          "security": {
+            "better": [],
+            "worse": [
+              "distributed-tracing",
+              "end-to-end-test-suite",
+              "legacy-system-migration"
+            ]
+          },
+          "quality": {
+            "better": [
+              "background-job-queue",
+              "calendar-availability-sync",
+              "push-notifications",
+              "transactional-email"
+            ],
+            "worse": [
+              "multi-tenant-data-isolation"
+            ]
+          },
+          "performance": {
+            "better": [
+              "cancellation-late-cancel-policy",
+              "embeddable-booking-widget"
+            ],
+            "worse": []
+          },
+          "com.kettle.cost": {
+            "better": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "worse": []
+          }
+        },
+        "say": {
+          "general": "2 weeks ago, 87 features were in trouble across every lens. Since then 14 got better and 3 got worse.",
+          "business": "2 weeks ago, 22 features were in trouble under Business. Since then 4 got better and 1 got worse.",
+          "design": "2 weeks ago, 24 features were in trouble under Design. Since then 7 got better and none got worse.",
+          "development": "2 weeks ago, 36 features were in trouble under Development. Since then 3 got better and 1 got worse.",
+          "operations": "2 weeks ago, 20 features were in trouble under Operations. Since then 2 got better and none got worse.",
+          "security": "2 weeks ago, 27 features were in trouble under Security. Since then none got better and 3 got worse.",
+          "quality": "2 weeks ago, 17 features were in trouble under Quality. Since then 4 got better and 1 got worse.",
+          "performance": "2 weeks ago, 9 features were in trouble under Performance. Since then 2 got better and none got worse.",
+          "com.kettle.cost": "2 weeks ago, 4 features were in trouble under Cost. Since then 1 got better and none got worse."
+        }
+      },
+      {
+        "id": "w-3",
+        "date": "2026-10-20",
+        "label": "3 weeks ago",
+        "readings": {
+          "agent-sandbox-guardrails": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "background-job-queue": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "book-for-friends-family": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "calendar-availability-sync": {
+            "quality": "watch",
+            "general": "bad"
+          },
+          "calendar-feed-ical": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "cancellation-late-cancel-policy": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "cloud-cost-monitoring": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "corporate-memberships": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "csv-data-export": {
+            "design": "good",
+            "development": "watch",
+            "general": "watch"
+          },
+          "custom-booking-domain": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "distributed-tracing": {
+            "security": "good",
+            "general": "good"
+          },
+          "door-access-control": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "drag-and-drop-timetable-editor": {
+            "com.kettle.cost": "watch",
+            "general": "watch"
+          },
+          "email-campaigns": {
+            "development": "good",
+            "general": "watch"
+          },
+          "embeddable-booking-widget": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "end-to-end-test-suite": {
+            "security": "good",
+            "general": "good"
+          },
+          "favourites-follow-instructors": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "intro-offers": {
+            "performance": "good",
+            "general": "watch"
+          },
+          "invoice-ocr": {
+            "development": "bad",
+            "general": "bad"
+          },
+          "lead-capture-forms": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "legacy-system-migration": {
+            "security": "good",
+            "general": "bad"
+          },
+          "loyalty-points": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "member-import-from-csv": {
+            "business": "good",
+            "general": "watch"
+          },
+          "member-profile": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "message-template-editor": {
+            "development": "good",
+            "general": "bad"
+          },
+          "multi-tenant-data-isolation": {
+            "quality": "good",
+            "general": "good"
+          },
+          "on-call-alerting": {
+            "development": "bad",
+            "general": "bad"
+          },
+          "pay-rates-payroll-export": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "payment-terminal": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "progress-milestones": {
+            "development": "watch",
+            "general": "bad"
+          },
+          "promo-codes": {
+            "security": "watch",
+            "general": "watch"
+          },
+          "push-notifications": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "recurring-auto-booking": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "revenue-reports": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "small-group-private-sessions": {
+            "business": "bad",
+            "general": "bad"
+          },
+          "social-booking-button": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "spot-selection": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "structured-logging": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "substitute-instructor-swap": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "transactional-email": {
+            "quality": "watch",
+            "general": "watch"
+          },
+          "trial-to-member-funnel": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "uptime-slo-dashboards": {
+            "development": "watch",
+            "general": "watch"
+          }
+        },
+        "trouble": {
+          "general": {
+            "platform": [
+              "background-job-queue",
+              "on-call-alerting",
+              "structured-logging",
+              "uptime-slo-dashboards",
+              "cloud-cost-monitoring",
+              "card-data-tokenization",
+              "cookie-consent",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "agent-sandbox-guardrails",
+              "release-train-automation"
+            ],
+            "identity": [
+              "magic-link-login",
+              "email-password-sign-in",
+              "social-sign-in",
+              "sessions-device-list",
+              "two-factor-auth-for-staff",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "class-types-catalog",
+              "recurring-class-schedule",
+              "drag-and-drop-timetable-editor",
+              "substitute-instructor-swap",
+              "1-1-appointments",
+              "small-group-private-sessions",
+              "virtual-classes",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "cancellation-late-cancel-policy",
+              "book-a-class",
+              "waitlist-with-auto-promote",
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "spot-selection",
+              "qr-check-in",
+              "attendance-history",
+              "no-show-tracking-penalties",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "branding-theme-editor",
+              "custom-booking-domain",
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "sub-request-board",
+              "calendar-availability-sync",
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "membership-plans",
+              "intro-offers",
+              "corporate-memberships",
+              "class-packs-credits",
+              "freeze-pause-membership",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "push-notifications",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences",
+              "message-template-editor",
+              "transactional-email",
+              "email-campaigns"
+            ],
+            "growth": [
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "promo-codes",
+              "lead-capture-forms",
+              "legacy-landing-page-builder",
+              "loyalty-points"
+            ],
+            "analytics": [
+              "revenue-reports",
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap",
+              "csv-data-export",
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "public-rest-api",
+              "webhooks",
+              "calendar-feed-ical",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "business": {
+            "platform": [
+              "cloud-cost-monitoring",
+              "cookie-consent"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "substitute-instructor-swap",
+              "1-1-appointments",
+              "small-group-private-sessions",
+              "virtual-classes"
+            ],
+            "booking": [
+              "recurring-auto-booking",
+              "spot-selection",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "branding-theme-editor",
+              "legacy-system-migration"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "corporate-memberships",
+              "refunds-account-credit"
+            ],
+            "member-experience": [
+              "progress-milestones"
+            ],
+            "communications": [
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "revenue-reports"
+            ],
+            "integrations": [
+              "calendar-feed-ical",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions"
+            ]
+          },
+          "design": {
+            "platform": [],
+            "identity": [
+              "email-password-sign-in"
+            ],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences"
+            ],
+            "growth": [
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "lead-capture-forms",
+              "loyalty-points"
+            ],
+            "analytics": [
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap"
+            ],
+            "integrations": [
+              "calendar-feed-ical"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions"
+            ]
+          },
+          "development": {
+            "platform": [
+              "on-call-alerting",
+              "uptime-slo-dashboards",
+              "gdpr-export-erasure",
+              "release-train-automation"
+            ],
+            "identity": [
+              "social-sign-in",
+              "two-factor-auth-for-staff",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "book-a-class",
+              "book-for-friends-family",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "sub-request-board",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "intro-offers",
+              "class-packs-credits",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [],
+            "growth": [
+              "lead-capture-forms"
+            ],
+            "analytics": [
+              "csv-data-export"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "operations": {
+            "platform": [
+              "structured-logging",
+              "cookie-consent",
+              "agent-sandbox-guardrails"
+            ],
+            "identity": [
+              "magic-link-login",
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "virtual-classes",
+              "workshops-events"
+            ],
+            "booking": [
+              "waitlist-with-auto-promote",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [
+              "class-roster-notes"
+            ],
+            "payments": [
+              "card-payments"
+            ],
+            "member-experience": [
+              "push-notifications",
+              "embeddable-booking-widget"
+            ],
+            "communications": [
+              "notification-preferences",
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api",
+              "calendar-feed-ical"
+            ],
+            "assistant": []
+          },
+          "security": {
+            "platform": [
+              "cloud-cost-monitoring",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "release-train-automation"
+            ],
+            "identity": [
+              "sessions-device-list",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [],
+            "booking": [
+              "book-for-friends-family"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "freeze-pause-membership",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "message-template-editor",
+              "email-campaigns"
+            ],
+            "growth": [
+              "promo-codes",
+              "lead-capture-forms",
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": []
+          },
+          "quality": {
+            "platform": [
+              "background-job-queue",
+              "card-data-tokenization"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "recurring-class-schedule"
+            ],
+            "booking": [
+              "book-a-class",
+              "waitlist-with-auto-promote"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "membership-plans",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "push-notifications"
+            ],
+            "communications": [
+              "notification-preferences",
+              "transactional-email"
+            ],
+            "growth": [
+              "promo-codes"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api"
+            ],
+            "assistant": []
+          },
+          "performance": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [],
+            "booking": [
+              "cancellation-late-cancel-policy",
+              "attendance-history",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "card-payments",
+              "bank-debit-sepa"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "progress-milestones",
+              "embeddable-booking-widget"
+            ],
+            "communications": [],
+            "growth": [],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          },
+          "com.kettle.cost": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "failed-payment-dunning"
+            ],
+            "member-experience": [],
+            "communications": [
+              "sms-reminders"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          }
+        },
+        "since": {
+          "general": {
+            "better": [
+              "background-job-queue",
+              "on-call-alerting",
+              "structured-logging",
+              "uptime-slo-dashboards",
+              "agent-sandbox-guardrails",
+              "substitute-instructor-swap",
+              "small-group-private-sessions",
+              "cancellation-late-cancel-policy",
+              "book-for-friends-family",
+              "spot-selection",
+              "custom-booking-domain",
+              "corporate-memberships",
+              "invoice-ocr",
+              "push-notifications",
+              "member-profile",
+              "transactional-email",
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "loyalty-points",
+              "revenue-reports"
+            ],
+            "worse": [
+              "multi-tenant-data-isolation",
+              "distributed-tracing",
+              "end-to-end-test-suite"
+            ]
+          },
+          "business": {
+            "better": [
+              "cloud-cost-monitoring",
+              "substitute-instructor-swap",
+              "small-group-private-sessions",
+              "spot-selection",
+              "corporate-memberships",
+              "revenue-reports",
+              "calendar-feed-ical",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "worse": [
+              "member-import-from-csv"
+            ]
+          },
+          "design": {
+            "better": [
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "custom-booking-domain",
+              "pay-rates-payroll-export",
+              "member-profile",
+              "favourites-follow-instructors",
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "lead-capture-forms",
+              "loyalty-points"
+            ],
+            "worse": [
+              "csv-data-export"
+            ]
+          },
+          "development": {
+            "better": [
+              "on-call-alerting",
+              "uptime-slo-dashboards",
+              "invoice-ocr",
+              "progress-milestones",
+              "csv-data-export"
+            ],
+            "worse": [
+              "message-template-editor",
+              "email-campaigns"
+            ]
+          },
+          "operations": {
+            "better": [
+              "structured-logging",
+              "agent-sandbox-guardrails"
+            ],
+            "worse": []
+          },
+          "security": {
+            "better": [
+              "promo-codes"
+            ],
+            "worse": [
+              "distributed-tracing",
+              "end-to-end-test-suite",
+              "legacy-system-migration"
+            ]
+          },
+          "quality": {
+            "better": [
+              "background-job-queue",
+              "calendar-availability-sync",
+              "push-notifications",
+              "transactional-email"
+            ],
+            "worse": [
+              "multi-tenant-data-isolation"
+            ]
+          },
+          "performance": {
+            "better": [
+              "cancellation-late-cancel-policy",
+              "embeddable-booking-widget"
+            ],
+            "worse": [
+              "intro-offers"
+            ]
+          },
+          "com.kettle.cost": {
+            "better": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "worse": []
+          }
+        },
+        "say": {
+          "general": "3 weeks ago, 92 features were in trouble across every lens. Since then 20 got better and 3 got worse.",
+          "business": "3 weeks ago, 27 features were in trouble under Business. Since then 9 got better and 1 got worse.",
+          "design": "3 weeks ago, 26 features were in trouble under Design. Since then 10 got better and 1 got worse.",
+          "development": "3 weeks ago, 37 features were in trouble under Development. Since then 5 got better and 2 got worse.",
+          "operations": "3 weeks ago, 20 features were in trouble under Operations. Since then 2 got better and none got worse.",
+          "security": "3 weeks ago, 28 features were in trouble under Security. Since then 1 got better and 3 got worse.",
+          "quality": "3 weeks ago, 17 features were in trouble under Quality. Since then 4 got better and 1 got worse.",
+          "performance": "3 weeks ago, 8 features were in trouble under Performance. Since then 2 got better and 1 got worse.",
+          "com.kettle.cost": "3 weeks ago, 4 features were in trouble under Cost. Since then 1 got better and none got worse."
+        }
+      },
+      {
+        "id": "w-4",
+        "date": "2026-10-13",
+        "label": "4 weeks ago",
+        "readings": {
+          "accounting-sync": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "agent-sandbox-guardrails": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "background-job-queue": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "book-for-friends-family": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "branding-theme-editor": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "calendar-availability-sync": {
+            "quality": "watch",
+            "general": "bad"
+          },
+          "calendar-feed-ical": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "cancellation-late-cancel-policy": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "chat-booking-assistant": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "class-roster-notes": {
+            "security": "watch",
+            "general": "watch"
+          },
+          "class-types-catalog": {
+            "security": "watch",
+            "general": "watch"
+          },
+          "cloud-cost-monitoring": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "corporate-memberships": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "csv-data-export": {
+            "design": "good",
+            "development": "watch",
+            "general": "watch"
+          },
+          "custom-booking-domain": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "distributed-tracing": {
+            "development": "watch",
+            "security": "good",
+            "general": "watch"
+          },
+          "door-access-control": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "drag-and-drop-timetable-editor": {
+            "com.kettle.cost": "watch",
+            "general": "watch"
+          },
+          "email-campaigns": {
+            "development": "good",
+            "general": "watch"
+          },
+          "embeddable-booking-widget": {
+            "performance": "watch",
+            "general": "watch"
+          },
+          "end-to-end-test-suite": {
+            "security": "good",
+            "general": "good"
+          },
+          "favourites-follow-instructors": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "intro-offers": {
+            "performance": "good",
+            "general": "watch"
+          },
+          "invoice-ocr": {
+            "development": "bad",
+            "general": "bad"
+          },
+          "lead-capture-forms": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "legacy-system-migration": {
+            "security": "good",
+            "general": "bad"
+          },
+          "loyalty-points": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "member-import-from-csv": {
+            "business": "good",
+            "general": "watch"
+          },
+          "member-profile": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "message-template-editor": {
+            "development": "good",
+            "quality": "watch",
+            "general": "bad"
+          },
+          "multi-tenant-data-isolation": {
+            "quality": "good",
+            "general": "good"
+          },
+          "on-call-alerting": {
+            "development": "bad",
+            "general": "bad"
+          },
+          "operations-anomaly-alerts": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "pay-rates-payroll-export": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "payment-terminal": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "progress-milestones": {
+            "business": "good",
+            "development": "watch",
+            "general": "bad"
+          },
+          "promo-codes": {
+            "design": "bad",
+            "security": "watch",
+            "general": "bad"
+          },
+          "push-notifications": {
+            "quality": "bad",
+            "general": "bad"
+          },
+          "recurring-auto-booking": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "release-train-automation": {
+            "development": "good",
+            "general": "watch"
+          },
+          "revenue-reports": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "seo-class-pages": {
+            "development": "good",
+            "general": "watch"
+          },
+          "small-group-private-sessions": {
+            "business": "bad",
+            "general": "bad"
+          },
+          "social-booking-button": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "spot-selection": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "structured-logging": {
+            "operations": "watch",
+            "general": "watch"
+          },
+          "substitute-instructor-swap": {
+            "business": "watch",
+            "general": "watch"
+          },
+          "transactional-email": {
+            "quality": "watch",
+            "general": "watch"
+          },
+          "trial-to-member-funnel": {
+            "design": "bad",
+            "general": "bad"
+          },
+          "uptime-slo-dashboards": {
+            "development": "watch",
+            "general": "watch"
+          },
+          "waitlist-odds-prediction": {
+            "design": "watch",
+            "general": "watch"
+          },
+          "workshops-events": {
+            "com.kettle.cost": "watch",
+            "general": "bad"
+          }
+        },
+        "trouble": {
+          "general": {
+            "platform": [
+              "background-job-queue",
+              "on-call-alerting",
+              "structured-logging",
+              "uptime-slo-dashboards",
+              "distributed-tracing",
+              "cloud-cost-monitoring",
+              "card-data-tokenization",
+              "cookie-consent",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "agent-sandbox-guardrails",
+              "release-train-automation"
+            ],
+            "identity": [
+              "magic-link-login",
+              "email-password-sign-in",
+              "social-sign-in",
+              "sessions-device-list",
+              "two-factor-auth-for-staff",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "class-types-catalog",
+              "recurring-class-schedule",
+              "drag-and-drop-timetable-editor",
+              "substitute-instructor-swap",
+              "1-1-appointments",
+              "small-group-private-sessions",
+              "virtual-classes",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "cancellation-late-cancel-policy",
+              "book-a-class",
+              "waitlist-with-auto-promote",
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "spot-selection",
+              "qr-check-in",
+              "attendance-history",
+              "no-show-tracking-penalties",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "branding-theme-editor",
+              "custom-booking-domain",
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "sub-request-board",
+              "calendar-availability-sync",
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "membership-plans",
+              "intro-offers",
+              "corporate-memberships",
+              "class-packs-credits",
+              "freeze-pause-membership",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "push-notifications",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "embeddable-booking-widget",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences",
+              "message-template-editor",
+              "transactional-email",
+              "email-campaigns"
+            ],
+            "growth": [
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "promo-codes",
+              "lead-capture-forms",
+              "legacy-landing-page-builder",
+              "loyalty-points"
+            ],
+            "analytics": [
+              "revenue-reports",
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap",
+              "csv-data-export",
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "public-rest-api",
+              "webhooks",
+              "calendar-feed-ical",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "operations-anomaly-alerts",
+              "chat-booking-assistant",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "business": {
+            "platform": [
+              "cloud-cost-monitoring",
+              "cookie-consent"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-capacity-rules",
+              "substitute-instructor-swap",
+              "1-1-appointments",
+              "small-group-private-sessions",
+              "virtual-classes"
+            ],
+            "booking": [
+              "recurring-auto-booking",
+              "spot-selection",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "branding-theme-editor",
+              "legacy-system-migration"
+            ],
+            "instructor-tools": [
+              "instructor-app-mode",
+              "class-roster-notes",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "corporate-memberships",
+              "refunds-account-credit"
+            ],
+            "member-experience": [],
+            "communications": [
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "revenue-reports"
+            ],
+            "integrations": [
+              "calendar-feed-ical",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "chat-booking-assistant"
+            ]
+          },
+          "design": {
+            "platform": [],
+            "identity": [
+              "email-password-sign-in"
+            ],
+            "scheduling": [
+              "drag-and-drop-timetable-editor"
+            ],
+            "booking": [
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "member-import-from-csv",
+              "branding-theme-editor",
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "member-profile",
+              "progress-milestones",
+              "favourites-follow-instructors"
+            ],
+            "communications": [
+              "sms-reminders",
+              "notification-preferences"
+            ],
+            "growth": [
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "promo-codes",
+              "lead-capture-forms",
+              "loyalty-points"
+            ],
+            "analytics": [
+              "studio-kpi-dashboard",
+              "attendance-utilisation-heatmap"
+            ],
+            "integrations": [
+              "calendar-feed-ical",
+              "accounting-sync"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "operations-anomaly-alerts",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "development": {
+            "platform": [
+              "on-call-alerting",
+              "uptime-slo-dashboards",
+              "distributed-tracing",
+              "gdpr-export-erasure"
+            ],
+            "identity": [
+              "social-sign-in",
+              "two-factor-auth-for-staff",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "workshops-events",
+              "multi-session-courses"
+            ],
+            "booking": [
+              "book-a-class",
+              "book-for-friends-family",
+              "qr-check-in",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [
+              "legacy-system-migration",
+              "locations-rooms"
+            ],
+            "instructor-tools": [
+              "sub-request-board",
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "intro-offers",
+              "class-packs-credits",
+              "card-payments",
+              "recurring-billing-engine",
+              "refunds-account-credit",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "embeddable-booking-widget"
+            ],
+            "communications": [],
+            "growth": [
+              "lead-capture-forms"
+            ],
+            "analytics": [
+              "csv-data-export"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "payment-terminal"
+            ],
+            "assistant": [
+              "auto-written-class-descriptions",
+              "waitlist-odds-prediction"
+            ]
+          },
+          "operations": {
+            "platform": [
+              "structured-logging",
+              "cookie-consent",
+              "agent-sandbox-guardrails"
+            ],
+            "identity": [
+              "magic-link-login",
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "virtual-classes",
+              "workshops-events"
+            ],
+            "booking": [
+              "waitlist-with-auto-promote",
+              "attendance-history",
+              "no-show-tracking-penalties"
+            ],
+            "studio-setup": [
+              "custom-booking-domain"
+            ],
+            "instructor-tools": [
+              "class-roster-notes"
+            ],
+            "payments": [
+              "card-payments"
+            ],
+            "member-experience": [
+              "push-notifications",
+              "embeddable-booking-widget"
+            ],
+            "communications": [
+              "notification-preferences",
+              "message-template-editor"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api",
+              "calendar-feed-ical"
+            ],
+            "assistant": []
+          },
+          "security": {
+            "platform": [
+              "cloud-cost-monitoring",
+              "gdpr-export-erasure",
+              "ci-pipeline",
+              "release-train-automation"
+            ],
+            "identity": [
+              "sessions-device-list",
+              "multi-studio-account-switching",
+              "audit-log"
+            ],
+            "scheduling": [
+              "class-types-catalog"
+            ],
+            "booking": [
+              "book-for-friends-family"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "class-roster-notes",
+              "pay-rates-payroll-export"
+            ],
+            "payments": [
+              "freeze-pause-membership",
+              "failed-payment-dunning",
+              "tax-handling",
+              "bank-debit-sepa",
+              "payout-reconciliation",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "progress-milestones",
+              "favourites-follow-instructors",
+              "seo-class-pages"
+            ],
+            "communications": [
+              "message-template-editor",
+              "email-campaigns"
+            ],
+            "growth": [
+              "promo-codes",
+              "lead-capture-forms",
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [
+              "churn-risk-scores"
+            ],
+            "integrations": [
+              "webhooks",
+              "accounting-sync",
+              "door-access-control",
+              "payment-terminal"
+            ],
+            "assistant": []
+          },
+          "quality": {
+            "platform": [
+              "background-job-queue",
+              "card-data-tokenization"
+            ],
+            "identity": [
+              "social-sign-in"
+            ],
+            "scheduling": [
+              "class-types-catalog",
+              "recurring-class-schedule"
+            ],
+            "booking": [
+              "book-a-class",
+              "waitlist-with-auto-promote"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [
+              "calendar-availability-sync"
+            ],
+            "payments": [
+              "membership-plans",
+              "failed-payment-dunning",
+              "bank-debit-sepa",
+              "invoice-ocr"
+            ],
+            "member-experience": [
+              "push-notifications"
+            ],
+            "communications": [
+              "notification-preferences",
+              "message-template-editor",
+              "transactional-email"
+            ],
+            "growth": [
+              "promo-codes"
+            ],
+            "analytics": [],
+            "integrations": [
+              "public-rest-api"
+            ],
+            "assistant": []
+          },
+          "performance": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [],
+            "booking": [
+              "cancellation-late-cancel-policy",
+              "attendance-history",
+              "front-desk-check-in-kiosk"
+            ],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "card-payments",
+              "bank-debit-sepa"
+            ],
+            "member-experience": [
+              "member-mobile-app",
+              "progress-milestones",
+              "embeddable-booking-widget"
+            ],
+            "communications": [],
+            "growth": [],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          },
+          "com.kettle.cost": {
+            "platform": [],
+            "identity": [],
+            "scheduling": [
+              "drag-and-drop-timetable-editor",
+              "workshops-events"
+            ],
+            "booking": [],
+            "studio-setup": [],
+            "instructor-tools": [],
+            "payments": [
+              "failed-payment-dunning"
+            ],
+            "member-experience": [],
+            "communications": [
+              "sms-reminders"
+            ],
+            "growth": [
+              "legacy-landing-page-builder"
+            ],
+            "analytics": [],
+            "integrations": [],
+            "assistant": []
+          }
+        },
+        "since": {
+          "general": {
+            "better": [
+              "background-job-queue",
+              "on-call-alerting",
+              "structured-logging",
+              "uptime-slo-dashboards",
+              "agent-sandbox-guardrails",
+              "substitute-instructor-swap",
+              "small-group-private-sessions",
+              "cancellation-late-cancel-policy",
+              "book-for-friends-family",
+              "spot-selection",
+              "custom-booking-domain",
+              "corporate-memberships",
+              "invoice-ocr",
+              "push-notifications",
+              "member-profile",
+              "transactional-email",
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "promo-codes",
+              "loyalty-points",
+              "revenue-reports",
+              "operations-anomaly-alerts",
+              "chat-booking-assistant"
+            ],
+            "worse": [
+              "multi-tenant-data-isolation",
+              "end-to-end-test-suite"
+            ]
+          },
+          "business": {
+            "better": [
+              "cloud-cost-monitoring",
+              "substitute-instructor-swap",
+              "small-group-private-sessions",
+              "spot-selection",
+              "corporate-memberships",
+              "revenue-reports",
+              "calendar-feed-ical",
+              "door-access-control",
+              "payment-terminal",
+              "chat-booking-assistant"
+            ],
+            "worse": [
+              "member-import-from-csv",
+              "progress-milestones"
+            ]
+          },
+          "design": {
+            "better": [
+              "book-for-friends-family",
+              "recurring-auto-booking",
+              "branding-theme-editor",
+              "custom-booking-domain",
+              "pay-rates-payroll-export",
+              "member-profile",
+              "favourites-follow-instructors",
+              "social-booking-button",
+              "trial-to-member-funnel",
+              "promo-codes",
+              "lead-capture-forms",
+              "loyalty-points",
+              "accounting-sync",
+              "operations-anomaly-alerts",
+              "waitlist-odds-prediction"
+            ],
+            "worse": [
+              "csv-data-export"
+            ]
+          },
+          "development": {
+            "better": [
+              "on-call-alerting",
+              "uptime-slo-dashboards",
+              "distributed-tracing",
+              "invoice-ocr",
+              "progress-milestones",
+              "csv-data-export"
+            ],
+            "worse": [
+              "release-train-automation",
+              "seo-class-pages",
+              "message-template-editor",
+              "email-campaigns"
+            ]
+          },
+          "operations": {
+            "better": [
+              "structured-logging",
+              "agent-sandbox-guardrails"
+            ],
+            "worse": []
+          },
+          "security": {
+            "better": [
+              "class-types-catalog",
+              "class-roster-notes",
+              "promo-codes"
+            ],
+            "worse": [
+              "distributed-tracing",
+              "end-to-end-test-suite",
+              "legacy-system-migration"
+            ]
+          },
+          "quality": {
+            "better": [
+              "background-job-queue",
+              "calendar-availability-sync",
+              "push-notifications",
+              "message-template-editor",
+              "transactional-email"
+            ],
+            "worse": [
+              "multi-tenant-data-isolation"
+            ]
+          },
+          "performance": {
+            "better": [
+              "cancellation-late-cancel-policy",
+              "embeddable-booking-widget"
+            ],
+            "worse": [
+              "intro-offers"
+            ]
+          },
+          "com.kettle.cost": {
+            "better": [
+              "drag-and-drop-timetable-editor",
+              "workshops-events"
+            ],
+            "worse": []
+          }
+        },
+        "say": {
+          "general": "4 weeks ago, 95 features were in trouble across every lens. Since then 23 got better and 2 got worse.",
+          "business": "4 weeks ago, 27 features were in trouble under Business. Since then 10 got better and 2 got worse.",
+          "design": "4 weeks ago, 31 features were in trouble under Design. Since then 15 got better and 1 got worse.",
+          "development": "4 weeks ago, 36 features were in trouble under Development. Since then 6 got better and 4 got worse.",
+          "operations": "4 weeks ago, 20 features were in trouble under Operations. Since then 2 got better and none got worse.",
+          "security": "4 weeks ago, 30 features were in trouble under Security. Since then 3 got better and 3 got worse.",
+          "quality": "4 weeks ago, 18 features were in trouble under Quality. Since then 5 got better and 1 got worse.",
+          "performance": "4 weeks ago, 8 features were in trouble under Performance. Since then 2 got better and 1 got worse.",
+          "com.kettle.cost": "4 weeks ago, 5 features were in trouble under Cost. Since then 2 got better and none got worse."
+        }
+      }
+    ]
+  },
+  "night": [
+    {
+      "at": "2026-11-10T06:15:41.097Z",
+      "kind": "run",
+      "say": "06:15. A propose run starts and reads 7 features under Design and Performance."
+    },
+    {
+      "at": "2026-11-10T06:35:41.097Z",
+      "kind": "run",
+      "say": "06:35. An execute run starts and builds a pack of Design fixes."
+    },
+    {
+      "at": "2026-11-10T06:37:41.097Z",
+      "kind": "build",
+      "feature": "book-a-class",
+      "lens": "design",
+      "say": "06:37. An agent starts on \"Show a refused booking in the class sheet with a retry\" (Book a class)."
+    },
+    {
+      "at": "2026-11-10T06:37:41.097Z",
+      "kind": "measure",
+      "feature": "book-a-class",
+      "lens": "design",
+      "say": "06:37. Book a class measured under Design: 2 states."
+    },
+    {
+      "at": "2026-11-10T06:41:41.097Z",
+      "kind": "commit",
+      "feature": "book-a-class",
+      "lens": "design",
+      "say": "06:41. Committed \"Show a refused booking in the class sheet with a retry\" (Book a class)."
+    },
+    {
+      "at": "2026-11-10T06:42:41.097Z",
+      "kind": "measure",
+      "feature": "book-a-class",
+      "lens": "design",
+      "say": "06:42. Book a class measured again under Design: 1 state."
+    },
+    {
+      "at": "2026-11-10T06:43:41.097Z",
+      "kind": "build",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "design",
+      "say": "06:43. An agent starts on \"Say why Join waitlist is unavailable\" (Waitlist with auto-promote)."
+    },
+    {
+      "at": "2026-11-10T06:43:41.097Z",
+      "kind": "measure",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "design",
+      "say": "06:43. Waitlist with auto-promote measured under Design: 2 states."
+    },
+    {
+      "at": "2026-11-10T06:47:41.097Z",
+      "kind": "commit",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "design",
+      "say": "06:47. Committed \"Say why Join waitlist is unavailable\" (Waitlist with auto-promote)."
+    },
+    {
+      "at": "2026-11-10T06:48:41.097Z",
+      "kind": "measure",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "design",
+      "say": "06:48. Waitlist with auto-promote measured again under Design: 2 states."
+    },
+    {
+      "at": "2026-11-10T06:49:41.097Z",
+      "kind": "build",
+      "feature": "card-payments",
+      "lens": "design",
+      "say": "06:49. An agent starts on \"Show a declined card with a way to fix it\" (Card payments)."
+    },
+    {
+      "at": "2026-11-10T06:49:41.097Z",
+      "kind": "measure",
+      "feature": "card-payments",
+      "lens": "design",
+      "say": "06:49. Card payments measured under Design: 3 states."
+    },
+    {
+      "at": "2026-11-10T06:53:41.097Z",
+      "kind": "commit",
+      "feature": "card-payments",
+      "lens": "design",
+      "say": "06:53. Committed \"Show a declined card with a way to fix it\" (Card payments)."
+    },
+    {
+      "at": "2026-11-10T06:54:41.097Z",
+      "kind": "measure",
+      "feature": "card-payments",
+      "lens": "design",
+      "say": "06:54. Card payments measured again under Design: 4 states."
+    },
+    {
+      "at": "2026-11-10T06:55:41.097Z",
+      "kind": "build",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "say": "06:55. An agent starts on \"Show a refused waiver signature inline\" (Digital waiver signing)."
+    },
+    {
+      "at": "2026-11-10T06:55:41.097Z",
+      "kind": "measure",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "say": "06:55. Digital waiver signing measured under Design: 2 states."
+    },
+    {
+      "at": "2026-11-10T06:59:41.097Z",
+      "kind": "commit",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "say": "06:59. Committed \"Show a refused waiver signature inline\" (Digital waiver signing)."
+    },
+    {
+      "at": "2026-11-10T07:00:11.097Z",
+      "kind": "fail",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "say": "07:00. A check failed on \"Show a refused waiver signature inline\" (Digital waiver signing)."
+    },
+    {
+      "at": "2026-11-10T07:00:41.097Z",
+      "kind": "measure",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "say": "07:00. Digital waiver signing measured again under Design: 1 state."
+    },
+    {
+      "at": "2026-11-10T07:01:41.097Z",
+      "kind": "build",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "07:01. An agent starts on \"Design the kiosk's offline state\" (Front-desk check-in kiosk)."
+    },
+    {
+      "at": "2026-11-10T07:01:41.097Z",
+      "kind": "measure",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "07:01. Front-desk check-in kiosk measured under Design: 2 states."
+    },
+    {
+      "at": "2026-11-10T07:05:41.097Z",
+      "kind": "commit",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "07:05. Committed \"Design the kiosk's offline state\" (Front-desk check-in kiosk)."
+    },
+    {
+      "at": "2026-11-10T07:06:41.097Z",
+      "kind": "measure",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "07:06. Front-desk check-in kiosk measured again under Design: 1 state."
+    },
+    {
+      "at": "2026-11-10T08:45:41.097Z",
+      "kind": "run",
+      "say": "08:45. An execute run starts and builds a pack of Design fixes."
+    },
+    {
+      "at": "2026-11-10T08:47:41.097Z",
+      "kind": "build",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "08:47. An agent starts on \"Design the kiosk's offline state\" (Front-desk check-in kiosk)."
+    },
+    {
+      "at": "2026-11-10T08:47:41.097Z",
+      "kind": "measure",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "08:47. Front-desk check-in kiosk measured under Design: 2 states."
+    },
+    {
+      "at": "2026-11-10T08:51:41.097Z",
+      "kind": "commit",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "08:51. Committed \"Design the kiosk's offline state\" (Front-desk check-in kiosk)."
+    },
+    {
+      "at": "2026-11-10T08:52:41.097Z",
+      "kind": "measure",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "say": "08:52. Front-desk check-in kiosk measured again under Design: 1 state."
+    },
+    {
+      "at": "2026-11-10T09:45:41.097Z",
+      "kind": "run",
+      "say": "09:45. An execute run starts and builds a pack of Performance fixes."
+    },
+    {
+      "at": "2026-11-10T09:47:41.097Z",
+      "kind": "build",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:47. An agent starts on \"Read the timetable layout once per drag, not on every pointer move\" (Drag-and-drop timetable editor)."
+    },
+    {
+      "at": "2026-11-10T09:47:41.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:47. Drag-and-drop timetable editor measured under Performance: 96 ms."
+    },
+    {
+      "at": "2026-11-10T09:48:11.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:48. Drag-and-drop timetable editor measured under Performance: 104 ms."
+    },
+    {
+      "at": "2026-11-10T09:48:41.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:48. Drag-and-drop timetable editor measured under Performance: 98 ms."
+    },
+    {
+      "at": "2026-11-10T09:49:17.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:49. Drag-and-drop timetable editor measured under Performance: 21.4 ms."
+    },
+    {
+      "at": "2026-11-10T09:49:17.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:49. Drag-and-drop timetable editor measured under Performance: 180 ms."
+    },
+    {
+      "at": "2026-11-10T09:49:17.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:49. Drag-and-drop timetable editor measured under Performance: 9 frames."
+    },
+    {
+      "at": "2026-11-10T09:49:17.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:49. Drag-and-drop timetable editor measured under Performance: 2 callbacks/s."
+    },
+    {
+      "at": "2026-11-10T09:51:41.097Z",
+      "kind": "commit",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:51. Committed \"Read the timetable layout once per drag, not on every pointer move\" (Drag-and-drop timetable editor)."
+    },
+    {
+      "at": "2026-11-10T09:52:41.097Z",
+      "kind": "measure",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "say": "09:52. Drag-and-drop timetable editor measured again under Performance: 72 ms."
+    },
+    {
+      "at": "2026-11-10T09:53:41.097Z",
+      "kind": "build",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:53. An agent starts on \"Memoise the heatmap's week buckets\" (Attendance & utilisation heatmap)."
+    },
+    {
+      "at": "2026-11-10T09:53:41.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:53. Attendance & utilisation heatmap measured under Performance: 80 ms."
+    },
+    {
+      "at": "2026-11-10T09:54:11.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:54. Attendance & utilisation heatmap measured under Performance: 88 ms."
+    },
+    {
+      "at": "2026-11-10T09:54:41.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:54. Attendance & utilisation heatmap measured under Performance: 80 ms."
+    },
+    {
+      "at": "2026-11-10T09:55:17.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:55. Attendance & utilisation heatmap measured under Performance: 16.9 ms."
+    },
+    {
+      "at": "2026-11-10T09:55:17.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:55. Attendance & utilisation heatmap measured under Performance: 95 ms."
+    },
+    {
+      "at": "2026-11-10T09:55:17.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:55. Attendance & utilisation heatmap measured under Performance: 4 frames."
+    },
+    {
+      "at": "2026-11-10T09:55:17.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:55. Attendance & utilisation heatmap measured under Performance: 3 callbacks/s."
+    },
+    {
+      "at": "2026-11-10T09:57:41.097Z",
+      "kind": "commit",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:57. Committed \"Memoise the heatmap's week buckets\" (Attendance & utilisation heatmap)."
+    },
+    {
+      "at": "2026-11-10T09:58:41.097Z",
+      "kind": "measure",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "say": "09:58. Attendance & utilisation heatmap measured again under Performance: 76 ms."
+    }
+  ],
+  "ledger": [
+    {
+      "id": "kf-060",
+      "title": "Cache the Failed-payment dunning provider calls for ten minutes",
+      "feature": "failed-payment-dunning",
+      "lens": "com.kettle.cost",
+      "status": "proposed",
+      "size": "L",
+      "risk": 7,
+      "raised": "2026-10-08",
+      "impact": "Moves Failed-payment dunning toward good under Cost"
+    },
+    {
+      "id": "kf-059",
+      "title": "Cut Memory on Intro offers",
+      "feature": "intro-offers",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "S",
+      "risk": 10,
+      "raised": "2026-10-08",
+      "impact": "Memory goes from 83 to 61.6 MB on Intro offers"
+    },
+    {
+      "id": "kf-058",
+      "title": "Cut Memory on Progress & milestones",
+      "feature": "progress-milestones",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "M",
+      "risk": 9,
+      "raised": "2026-10-08",
+      "impact": "Memory goes from 247 to 141.1 MB on Progress & milestones"
+    },
+    {
+      "id": "kf-055",
+      "title": "Cut Frame p95 on Class packs & credits",
+      "feature": "class-packs-credits",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "L",
+      "risk": 4,
+      "raised": "2026-10-07",
+      "impact": "Frame p95 goes from 21.7 to 19.4 ms on Class packs & credits (target 16.7)"
+    },
+    {
+      "id": "kf-054",
+      "title": "Move the Revenue reports reports to the nightly job",
+      "feature": "revenue-reports",
+      "lens": "com.kettle.cost",
+      "status": "proposed",
+      "size": "M",
+      "risk": 6,
+      "raised": "2026-10-07",
+      "impact": "Moves Revenue reports toward good under Cost"
+    },
+    {
+      "id": "kf-053",
+      "title": "Escape the Payout reconciliation HTML sinks",
+      "feature": "payout-reconciliation",
+      "lens": "security",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 1,
+      "raised": "2026-10-07",
+      "impact": "Unsafe sinks goes from 1 to 0 sinks on Payout reconciliation"
+    },
+    {
+      "id": "kf-052",
+      "title": "Move the SMS reminders reports to the nightly job",
+      "feature": "sms-reminders",
+      "lens": "com.kettle.cost",
+      "status": "proposed",
+      "size": "S",
+      "risk": 1,
+      "raised": "2026-10-07",
+      "impact": "Moves SMS reminders toward good under Cost"
+    },
+    {
+      "id": "kf-051",
+      "title": "Cover the Class types catalog happy path end to end",
+      "feature": "class-types-catalog",
+      "lens": "quality",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 7,
+      "raised": "2026-10-07",
+      "impact": "Moves Class types catalog toward good under Quality"
+    },
+    {
+      "id": "kf-050",
+      "title": "Fold the duplicated helpers in Intro offers",
+      "feature": "intro-offers",
+      "lens": "development",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 8,
+      "raised": "2026-10-07",
+      "impact": "Duplicated sites goes from 7 to 5 sites on Intro offers"
+    },
+    {
+      "id": "kf-048",
+      "title": "Tighten the Favourites & follow instructors CORS policy",
+      "feature": "favourites-follow-instructors",
+      "lens": "security",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 6,
+      "raised": "2026-10-07",
+      "impact": "Medium findings goes from 1 to 0 findings on Favourites & follow instructors"
+    },
+    {
+      "id": "kf-047",
+      "title": "Fold the duplicated helpers in Failed-payment dunning",
+      "feature": "failed-payment-dunning",
+      "lens": "development",
+      "status": "proposed",
+      "size": "XL",
+      "risk": 4,
+      "raised": "2026-10-06",
+      "impact": "Duplicated sites goes from 2 to 1 sites on Failed-payment dunning"
+    },
+    {
+      "id": "kf-046",
+      "title": "Bring Digital waiver signing in line with the design standards",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "status": "proposed",
+      "size": "S",
+      "risk": 9,
+      "raised": "2026-10-06",
+      "impact": "Standards met goes from 88 to 96% on Digital waiver signing"
+    },
+    {
+      "id": "kf-042",
+      "title": "Remove the dead code paths in Front-desk check-in kiosk",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "development",
+      "status": "proposed",
+      "size": "M",
+      "risk": 10,
+      "raised": "2026-10-05",
+      "impact": "Code size goes from 5900 to 1951 lines on Front-desk check-in kiosk"
+    },
+    {
+      "id": "kf-041",
+      "title": "Cut the steps to first success in Instructor app mode",
+      "feature": "instructor-app-mode",
+      "lens": "business",
+      "status": "proposed",
+      "size": "M",
+      "risk": 4,
+      "raised": "2026-10-05",
+      "impact": "Moves Instructor app mode toward good under Business"
+    },
+    {
+      "id": "kf-040",
+      "title": "Bring Card payments in line with the design standards",
+      "feature": "card-payments",
+      "lens": "design",
+      "status": "proposed",
+      "size": "M",
+      "risk": 6,
+      "raised": "2026-10-05",
+      "impact": "Standards met goes from 72 to 95% on Card payments"
+    },
+    {
+      "id": "kf-038",
+      "title": "Split the Book a class bundle by route",
+      "feature": "book-a-class",
+      "lens": "development",
+      "status": "proposed",
+      "size": "XL",
+      "risk": 3,
+      "raised": "2026-10-05",
+      "impact": "Bundle share goes from 59.4 to 28.5 KB on Book a class"
+    },
+    {
+      "id": "kf-037",
+      "title": "Answer the top customer request on Legacy system migration",
+      "feature": "legacy-system-migration",
+      "lens": "business",
+      "status": "proposed",
+      "size": "M",
+      "risk": 10,
+      "raised": "2026-10-05",
+      "impact": "Moves Legacy system migration toward good under Business"
+    },
+    {
+      "id": "kf-035",
+      "title": "Cover the Recurring billing engine edge cases with unit tests",
+      "feature": "recurring-billing-engine",
+      "lens": "development",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 6,
+      "raised": "2026-10-05",
+      "impact": "Test ratio goes from 45 to 75% on Recurring billing engine"
+    },
+    {
+      "id": "kf-034",
+      "title": "Add a health probe for No-show tracking & penalties",
+      "feature": "no-show-tracking-penalties",
+      "lens": "operations",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 10,
+      "raised": "2026-10-05",
+      "impact": "Moves No-show tracking & penalties toward good under Operations"
+    },
+    {
+      "id": "kf-033",
+      "title": "Drop the unused dependencies of Card payments",
+      "feature": "card-payments",
+      "lens": "development",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 7,
+      "raised": "2026-10-05",
+      "impact": "Dependencies goes from 11 to 6 packages on Card payments"
+    },
+    {
+      "id": "kf-031",
+      "title": "Quarantine the flaky Multi-tenant data isolation retry test",
+      "feature": "multi-tenant-data-isolation",
+      "lens": "quality",
+      "status": "proposed",
+      "size": "S",
+      "risk": 1,
+      "raised": "2026-10-05",
+      "impact": "Moves Multi-tenant data isolation toward good under Quality"
+    },
+    {
+      "id": "kf-030",
+      "title": "Cut Interaction p95 on Front-desk check-in kiosk",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "M",
+      "risk": 10,
+      "raised": "2026-10-05",
+      "impact": "Interaction p95 goes from 257 to 151.1 ms on Front-desk check-in kiosk (target 100)"
+    },
+    {
+      "id": "kf-028",
+      "title": "Design the empty and error states of Failed-payment dunning",
+      "feature": "failed-payment-dunning",
+      "lens": "design",
+      "status": "proposed",
+      "size": "S",
+      "risk": 5,
+      "raised": "2026-10-04",
+      "impact": "Undesigned states goes from 3 to 1 states on Failed-payment dunning"
+    },
+    {
+      "id": "kf-027",
+      "title": "Alert on the Embeddable booking widget error rate",
+      "feature": "embeddable-booking-widget",
+      "lens": "operations",
+      "status": "proposed",
+      "size": "S",
+      "risk": 6,
+      "raised": "2026-10-04",
+      "impact": "Moves Embeddable booking widget toward good under Operations"
+    },
+    {
+      "id": "kf-025",
+      "title": "Cut Interaction p95 on Attendance history",
+      "feature": "attendance-history",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "M",
+      "risk": 8,
+      "raised": "2026-10-04",
+      "impact": "Interaction p95 goes from 217 to 154.6 ms on Attendance history (target 100)"
+    },
+    {
+      "id": "kf-024",
+      "title": "Add a health probe for Magic-link login",
+      "feature": "magic-link-login",
+      "lens": "operations",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 7,
+      "raised": "2026-10-04",
+      "impact": "Moves Magic-link login toward good under Operations"
+    },
+    {
+      "id": "kf-023",
+      "title": "Cut Memory on Membership plans",
+      "feature": "membership-plans",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "L",
+      "risk": 4,
+      "raised": "2026-10-04",
+      "impact": "Memory goes from 234 to 72.3 MB on Membership plans"
+    },
+    {
+      "id": "kf-022",
+      "title": "Move the Class packs & credits reports to the nightly job",
+      "feature": "class-packs-credits",
+      "lens": "com.kettle.cost",
+      "status": "proposed",
+      "size": "XL",
+      "risk": 9,
+      "raised": "2026-10-04",
+      "impact": "Moves Class packs & credits toward good under Cost"
+    },
+    {
+      "id": "kf-021",
+      "title": "Cut the steps to first success in Recurring auto-booking",
+      "feature": "recurring-auto-booking",
+      "lens": "business",
+      "status": "proposed",
+      "size": "S",
+      "risk": 7,
+      "raised": "2026-10-03",
+      "impact": "Moves Recurring auto-booking toward good under Business"
+    },
+    {
+      "id": "kf-020",
+      "title": "Design the empty and error states of Bank debit (SEPA)",
+      "feature": "bank-debit-sepa",
+      "lens": "design",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 3,
+      "raised": "2026-10-03",
+      "impact": "Undesigned states goes from 4 to 1 states on Bank debit (SEPA)"
+    },
+    {
+      "id": "kf-018",
+      "title": "Bring Tax handling in line with the security standards",
+      "feature": "tax-handling",
+      "lens": "security",
+      "status": "proposed",
+      "size": "S",
+      "risk": 5,
+      "raised": "2026-10-03",
+      "impact": "Standards met goes from 72 to 94% on Tax handling"
+    },
+    {
+      "id": "kf-016",
+      "title": "Design the empty and error states of Intro offers",
+      "feature": "intro-offers",
+      "lens": "design",
+      "status": "proposed",
+      "size": "S",
+      "risk": 5,
+      "raised": "2026-10-03",
+      "impact": "Undesigned states goes from 2 to 1 states on Intro offers"
+    },
+    {
+      "id": "kf-014",
+      "title": "Apply the console errors baseline to Intro offers",
+      "feature": "intro-offers",
+      "lens": "design",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 1,
+      "raised": "2026-10-02",
+      "impact": "Console errors goes from 1 to 0 errors on Intro offers (target 0)"
+    },
+    {
+      "id": "kf-012",
+      "title": "Tighten the Freeze & pause membership CORS policy",
+      "feature": "freeze-pause-membership",
+      "lens": "security",
+      "status": "proposed",
+      "size": "M",
+      "risk": 1,
+      "raised": "2026-10-02",
+      "impact": "Medium findings goes from 2 to 1 findings on Freeze & pause membership"
+    },
+    {
+      "id": "kf-011",
+      "title": "Apply the console errors baseline to Paper invoice to payment (OCR)",
+      "feature": "invoice-ocr",
+      "lens": "design",
+      "status": "proposed",
+      "size": "XS",
+      "risk": 1,
+      "raised": "2026-10-02",
+      "impact": "Console errors goes from 1 to 0 errors on Paper invoice to payment (OCR) (target 0)"
+    },
+    {
+      "id": "kf-010",
+      "title": "Set strict headers on Book for friends & family responses",
+      "feature": "book-for-friends-family",
+      "lens": "security",
+      "status": "proposed",
+      "size": "L",
+      "risk": 6,
+      "raised": "2026-10-02",
+      "impact": "Low findings goes from 3 to 1 findings on Book for friends & family"
+    },
+    {
+      "id": "kf-009",
+      "title": "Bring QR check-in in line with the design standards",
+      "feature": "qr-check-in",
+      "lens": "design",
+      "status": "proposed",
+      "size": "L",
+      "risk": 3,
+      "raised": "2026-10-02",
+      "impact": "Standards met goes from 82 to 96% on QR check-in"
+    },
+    {
+      "id": "kf-008",
+      "title": "Cover the Card data tokenization happy path end to end",
+      "feature": "card-data-tokenization",
+      "lens": "quality",
+      "status": "proposed",
+      "size": "M",
+      "risk": 2,
+      "raised": "2026-10-02",
+      "impact": "Moves Card data tokenization toward good under Quality"
+    },
+    {
+      "id": "kf-006",
+      "title": "Cut Memory on Bank debit (SEPA)",
+      "feature": "bank-debit-sepa",
+      "lens": "performance",
+      "status": "proposed",
+      "size": "M",
+      "risk": 10,
+      "raised": "2026-10-01",
+      "impact": "Memory goes from 82 to 28.3 MB on Bank debit (SEPA)"
+    },
+    {
+      "id": "kf-001",
+      "title": "Design the empty and error states of Member mobile app",
+      "feature": "member-mobile-app",
+      "lens": "design",
+      "status": "proposed",
+      "size": "L",
+      "risk": 3,
+      "raised": "2026-10-01",
+      "impact": "Undesigned states goes from 2 to 1 states on Member mobile app"
+    },
+    {
+      "id": "kf-056",
+      "title": "Put Social sign-in behind a kill-switch flag",
+      "feature": "social-sign-in",
+      "lens": "operations",
+      "status": "approved",
+      "size": "S",
+      "risk": 5,
+      "raised": "2026-10-07",
+      "impact": "Moves Social sign-in toward good under Operations"
+    },
+    {
+      "id": "kf-045",
+      "title": "Cover the Promo codes happy path end to end",
+      "feature": "promo-codes",
+      "lens": "quality",
+      "status": "approved",
+      "size": "S",
+      "risk": 1,
+      "raised": "2026-10-06",
+      "impact": "Moves Promo codes toward good under Quality"
+    },
+    {
+      "id": "kf-039",
+      "title": "Bring Refunds & account credit in line with the design standards",
+      "feature": "refunds-account-credit",
+      "lens": "design",
+      "status": "approved",
+      "size": "M",
+      "risk": 4,
+      "raised": "2026-10-05",
+      "impact": "Standards met goes from 81 to 99% on Refunds & account credit"
+    },
+    {
+      "id": "kf-032",
+      "title": "Put Waitlist with auto-promote behind a kill-switch flag",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "operations",
+      "status": "approved",
+      "size": "M",
+      "risk": 4,
+      "raised": "2026-10-05",
+      "impact": "Moves Waitlist with auto-promote toward good under Operations"
+    },
+    {
+      "id": "kf-015",
+      "title": "Show the upgrade prompt where Class capacity rules hits its plan limit",
+      "feature": "class-capacity-rules",
+      "lens": "business",
+      "status": "approved",
+      "size": "L",
+      "risk": 6,
+      "raised": "2026-10-03",
+      "impact": "Moves Class capacity rules toward good under Business"
+    },
+    {
+      "id": "kf-003",
+      "title": "Cache the Recurring billing engine provider calls for ten minutes",
+      "feature": "recurring-billing-engine",
+      "lens": "com.kettle.cost",
+      "status": "approved",
+      "size": "M",
+      "risk": 1,
+      "raised": "2026-10-01",
+      "impact": "Moves Recurring billing engine toward good under Cost"
+    },
+    {
+      "id": "kf-057",
+      "title": "Add contract tests for the Waitlist with auto-promote API",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "quality",
+      "status": "executing",
+      "size": "L",
+      "risk": 6,
+      "raised": "2026-10-08",
+      "impact": "Moves Waitlist with auto-promote toward good under Quality"
+    },
+    {
+      "id": "kf-036",
+      "title": "Fix the 3 axe violations on Progress & milestones",
+      "feature": "progress-milestones",
+      "lens": "design",
+      "status": "executing",
+      "size": "M",
+      "risk": 1,
+      "raised": "2026-10-05",
+      "impact": "Axe violations goes from 3 to 2 violations on Progress & milestones (target 0)"
+    },
+    {
+      "id": "kf-013",
+      "title": "Bring Bank debit (SEPA) in line with the security standards",
+      "feature": "bank-debit-sepa",
+      "lens": "security",
+      "status": "executing",
+      "size": "M",
+      "risk": 4,
+      "raised": "2026-10-02",
+      "impact": "Standards met goes from 81 to 95% on Bank debit (SEPA)"
+    },
+    {
+      "id": "kf-005",
+      "title": "Set strict headers on Paper invoice to payment (OCR) responses",
+      "feature": "invoice-ocr",
+      "lens": "security",
+      "status": "executing",
+      "size": "L",
+      "risk": 1,
+      "raised": "2026-10-01",
+      "impact": "Low findings goes from 3 to 1 findings on Paper invoice to payment (OCR)"
+    },
+    {
+      "id": "kf-004",
+      "title": "Bring Book for friends & family in line with the code standards",
+      "feature": "book-for-friends-family",
+      "lens": "development",
+      "status": "executing",
+      "size": "M",
+      "risk": 7,
+      "raised": "2026-10-01",
+      "impact": "Standards met goes from 89 to 94% on Book for friends & family"
+    },
+    {
+      "id": "p-0668ae",
+      "title": "Design the kiosk's offline state",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "status": "rework",
+      "size": "M",
+      "risk": 3,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "p-f9cf56",
+      "title": "Show a refused waiver signature inline",
+      "feature": "digital-waiver-signing",
+      "lens": "design",
+      "status": "failed",
+      "size": "S",
+      "risk": 2,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "kf-043",
+      "title": "Cut Bundle share on Member mobile app",
+      "feature": "member-mobile-app",
+      "lens": "performance",
+      "status": "failed",
+      "size": "M",
+      "risk": 4,
+      "raised": "2026-10-06",
+      "impact": "Bundle share goes from 8.2 to 2.9 KB on Member mobile app"
+    },
+    {
+      "id": "kf-019",
+      "title": "Cut Bundle share on Card payments",
+      "feature": "card-payments",
+      "lens": "performance",
+      "status": "failed",
+      "size": "S",
+      "risk": 6,
+      "raised": "2026-10-03",
+      "impact": "Bundle share goes from 56.9 to 40.2 KB on Card payments"
+    },
+    {
+      "id": "p-1b2ccd",
+      "title": "Design the kiosk's offline state",
+      "feature": "front-desk-check-in-kiosk",
+      "lens": "design",
+      "status": "done",
+      "size": "M",
+      "risk": 3,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "p-bd54ec",
+      "title": "Memoise the heatmap's week buckets",
+      "feature": "attendance-utilisation-heatmap",
+      "lens": "performance",
+      "status": "done",
+      "size": "XS",
+      "risk": 1,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "p-3cda72",
+      "title": "Read the timetable layout once per drag, not on every pointer move",
+      "feature": "drag-and-drop-timetable-editor",
+      "lens": "performance",
+      "status": "done",
+      "size": "S",
+      "risk": 2,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "p-170a0d",
+      "title": "Show a declined card with a way to fix it",
+      "feature": "card-payments",
+      "lens": "design",
+      "status": "done",
+      "size": "M",
+      "risk": 3,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "p-54887a",
+      "title": "Say why Join waitlist is unavailable",
+      "feature": "waitlist-with-auto-promote",
+      "lens": "design",
+      "status": "done",
+      "size": "XS",
+      "risk": 1,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "p-1aab7a",
+      "title": "Show a refused booking in the class sheet with a retry",
+      "feature": "book-a-class",
+      "lens": "design",
+      "status": "done",
+      "size": "S",
+      "risk": 2,
+      "raised": "2026-11-10",
+      "impact": ""
+    },
+    {
+      "id": "kf-029",
+      "title": "Drop the unused dependencies of Bank debit (SEPA)",
+      "feature": "bank-debit-sepa",
+      "lens": "development",
+      "status": "done",
+      "size": "M",
+      "risk": 6,
+      "raised": "2026-10-04",
+      "impact": "Dependencies goes from 11 to 2 packages on Bank debit (SEPA)"
+    },
+    {
+      "id": "kf-026",
+      "title": "Tighten the Failed-payment dunning CORS policy",
+      "feature": "failed-payment-dunning",
+      "lens": "security",
+      "status": "done",
+      "size": "M",
+      "risk": 3,
+      "raised": "2026-10-04",
+      "impact": "Medium findings goes from 2 to 1 findings on Failed-payment dunning"
+    },
+    {
+      "id": "kf-017",
+      "title": "Tighten the Progress & milestones CORS policy",
+      "feature": "progress-milestones",
+      "lens": "security",
+      "status": "done",
+      "size": "XS",
+      "risk": 4,
+      "raised": "2026-10-03",
+      "impact": "Medium findings goes from 1 to 0 findings on Progress & milestones"
+    },
+    {
+      "id": "kf-007",
+      "title": "House baseline: Console errors at 0 errors, starting with Member profile",
+      "feature": "member-profile",
+      "lens": "design",
+      "status": "done",
+      "size": "M",
+      "risk": 5,
+      "raised": "2026-10-01",
+      "impact": "Console errors goes from 1 to 0 errors on Member profile (target 0)"
+    },
+    {
+      "id": "kf-002",
+      "title": "Index the slow Paper invoice to payment (OCR) lookup",
+      "feature": "invoice-ocr",
+      "lens": "development",
+      "status": "done",
+      "size": "XL",
+      "risk": 8,
+      "raised": "2026-10-01",
+      "impact": "P95 latency goes from 1450 to 904.6 ms on Paper invoice to payment (OCR) (target 500)"
+    },
+    {
+      "id": "kf-049",
+      "title": "Design the empty and error states of Paper invoice to payment (OCR)",
+      "feature": "invoice-ocr",
+      "lens": "design",
+      "status": "declined",
+      "size": "M",
+      "risk": 3,
+      "raised": "2026-10-07",
+      "impact": "Undesigned states goes from 3 to 2 states on Paper invoice to payment (OCR)"
+    },
+    {
+      "id": "kf-044",
+      "title": "Cut the steps to first success in Member import from CSV",
+      "feature": "member-import-from-csv",
+      "lens": "business",
+      "status": "declined",
+      "size": "M",
+      "risk": 8,
+      "raised": "2026-10-06",
+      "impact": "Moves Member import from CSV toward good under Business"
     }
   ]
 }
