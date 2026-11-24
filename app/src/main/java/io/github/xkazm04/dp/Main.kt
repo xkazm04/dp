@@ -29,7 +29,8 @@ const val SHEET_ID = "Default"
 
 private val SHEET_W = 1280.dp
 private val SHEET_H = 800.dp
-private val TABLE_SIZE = 1000.dp
+/** The table window: large enough that the glass rooms read from where the window opens, beside the sheet. */
+private val TABLE_SIZE = 1500.dp
 private val CARD_W = 560.dp
 private val CARD_H = 680.dp
 
@@ -52,7 +53,7 @@ fun mainApp(scope: SpatialAppScope) =
             enableMaterialBackground = false,
             placement = { besideSheet(this, Placement.Orientation.Right) },
         ) {
-            PicoTheme { LightTable(Modifier.windowConstraints(width = TABLE_SIZE, height = TABLE_SIZE, depth = TABLE_SIZE)) }
+            PicoTheme { LightTable(Modifier.windowConstraints(width = TABLE_SIZE, height = TABLE_SIZE, depth = TABLE_SIZE), span = 1.35f) }
         }
 
         WindowContainer(

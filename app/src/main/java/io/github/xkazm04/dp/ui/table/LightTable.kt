@@ -2,6 +2,9 @@ package io.github.xkazm04.dp.ui.table
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -91,7 +94,9 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                     sc.root.components[TransformComponent::class.java]?.apply {
                         setEulerAngles(EulerAngles(TILT, yaw, 0f))
                         setScaleVector(Vector3(scale))
-                        setPosition(Vector3(0f, -span * 0.12f, 0f))
+                        // A little toward the viewer: the window opens deep beside the sheet, and the front half of the
+                        // volume is otherwise empty. Not so far that a turned table leaves the volume.
+                        setPosition(Vector3(0f, -span * 0.12f, span * 0.12f))
                     }
                 }
             },
@@ -99,26 +104,25 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 AttachmentPanel(id = LABEL_ID) {
                     val roomId = focus?.roomId
                     val name = roomId?.let { s.room(it)?.name }
-                    if (name != null) {
-                        Badge(
-                            badgeColor = BadgeDefaults.badgeColors(backgroundColor = Palette.paper.copy(alpha = 0.85f), contentColor = Palette.ink),
-                            radius = 28.dp,
-                            contentPadding = PaddingValues(horizontal = 28.dp, vertical = 12.dp),
-                        ) {
-                            Text("$name · ${s.trouble(roomId!!, lens, decided, scan.revealed(lens))} in trouble", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (name != null) {
+                            Badge(
+                                badgeColor = BadgeDefaults.badgeColors(backgroundColor = Palette.paper.copy(alpha = 0.85f), contentColor = Palette.ink),
+                                radius = 40.dp,
+                                contentPadding = PaddingValues(horizontal = 40.dp, vertical = 18.dp),
+                            ) {
+                                Text("$name · ${s.trouble(roomId!!, lens, decided, scan.revealed(lens))} in trouble", fontSize = 40.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                        // The hint rides with the table, where it reads at the table's distance.
+                        if (interactive) {
+                            Spacer(Modifier.height(10.dp))
+                            Text("Drag to rotate · pinch to scale · tap a room", fontSize = 32.sp, color = Palette.ink2)
                         }
                     }
                 }
             },
         )
-        if (interactive) {
-            Text(
-                "Drag to rotate · pinch to scale · tap a room",
-                modifier = Modifier.align(Alignment.BottomCenter),
-                fontSize = 30.sp,
-                color = Palette.ink,
-            )
-        }
     }
 }
 
