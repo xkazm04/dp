@@ -19,7 +19,7 @@ submit 2027-01-29, deadline 2027-02-01 21:00 Prague.
 | 1 | Bake tool and contract | `tools/bake.mjs`, new: reads DP-owned sample sources and writes `app/src/main/assets/kettle/`. Contract gains lens manifests (all lenses: name, short code, glyph, line type, accent), per-feature stage, per feature × lens reason and "what clears it", per-place counts per lens and after each decision, dependencies. `Site.trouble()` and `maxTrouble` move into the bake. | ~1 week |
 | 2 | Visual language | Blueprint palette (navy paper, ink ramp, glow, amber for attention only); an OFL condensed sans + mono, licence shipped; walls as lines, stage as hatches, health as marks (clouds, ticks, flags), a lens glyph strip with a line pattern per lens; measured label layout; decision card restyle; light table as translucent glass rooms with lit edges and amber pins with tags | ~1.5 weeks |
 | 3 | Demo features | Zoom site → wing → room → feature sheet; trouble flags and "next in trouble"; stand-up with Approve, Defer, Hold and Decline; per-lens scan replay; Glim as a lamp with states and captions; a first-launch tour, baked | ~2 weeks |
-| 4 | Stretch, after freeze only if time is left | Time travel and baseline compare from baked snapshots; agent-swarm replay; read-only findings ledger | — |
+| 4 | Stretch (done 2026-11-24, `agent-log/2026-11-24-phase4.md`) | Time travel and baseline compare from baked snapshots; agent-swarm replay; read-only findings ledger | 1 day |
 | — | Out | Repo onboarding, live products, desk-to-table crossing, LLM lens drafting, release dispatch, voice input: they need a server or network | — |
 
 ## Open bugs
@@ -39,3 +39,4 @@ Still open:
    emulator; it needs a mouse pass in the emulator or a headset.
 2. The light table opens about 3 m away beside the sheet, where the system places it; its labels are small at that
    distance.
+3. Compare chevrons are small at site zoom; they read best inside a room.
