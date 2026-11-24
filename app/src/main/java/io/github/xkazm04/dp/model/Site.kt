@@ -4,7 +4,10 @@ import io.github.xkazm04.dp.contract.bake.Dependency
 import io.github.xkazm04.dp.contract.bake.Feature
 import io.github.xkazm04.dp.contract.bake.Reading
 import io.github.xkazm04.dp.contract.bake.TourStep
+import io.github.xkazm04.dp.contract.bake.LedgerEntry
 import io.github.xkazm04.dp.contract.bake.Lens
+import io.github.xkazm04.dp.contract.bake.NightEvent
+import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.contract.morning.CardKind
 import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.contract.plan.PlanBay
@@ -65,7 +68,18 @@ class Site(val bundle: KettleBundle) {
     fun wingOfRoom(roomId: String): String? = roomById[roomId]?.parentId
     fun roomsIn(wingId: String): List<PlanRoom> = rooms.filter { it.parentId == wingId }
 
-    fun health(tile: PlanTile, lens: String): Health = if (lens == "general") tile.general else tile.health[lens] ?: Health.NA
+    /** A feature's reading under a lens: today's, or as of the past snapshot [at]. */
+    fun health(tile: PlanTile, lens: String, at: Snapshot? = null): Health =
+        at?.readings?.get(tile.id)?.get(lens)?.let { Health.valueOf(it.name) }
+            ?: if (lens == "general") tile.general else tile.health[lens] ?: Health.NA
+
+    /** The past snapshots, newest first. */
+    val snapshots: List<Snapshot> = baked.history.snapshots
+    fun snapshot(id: String?): Snapshot? = id?.let { i -> snapshots.firstOrNull { it.id == i } }
+
+    /** The swarm's night, in time order, and every proposal for the ledger. */
+    val night: List<NightEvent> = baked.night
+    val ledger: List<LedgerEntry> = baked.ledger
 
     /** A feature's stage and scan position, as baked. */
     fun feature(id: String): Feature? = baked.features[id]
@@ -115,7 +129,9 @@ class Site(val bundle: KettleBundle) {
      * Room height: the room's baked trouble list under the lens, less the features an approved decision cleared there.
      * Which features an approval clears, and under which lenses, is baked; this only counts.
      */
-    fun trouble(roomId: String, lens: String, decided: Map<String, Verdict>, scanned: Float = 1f): Int {
+    fun trouble(roomId: String, lens: String, decided: Map<String, Verdict>, scanned: Float = 1f, at: Snapshot? = null): Int {
+        // The past is as it was: no decision of today and no scan replay change it.
+        if (at != null) return at.trouble[lens]?.get(roomId)?.size ?: 0
         val list = baked.trouble[lens]?.get(roomId).orEmpty().let { l -> if (scanned >= 1f) l else l.filter { swept(it, scanned) } }
         if (decided.isEmpty()) return list.size
         val cleared = decided.filterValues { it == Verdict.APPROVED }.keys

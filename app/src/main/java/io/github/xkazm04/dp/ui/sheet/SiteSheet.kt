@@ -38,6 +38,7 @@ import io.github.xkazm04.dp.CARD_ID
 import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.STAGE_ID
 import io.github.xkazm04.dp.TABLE_ID
+import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
@@ -63,11 +64,17 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     val scan by BlueprintStore.scan.collectAsState()
     val glim by BlueprintStore.glim.collectAsState()
     val tour by BlueprintStore.tour.collectAsState()
+    val atId by BlueprintStore.at.collectAsState()
+    val compare by BlueprintStore.compare.collectAsState()
+    val night by BlueprintStore.night.collectAsState()
     val navigator = LocalSpatialNavigator.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val stageOpen by BlueprintStore.stageOpen.collectAsState()
     val s = site ?: return
+    val at = s.snapshot(atId)
+    // What the readings are as of: a past snapshot, or today (also in baseline compare, which marks the change).
+    val shown = if (compare) null else at
 
     // The stand-up stage gets the room to itself: the windows step aside while it is open and come back after.
     // Only what was minimized is listed, so the stage never brings back a window that was not open.
@@ -98,6 +105,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                     if (focus != null) Button(onClick = { BlueprintStore.up() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Zoom out" }) { Text("Up") }
                     Button(onClick = { BlueprintStore.nextInTrouble() }) { Text("Next in trouble") }
                     Button(onClick = { BlueprintStore.runScan() }, enabled = !scan.running) { Text("Scan") }
+                    Button(onClick = { BlueprintStore.playNight() }, enabled = night == null, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Replay the night" }) { Text("Night") }
                     Button(onClick = { navigator.openWindowContainer(TABLE_ID, TABLE_ID, Bundle()) }) { Text("Table") }
                     Button(onClick = { navigator.openWindowContainer(CARD_ID, CARD_ID, Bundle()) }) { Text("Decisions") }
                     Button(onClick = {
@@ -109,18 +117,22 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.height(14.dp))
-            LensPicker(s, lens)
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                LensPicker(s, lens)
+                Spacer(Modifier.weight(1f))
+                TimeBar(s, atId, compare)
+            }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                PlanCanvas(s, lens, focus, decided, scan, Modifier.weight(1f).fillMaxHeight())
+                PlanCanvas(s, lens, focus, decided, scan, at, compare, Modifier.weight(1f).fillMaxHeight())
                 val f = focus
                 when {
-                    f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, scan.revealed(lens), Modifier.width(PANEL_W).fillMaxHeight()) }
-                    f != null && f.roomId == null -> { Spacer(Modifier.width(14.dp)); WingPanel(s, f.wingId, lens, decided, scan.revealed(lens), Modifier.width(PANEL_W).fillMaxHeight()) }
+                    f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, scan.revealed(lens), shown, Modifier.width(PANEL_W).fillMaxHeight()) }
+                    f != null && f.roomId == null -> { Spacer(Modifier.width(14.dp)); WingPanel(s, f.wingId, lens, decided, scan.revealed(lens), shown, Modifier.width(PANEL_W).fillMaxHeight()) }
                 }
             }
             Spacer(Modifier.height(10.dp))
-            GlimBar(s, glim, tour, lens, focus, decided, scan.revealed(lens))
+            GlimBar(s, glim, tour, night, lens, focus, decided, scan.revealed(lens), shown)
         }
     }
 }
@@ -160,36 +172,85 @@ private fun LensPicker(site: Site, lens: String) {
     }
 }
 
-/** Glim's latest line, and beside it the counts where you are, or the tour's controls while it runs. */
+/**
+ * Time: the past snapshots, oldest on the left, then today. Picking one shows the site as it read then; Compare shows
+ * today instead, marking what got better or worse since the snapshot picked.
+ */
 @Composable
-private fun GlimBar(site: Site, glim: GlimLine, tour: Int?, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float) {
+private fun TimeBar(site: Site, atId: String?, compare: Boolean) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        site.snapshots.reversed().forEachIndexed { _, snap ->
+            val on = snap.id == atId
+            val weeks = site.snapshots.indexOf(snap) + 1
+            ToggleButton(
+                checked = on,
+                onCheckedChange = { BlueprintStore.setAt(if (on) null else snap.id) },
+                modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = snap.label },
+            ) { Text("-${weeks}w", fontSize = 13.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, color = if (on) Palette.amber else Palette.ink2) }
+        }
+        ToggleButton(
+            checked = atId == null,
+            onCheckedChange = { BlueprintStore.setAt(null) },
+            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Today" },
+        ) { Text("Now", fontSize = 13.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, color = if (atId == null) Palette.accent else Palette.ink2) }
+        Spacer(Modifier.width(6.dp))
+        ToggleButton(
+            checked = compare,
+            enabled = atId != null,
+            onCheckedChange = { BlueprintStore.setCompare(it) },
+            modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Baseline compare" },
+        ) { Text("Compare", fontSize = 13.sp, fontFamily = Type.sans, fontWeight = FontWeight.Medium, color = if (compare) Palette.mint else if (atId != null) Palette.ink2 else Palette.ink4) }
+    }
+}
+
+/**
+ * Glim's latest line, and beside it the counts where you are, the tour's controls while it runs, or the night's
+ * progress while it replays.
+ */
+@Composable
+private fun GlimBar(
+    site: Site, glim: GlimLine, tour: Int?, night: Int?, lens: String, focus: Focus?,
+    decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?,
+) {
     Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         GlimCaption(glim, Modifier.weight(1f))
         Spacer(Modifier.width(20.dp))
-        if (tour != null) {
-            Text("TOUR  ${tour + 1} OF ${site.tour.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
-            Spacer(Modifier.width(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = { BlueprintStore.tourStep(-1) }, enabled = tour > 0, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Previous tour step" }) { Text("Back") }
-                Button(onClick = { BlueprintStore.tourStep(1) }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Tour step forward" }) { Text(if (tour + 1 < site.tour.size) "Next" else "Done") }
-                Button(onClick = { BlueprintStore.endTour() }) { Text("End tour") }
+        when {
+            tour != null -> {
+                Text("TOUR  ${tour + 1} OF ${site.tour.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
+                Spacer(Modifier.width(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { BlueprintStore.tourStep(-1) }, enabled = tour > 0, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Previous tour step" }) { Text("Back") }
+                    Button(onClick = { BlueprintStore.tourStep(1) }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Tour step forward" }) { Text(if (tour + 1 < site.tour.size) "Next" else "Done") }
+                    Button(onClick = { BlueprintStore.endTour() }) { Text("End tour") }
+                }
             }
-        } else {
-            Counts(site, lens, focus, decided, revealed)
+            night != null -> {
+                Text("NIGHT  ${night + 1} OF ${site.night.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.scan)
+                Spacer(Modifier.width(14.dp))
+                Button(onClick = { BlueprintStore.stopNight() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Stop the night" }) { Text("Stop") }
+            }
+            else -> Counts(site, lens, focus, decided, revealed, shown)
         }
     }
 }
 
 @Composable
-private fun Counts(site: Site, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float) {
+private fun Counts(site: Site, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?) {
     val rooms = focus?.roomId?.let { listOfNotNull(site.room(it)) } ?: focus?.wingId?.let { site.roomsIn(it) } ?: site.rooms
-    val trouble = rooms.sumOf { site.trouble(it.id, lens, decided, revealed) }
-    val findings = rooms.sumOf { site.findingsIn(it.id, lens, decided).size }
+    val trouble = rooms.sumOf { site.trouble(it.id, lens, decided, revealed, shown) }
     val deferred by BlueprintStore.deferred.collectAsState()
-    val waiting = site.queue(decided, deferred).size
     Column(horizontalAlignment = Alignment.End) {
-        Text("$trouble in trouble  ·  $findings findings", fontSize = 14.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = if (trouble > 0) Palette.redText else Palette.ink2)
-        Text(if (waiting > 0) "$waiting decisions wait for you" else "No decision waits", fontSize = 13.sp, fontFamily = Type.sans, color = if (waiting > 0) Palette.amber else Palette.ink2)
+        if (shown != null) {
+            // The past: trouble as it was; findings and decisions belong to today.
+            Text("$trouble in trouble", fontSize = 14.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = if (trouble > 0) Palette.redText else Palette.ink2)
+            Text("AS OF ${shown.date}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
+        } else {
+            val findings = rooms.sumOf { site.findingsIn(it.id, lens, decided).size }
+            val waiting = site.queue(decided, deferred).size
+            Text("$trouble in trouble  ·  $findings findings", fontSize = 14.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = if (trouble > 0) Palette.redText else Palette.ink2)
+            Text(if (waiting > 0) "$waiting decisions wait for you" else "No decision waits", fontSize = 13.sp, fontFamily = Type.sans, color = if (waiting > 0) Palette.amber else Palette.ink2)
+        }
     }
 }
 

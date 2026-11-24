@@ -39,7 +39,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.github.xkazm04.dp.contract.bake.Change
 import io.github.xkazm04.dp.contract.bake.FeatureStage
+import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.contract.plan.PlanBox
 import io.github.xkazm04.dp.contract.plan.PlanTile
 import io.github.xkazm04.dp.contract.plan.PlanTileHealthValue as Health
@@ -69,6 +71,8 @@ fun PlanCanvas(
     focus: Focus?,
     decided: Map<String, Verdict>,
     scan: ScanPlayback,
+    at: Snapshot?,
+    compare: Boolean,
     modifier: Modifier,
 ) {
     val measurer = rememberTextMeasurer()
@@ -95,6 +99,7 @@ fun PlanCanvas(
     val vw by animateFloatAsState(viewW, anim, label = "vw")
     val vh by animateFloatAsState(viewH, anim, label = "vh")
     val revealed = scan.revealed(lens)
+    val look = Look(site, lens, if (compare) null else at, revealed, if (compare) at?.since?.get(lens) else null)
 
     Canvas(
         // Clipped: zoomed in, the neighbouring rooms extend past the canvas and would draw over the header.
@@ -153,24 +158,24 @@ fun PlanCanvas(
             when {
                 // Site level: label, counts and the ribbon of features.
                 wingId == null -> {
-                    val count = site.trouble(room.id, lens, decided, revealed)
+                    val count = site.trouble(room.id, lens, decided, revealed, look.shown)
                     val labelBottom = roomLabel(pen, room.name, site.tilesInRoom(room.id).size, count, r)
-                    ribbon(site, room.id, lens, r, labelBottom, revealed)
-                    if (scan.started) {
+                    ribbon(look, room.id, r, labelBottom)
+                    if (scan.started && look.shown == null) {
                         val pins = site.findingsIn(room.id, lens, decided).count { site.swept(it.feature, scan.progress) }
                         if (pins > 0) findingFlag(pen, Offset(r.right - 10f, r.top + 10f), pins)
                     }
                 }
                 // Wing level: the wing's rooms with their bays and fixtures, the label in the room's top band.
                 roomId == null && inWing -> {
-                    roomLabel(pen, room.name, site.tilesInRoom(room.id).size, site.trouble(room.id, lens, decided, revealed), r, counts = false)
-                    roomDetail(pen, site, v, room.id, lens, null, decided, scan, revealed)
+                    roomLabel(pen, room.name, site.tilesInRoom(room.id).size, site.trouble(room.id, lens, decided, revealed, look.shown), r, counts = false)
+                    roomDetail(pen, look, v, room.id, null, decided, scan)
                 }
                 else -> Unit
             }
         }
 
-        if (roomId != null) roomDetail(pen, site, v, roomId, lens, focus.tileId, decided, scan, revealed)
+        if (roomId != null) roomDetail(pen, look, v, roomId, focus.tileId, decided, scan)
 
         if (scan.running) scanLine(v.screenX(scan.progress * site.width.toFloat()))
         if (maxPan > 0f) scrollBar(pan / maxPan, vh / (maxPan + vh))
@@ -190,20 +195,54 @@ private fun DrawScope.scrollBar(at: Float, share: Float) {
 
 /** A room's bays and fixtures, and the findings the scan has reached in it. */
 private fun DrawScope.roomDetail(
-    pen: Pen, site: Site, v: View, roomId: String, lens: String, tileId: String?,
-    decided: Map<String, Verdict>, scan: ScanPlayback, revealed: Float, named: Boolean = true,
+    pen: Pen, look: Look, v: View, roomId: String, tileId: String?,
+    decided: Map<String, Verdict>, scan: ScanPlayback, named: Boolean = true,
 ) {
+    val site = look.site
+    val lens = look.lens
     site.bays(roomId).forEach { bay ->
         val r = v.rect(bay.box)
         bayFrame(r)
-        site.tiles(bay.id).forEach { t -> fixture(pen, site, t, lens, v.rect(t.box).deflate(3f), t.id == tileId, revealed) }
+        site.tiles(bay.id).forEach { t -> fixture(pen, look, t, v.rect(t.box).deflate(3f), t.id == tileId) }
         if (named) bayTag(pen, bay.name, r)
     }
-    if (scan.started) {
+    if (scan.started && look.shown == null) {
         site.findingsIn(roomId, lens, decided).filter { site.swept(it.feature, scan.progress) }
             .groupBy { it.feature }
             .forEach { (feature, list) -> site.tile(feature)?.let { t -> val tr = v.rect(t.box); findingFlag(pen, Offset(tr.right - 8f, tr.top - 4f), list.size) } }
     }
+}
+
+// ---- What is shown ----------------------------------------------------------------------------------------------
+
+/**
+ * What the plan shows: the lens; the readings of a past snapshot ([shown]) or of today (null); how far a running scan
+ * has revealed them; and, in baseline compare, what got better or worse since the baseline.
+ */
+private class Look(val site: Site, val lens: String, val shown: Snapshot?, val revealed: Float, since: Change?) {
+    private val better = since?.better?.toSet().orEmpty()
+    private val worse = since?.worse?.toSet().orEmpty()
+
+    fun read(t: PlanTile) = site.swept(t.id, revealed)
+    fun health(t: PlanTile): Health = if (read(t)) site.health(t, lens, shown) else Health.UNMEASURED
+    fun change(id: String): Int = if (id in better) 1 else if (id in worse) -1 else 0
+}
+
+/**
+ * Baseline compare: a mint chevron pointing up on what got better since the baseline, a red one pointing down on what
+ * got worse. In a ribbon cell it sits at the bottom of the cell; on a fixture, in its bottom right corner.
+ */
+private fun DrawScope.change(dir: Int, r: Rect, fine: Boolean) {
+    if (dir == 0) return
+    val c = if (dir > 0) Palette.mint else Palette.red
+    val w = if (fine) 7f else 11f
+    val cx = if (fine) r.center.x else r.right - w - 6f
+    val cy = if (fine) r.bottom - w else r.bottom - w - 6f
+    val tip = Offset(cx, cy - dir * w * 0.5f)
+    val path = Path().apply {
+        moveTo(cx - w, cy + dir * w * 0.5f); lineTo(tip.x, tip.y); lineTo(cx + w, cy + dir * w * 0.5f)
+    }
+    drawPath(path, c, style = Stroke(if (fine) 2f else 2.6f))
 }
 
 // ---- Geometry -------------------------------------------------------------------------------------------------------
@@ -283,7 +322,8 @@ private fun DrawScope.scanLine(x: Float) {
  * At site zoom: one cell per feature in the room, in plan order, wrapped to the room's width. The cell's fill is its
  * stage; a red bar on top marks a bad feature under the lens, an amber bar a watched one.
  */
-private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, top: Float, revealed: Float) {
+private fun DrawScope.ribbon(look: Look, roomId: String, r: Rect, top: Float) {
+    val site = look.site
     val cw = 18f; val ch = 28f; val gap = 5f
     val left = r.left + 12f
     val perRow = ((r.width - 24f + gap) / (cw + gap)).toInt().coerceAtLeast(1)
@@ -293,7 +333,8 @@ private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, 
         if (y + ch > r.bottom - 6f) return
         val cell = Rect(x, y, x + cw, y + ch)
         stage(cell, site.feature(t.id)?.stage, site.feature(t.id)?.progress, site.feature(t.id)?.rollout, fine = true)
-        when (if (site.swept(t.id, revealed)) site.health(t, lens) else Health.UNMEASURED) {
+        change(look.change(t.id), cell, fine = true)
+        when (look.health(t)) {
             Health.BAD -> drawRect(Palette.red, cell.topLeft, Size(cw, 3.5f))
             Health.WATCH -> drawRect(Palette.amber, cell.topLeft, Size(cw, 2.5f))
             else -> drawLine(Palette.glassEdge.copy(alpha = 0.7f), cell.topLeft, Offset(cell.right, cell.top), 1.2f)
@@ -302,16 +343,19 @@ private fun DrawScope.ribbon(site: Site, roomId: String, lens: String, r: Rect, 
 }
 
 /** A feature at room zoom: stage fill, outline, health mark, the lens strip, its name and its stage word. */
-private fun DrawScope.fixture(pen: Pen, site: Site, t: PlanTile, lens: String, r: Rect, selected: Boolean, revealed: Float) {
+private fun DrawScope.fixture(pen: Pen, look: Look, t: PlanTile, r: Rect, selected: Boolean) {
+    val site = look.site
+    val lens = look.lens
     val f = site.feature(t.id)
-    val h = if (site.swept(t.id, revealed)) site.health(t, lens) else Health.UNMEASURED
+    val h = look.health(t)
     val faded = h == Health.NA && lens != "general"
     val a = if (faded) 0.35f else 1f
     stage(r, f?.stage, f?.progress, f?.rollout, fine = false, alpha = a)
     val dashed = f?.stage == FeatureStage.SPECIFIED || f?.stage == FeatureStage.IDEA
     drawRect(Palette.ink.copy(alpha = 0.9f * a), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) else null))
     healthMark(r, h)
-    if (site.swept(t.id, revealed)) lensStrip(site, t, lens, Offset(r.left + 8f, r.top + 10f), a)
+    if (look.read(t)) lensStrip(site, t, lens, look.shown, Offset(r.left + 8f, r.top + 10f), a)
+    change(look.change(t.id), r, fine = false)
     if (r.width > 90f && r.height > 50f) {
         // Name under the lens strip; the stage word sits clear of the bottom edge, and the name keeps to one line
         // when the fixture is too short for two lines and the stage word.
@@ -393,15 +437,15 @@ private fun cloud(r: Rect, bump: Float): Path = Path().apply {
  * The lens strip along a feature's top edge. Under General: one glyph per lens, its colour that lens's reading. Under
  * one lens: that lens's glyph alone, larger.
  */
-private fun DrawScope.lensStrip(site: Site, t: PlanTile, lens: String, at: Offset, alpha: Float) {
+private fun DrawScope.lensStrip(site: Site, t: PlanTile, lens: String, shown: Snapshot?, at: Offset, alpha: Float) {
     if (lens == "general") {
         site.lenses.drop(1).forEachIndexed { i, l ->
-            val h = site.health(t, l.id)
+            val h = site.health(t, l.id, shown)
             lensGlyph(l.glyph, Offset(at.x + 4f + i * 12f, at.y), 9f, Palette.mark(h).copy(alpha = Palette.mark(h).alpha * alpha), heavy = h == Health.BAD)
         }
     } else {
         val l = site.lens(lens)
-        val h = site.health(t, lens)
+        val h = site.health(t, lens, shown)
         lensGlyph(l.glyph, Offset(at.x + 6f, at.y + 1f), 13f, Palette.mark(h).copy(alpha = Palette.mark(h).alpha * alpha), heavy = h == Health.BAD)
     }
 }

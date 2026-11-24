@@ -1062,7 +1062,7 @@
       "assistant": []
     }
   },
-  "maxTrouble": 12,
+  "maxTrouble": 13,
   "clears": {
     "kf-001": {
       "feature": "member-mobile-app",

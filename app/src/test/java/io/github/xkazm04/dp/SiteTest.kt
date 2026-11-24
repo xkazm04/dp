@@ -76,6 +76,25 @@ class SiteTest {
     }
 
     @Test
+    fun thePastReadsAsItWasAndTodaysDecisionsDoNotTouchIt() {
+        val snap = site.snapshots.last()
+        val (fid, byLens) = snap.readings.entries.first()
+        val tile = site.tile(fid)!!
+        val (lens, then) = byLens.entries.first { it.key != "general" }
+        assertEquals("$fid read $then under $lens then", then.name, site.health(tile, lens, snap).name)
+        assertTrue("and reads differently today", site.health(tile, lens).name != then.name)
+        val total = site.rooms.sumOf { site.trouble(it.id, "general", emptyMap(), at = snap) }
+        val card = site.decisionCards.first()
+        val approved = mapOf(card.decision!!.proposal to Verdict.APPROVED)
+        assertEquals("an approval today changes no past count", total, site.rooms.sumOf { site.trouble(it.id, "general", approved, at = snap) })
+        val today = site.rooms.sumOf { site.trouble(it.id, "general", emptyMap()) }
+        val since = snap.since["general"]!!
+        val leftTrouble = since.better.count { b -> site.rooms.none { site.bundle.baked.trouble["general"]!![it.id]!!.contains(b) } }
+        val arrived = since.worse.count { w -> site.rooms.none { snap.trouble["general"]!![it.id]!!.contains(w) } }
+        assertEquals("then - left + arrived = today", today, total - leftTrouble + arrived)
+    }
+
+    @Test
     fun decidedFindingsLeaveThePins() {
         val card = site.decisionCards.first()
         val room = site.roomOfCard(card)!!

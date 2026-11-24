@@ -76,6 +76,8 @@ fun Standup() {
     val focus by BlueprintStore.focus.collectAsState()
     val decided by BlueprintStore.decided.collectAsState()
     val scan by BlueprintStore.scan.collectAsState()
+    val atId by BlueprintStore.at.collectAsState()
+    val compare by BlueprintStore.compare.collectAsState()
     val s = site ?: return
     val cards = s.bundle.morning.cards
     val card = cards.getOrNull(index) ?: return
@@ -119,7 +121,7 @@ fun Standup() {
             }
             scene = built
         },
-        update = { _, _ -> scene?.apply(lens, focus, decided, scan) },
+        update = { _, _ -> scene?.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId)) },
         attachments = {
             AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample, decided, onExit = { scope.launch { leave(navigator, context, closing = true) } }) }
         },

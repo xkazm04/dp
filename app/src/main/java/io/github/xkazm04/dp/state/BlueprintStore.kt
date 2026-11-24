@@ -1,6 +1,7 @@
 package io.github.xkazm04.dp.state
 
 import android.content.Context
+import io.github.xkazm04.dp.contract.bake.NightEventKind
 import io.github.xkazm04.dp.contract.bake.ReadingHealth
 import io.github.xkazm04.dp.contract.bake.TourPlaceKind
 import io.github.xkazm04.dp.contract.morning.MorningCard
@@ -71,6 +72,22 @@ object BlueprintStore {
     private val _tour = MutableStateFlow<Int?>(null)
     val tour: StateFlow<Int?> = _tour.asStateFlow()
 
+    /** The past snapshot on show, by id, or null for today. */
+    private val _at = MutableStateFlow<String?>(null)
+    val at: StateFlow<String?> = _at.asStateFlow()
+
+    /**
+     * Baseline compare: with a past snapshot chosen, show today and mark what got better or worse since, instead of
+     * showing the past itself.
+     */
+    private val _compare = MutableStateFlow(false)
+    val compare: StateFlow<Boolean> = _compare.asStateFlow()
+
+    /** The event of the night on show while the swarm's night replays, or null. */
+    private val _night = MutableStateFlow<Int?>(null)
+    val night: StateFlow<Int?> = _night.asStateFlow()
+    private var nightJob: Job? = null
+
     /** True while the stand-up stage is open; the windows hide for it and come back when it closes. */
     private val _stageOpen = MutableStateFlow(false)
     val stageOpen: StateFlow<Boolean> = _stageOpen.asStateFlow()
@@ -105,6 +122,10 @@ object BlueprintStore {
         _scan.value = ScanPlayback()
         _standup.value = 0
         _tour.value = null
+        _at.value = null
+        _compare.value = false
+        nightJob?.cancel()
+        _night.value = null
         _glim.value = GlimLine(site?.glim?.lens?.get("general").orEmpty(), Mood.IDLE)
     }
 
@@ -116,7 +137,49 @@ object BlueprintStore {
 
     fun setLens(id: String) {
         _lens.value = id
-        _site.value?.glim?.lens?.get(id)?.let { say(it) }
+        val s = _site.value ?: return
+        (s.snapshot(_at.value)?.say?.get(id) ?: s.glim.lens[id])?.let { say(it) }
+    }
+
+    // ---- Time ----------------------------------------------------------------------------------------------------
+
+    /** Goes back to a past snapshot, or to today with null. Glim says what read then and what changed since. */
+    fun setAt(id: String?) {
+        val s = _site.value ?: return
+        _at.value = id
+        if (id == null) _compare.value = false
+        val snap = s.snapshot(id)
+        say(snap?.say?.get(_lens.value) ?: "Today. ${s.glim.lens[_lens.value].orEmpty()}")
+    }
+
+    fun setCompare(on: Boolean) { _compare.value = on && _at.value != null }
+
+    // ---- The swarm's night ---------------------------------------------------------------------------------------
+
+    /** Replays the swarm's night event by event: each one it can place focuses its feature, and Glim says it. */
+    fun playNight(stepMs: Long = 1800L) {
+        val s = _site.value ?: return
+        nightJob?.cancel()
+        nightJob = scope.launch {
+            s.night.forEachIndexed { i, e ->
+                _night.value = i
+                e.feature?.let { focusTile(it) }
+                say(e.say, when (e.kind) {
+                    NightEventKind.FAIL -> Mood.ALERT
+                    NightEventKind.RUN, NightEventKind.MEASURE -> Mood.SCANNING
+                    else -> Mood.SPEAKING
+                })
+                delay(stepMs)
+            }
+            _night.value = null
+            val n = { k: NightEventKind -> s.night.count { it.kind == k } }
+            say("That was the night: ${n(NightEventKind.RUN)} runs, ${n(NightEventKind.COMMIT)} commits, ${n(NightEventKind.FAIL)} failed checks.")
+        }
+    }
+
+    fun stopNight() {
+        nightJob?.cancel()
+        _night.value = null
     }
 
     fun focusSite() { _focus.value = null }

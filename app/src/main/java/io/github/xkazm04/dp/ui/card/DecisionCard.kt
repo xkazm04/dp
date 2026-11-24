@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.pico.spatial.ui.design.ToggleButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -47,6 +51,8 @@ fun DecisionCard(modifier: Modifier = Modifier) {
     val decided by BlueprintStore.decided.collectAsState()
     val deferred by BlueprintStore.deferred.collectAsState()
     val glim by BlueprintStore.glim.collectAsState()
+    val lensId by BlueprintStore.lens.collectAsState()
+    var ledger by remember { mutableStateOf(false) }
     val s = site ?: return
     val queue = s.queue(decided, deferred)
     val card = queue.firstOrNull()
@@ -59,12 +65,24 @@ fun DecisionCard(modifier: Modifier = Modifier) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 GlimLamp(if (urgent) Mood.ALERT else Mood.IDLE)
                 Spacer(Modifier.size(14.dp))
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("GLIM", fontSize = 18.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.em, color = Palette.inkHi)
                     Text(if (card == null) "Nothing waits for you." else "One decision needs you.", fontSize = 14.sp, fontFamily = Type.sans, color = Palette.ink2)
                 }
+                // Two faces: the one decision on top of the queue, and the ledger of every finding, read only.
+                ToggleButton(checked = !ledger, onCheckedChange = { ledger = false }) {
+                    Text("Decide", fontSize = 13.sp, fontFamily = Type.sans, color = if (!ledger) Palette.accent else Palette.ink2)
+                }
+                Spacer(Modifier.width(6.dp))
+                ToggleButton(checked = ledger, onCheckedChange = { ledger = true }) {
+                    Text("Ledger", fontSize = 13.sp, fontFamily = Type.sans, color = if (ledger) Palette.accent else Palette.ink2)
+                }
             }
             Spacer(Modifier.height(20.dp))
+            if (ledger) {
+                Ledger(s, lensId, decided, Modifier.weight(1f))
+                return@Column
+            }
             if (card == null) {
                 Text("The queue is clear. The swarm carries on with what you approved.", fontSize = 18.sp, fontFamily = Type.sans, color = Palette.ink)
                 Spacer(Modifier.height(16.dp))

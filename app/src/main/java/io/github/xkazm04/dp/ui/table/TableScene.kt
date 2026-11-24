@@ -19,6 +19,7 @@ import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
 import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Vector3
+import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.state.Focus
 import io.github.xkazm04.dp.state.ScanPlayback
@@ -88,11 +89,11 @@ class TableScene(private val site: Site, private val span: Float) {
     /** The room a tapped entity stands for, if any. */
     fun roomOf(entity: Entity?): String? = entity?.let { byUuid[it.getUUID()] }
 
-    /** Applies the shared state: heights under the lens, the focused room, pins behind the scan line. */
-    fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback) {
+    /** Applies the shared state: heights under the lens (as of [shown] when a past snapshot is on), the focused room, pins behind the scan line. */
+    fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback, shown: Snapshot? = null) {
         for (room in site.rooms) {
             val e = rooms[room.id] ?: continue
-            val count = site.trouble(room.id, lens, decided, scan.revealed(lens))
+            val count = site.trouble(room.id, lens, decided, scan.revealed(lens), shown)
             e.box.components[RiseComponent::class.java]?.target = MIN_RISE + maxRise * count / site.maxTrouble
             // Height carries the trouble; colour only marks the focused room.
             val focused = focus?.roomId == room.id
@@ -101,7 +102,7 @@ class TableScene(private val site: Site, private val span: Float) {
                 e.box.components.set(ModelComponent(e.mesh, glass(focused)))
                 e.cap.components.set(ModelComponent(e.capMesh, material(if (focused) Palette.accent else Palette.glassEdge)))
             }
-            val swept = scan.started && site.findingsIn(room.id, lens, decided).any { f ->
+            val swept = shown == null && scan.started && site.findingsIn(room.id, lens, decided).any { f ->
                 site.swept(f.feature, scan.progress)
             }
             e.pin.enabled = swept

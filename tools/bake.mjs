@@ -15,7 +15,7 @@
 // Rules baked (contract/schema/bake-1.schema.json describes the output):
 //   trouble     a feature is in trouble under a lens when its health there is bad or watch (General reads the
 //               general health); lists are per lens, per room, in plan order (bay order, then tile order)
-//   maxTrouble  the longest of those lists: the height of the tallest room
+//   maxTrouble  the longest of those lists, today or in any past snapshot: the height of the tallest room
 //   clears      approving an open (proposed) proposal takes its feature out of trouble under General and under the
 //               proposal's own lens, wherever the feature is in trouble there; declining takes out nothing
 //   sweepAt     the scan line crosses the site left to right, reaching a feature at its left edge's share of the width
@@ -274,6 +274,8 @@ function bake() {
       lines[l.id] = `${snap.label}, ${n} ${n === 1 ? 'feature was' : 'features were'} in trouble ${l.id === 'general' ? 'across every lens' : `under ${l.name}`}. Since then ${better.length || "none"} got better and ${worse.length || "none"} got worse.`;
     }
     history.snapshots.push({ id: snap.id, date: snap.date, label: snap.label, readings, trouble: troubleThen, since, say: lines });
+    // The tallest room over time, so the table keeps one height scale as you travel back.
+    for (const byRoom of Object.values(troubleThen)) for (const ids of Object.values(byRoom)) maxTrouble = Math.max(maxTrouble, ids.length);
   }
 
   // The night: the swarm's runs, packs, builds and checks, in time order, with Glim's line for each.

@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Text
 import io.github.xkazm04.dp.contract.bake.FeatureStage
 import io.github.xkazm04.dp.contract.bake.Reading
+import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.contract.plan.PlanTileHealthValue as Health
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
@@ -53,7 +54,7 @@ fun SidePanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
 
 /** At wing level: the wing's rooms with their trouble under the lens. Tap one to walk in. */
 @Composable
-fun WingPanel(site: Site, wingId: String, lens: String, decided: Map<String, Verdict>, revealed: Float, modifier: Modifier = Modifier) {
+fun WingPanel(site: Site, wingId: String, lens: String, decided: Map<String, Verdict>, revealed: Float, shown: Snapshot? = null, modifier: Modifier = Modifier) {
     val wing = site.wing(wingId) ?: return
     SidePanel(modifier) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -61,7 +62,7 @@ fun WingPanel(site: Site, wingId: String, lens: String, decided: Map<String, Ver
             Text(wing.name, fontSize = 24.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = Palette.inkHi)
             Spacer(Modifier.height(14.dp))
             site.roomsIn(wingId).forEach { room ->
-                val n = site.trouble(room.id, lens, decided, revealed)
+                val n = site.trouble(room.id, lens, decided, revealed, shown)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp))
                         .clickable(role = Role.Button) { BlueprintStore.focusRoom(room.id) }
@@ -85,15 +86,15 @@ fun WingPanel(site: Site, wingId: String, lens: String, decided: Map<String, Ver
  * lens at a glance, and what it depends on and what depends on it. Every place named is a way in.
  */
 @Composable
-fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, Verdict>, revealed: Float, modifier: Modifier = Modifier) {
+fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, Verdict>, revealed: Float, shown: Snapshot? = null, modifier: Modifier = Modifier) {
     val tile = site.tile(tileId) ?: return
     val f = site.feature(tileId)
     val room = site.roomOfTile(tileId)?.let { site.room(it) }
     val bay = site.bayOfTile(tileId)
     val l = site.lens(lens)
-    val health = site.health(tile, lens)
+    val health = site.health(tile, lens, shown)
     val reading = site.reading(tileId, lens)
-    val cleared = site.cleared(tileId, lens, decided)
+    val cleared = shown == null && site.cleared(tileId, lens, decided)
     // While a scan replays under this lens, the reading waits for the line, as it does on the plan.
     val read = site.swept(tileId, revealed)
     SidePanel(modifier) {
@@ -110,6 +111,7 @@ fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, 
             }
             Spacer(Modifier.height(6.dp))
             when {
+                shown != null -> Text("This is how it read on ${shown.date}. Today it reads ${word(site.health(tile, lens)).lowercase()}.", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.amber)
                 !read -> Text("The scan line has not reached it yet.", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.ink2)
                 cleared -> Text("Cleared by your approval. It leaves trouble once the swarm has built it.", fontSize = 15.sp, fontFamily = Type.sans, color = Palette.mint)
                 reading != null -> Why(reading)
@@ -122,7 +124,7 @@ fun FeatureSheet(site: Site, tileId: String, lens: String, decided: Map<String, 
             Spacer(Modifier.height(4.dp))
             site.lenses.forEach { each ->
                 val on = each.id == lens
-                val h = if (on && !read) Health.UNMEASURED else site.health(tile, each.id)
+                val h = if (on && !read) Health.UNMEASURED else site.health(tile, each.id, shown)
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp))
                         .background(if (on) Palette.accent.copy(alpha = 0.10f) else Color.Transparent)

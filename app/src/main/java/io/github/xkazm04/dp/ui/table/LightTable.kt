@@ -47,6 +47,8 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
     val focus by BlueprintStore.focus.collectAsState()
     val decided by BlueprintStore.decided.collectAsState()
     val scan by BlueprintStore.scan.collectAsState()
+    val atId by BlueprintStore.at.collectAsState()
+    val compare by BlueprintStore.compare.collectAsState()
     val context = LocalContext.current
     val s = site ?: return
     var scene by remember { mutableStateOf<TableScene?>(null) }
@@ -90,7 +92,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
             },
             update = { _, _ ->
                 scene?.let { sc ->
-                    sc.apply(lens, focus, decided, scan)
+                    sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId))
                     sc.root.components[TransformComponent::class.java]?.apply {
                         setEulerAngles(EulerAngles(TILT, yaw, 0f))
                         setScaleVector(Vector3(scale))
