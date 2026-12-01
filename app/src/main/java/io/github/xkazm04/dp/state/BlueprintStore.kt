@@ -95,6 +95,10 @@ object BlueprintStore {
     private val _night = MutableStateFlow<Int?>(null)
     val night: StateFlow<Int?> = _night.asStateFlow()
 
+    /** The decision whose approval the plan previews, before any verdict, or null. */
+    private val _preview = MutableStateFlow<String?>(null)
+    val preview: StateFlow<String?> = _preview.asStateFlow()
+
     /** True while the stand-up stage is open; the windows hide for it and come back when it closes. */
     private val _stageOpen = MutableStateFlow(false)
     val stageOpen: StateFlow<Boolean> = _stageOpen.asStateFlow()
@@ -125,6 +129,7 @@ object BlueprintStore {
         _at.value = next.at
         _compare.value = next.compare
         _night.value = next.night
+        _preview.value = next.preview
     }
 
     private inline fun move(transition: (Session) -> Session) = commit(transition(_session.value))
@@ -181,6 +186,12 @@ object BlueprintStore {
     /** The decision the card shows: the first still in the queue. */
     fun currentDecision(site: Site?, decided: Map<String, Verdict>, deferred: List<String> = _deferred.value): MorningCard? =
         site?.queue(decided, deferred)?.firstOrNull()
+
+    /**
+     * Shows on the plan what approving [proposal] would change, and walks to its place, deciding nothing; null ends the
+     * preview. Any verdict ends it too.
+     */
+    fun preview(proposal: String?) = moveOn { s, site -> s.preview(site, proposal) }
 
     fun decide(card: MorningCard, verdict: Verdict) = moveOn { s, site -> s.decide(site, card, verdict) }
 

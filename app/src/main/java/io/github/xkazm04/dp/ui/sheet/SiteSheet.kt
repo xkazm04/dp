@@ -67,6 +67,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     val mode by BlueprintStore.mode.collectAsState()
     val atId by BlueprintStore.at.collectAsState()
     val compare by BlueprintStore.compare.collectAsState()
+    val preview by BlueprintStore.preview.collectAsState()
     val navigator = LocalSpatialNavigator.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -124,7 +125,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.weight(1f).fillMaxWidth()) {
-                PlanCanvas(s, lens, focus, decided, scan, at, compare, Modifier.weight(1f).fillMaxHeight())
+                PlanCanvas(s, lens, focus, decided, scan, at, compare, Modifier.weight(1f).fillMaxHeight(), preview)
                 val f = focus
                 when {
                     f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, scan.revealed(lens), shown, Modifier.width(PANEL_W).fillMaxHeight()) }
@@ -132,7 +133,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            GlimBar(s, glim, mode, lens, focus, decided, scan.revealed(lens), shown)
+            GlimBar(s, glim, mode, lens, focus, decided, scan.revealed(lens), shown, preview)
         }
     }
 }
@@ -210,7 +211,7 @@ private fun TimeBar(site: Site, atId: String?, compare: Boolean) {
 @Composable
 private fun GlimBar(
     site: Site, glim: GlimLine, mode: Mode, lens: String, focus: Focus?,
-    decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?,
+    decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?, preview: String?,
 ) {
     Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         GlimCaption(glim, Modifier.weight(1f))
@@ -231,15 +232,27 @@ private fun GlimBar(
                 Spacer(Modifier.width(14.dp))
                 Button(onClick = { BlueprintStore.stopNight() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Stop the night" }) { Text("Stop") }
             }
-            Mode.Idle, is Mode.Scan -> Counts(site, lens, focus, decided, revealed, shown)
+            Mode.Idle, is Mode.Scan -> Counts(site, lens, focus, decided, revealed, shown, preview)
         }
     }
 }
 
+/**
+ * The counts where you are. Under a preview of an approval not yet made (today only), trouble reads before and after
+ * and the second line says nothing is decided yet.
+ */
 @Composable
-private fun Counts(site: Site, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?) {
+private fun Counts(site: Site, lens: String, focus: Focus?, decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?, preview: String?) {
     val rooms = focus?.roomId?.let { listOfNotNull(site.room(it)) } ?: focus?.wingId?.let { site.roomsIn(it) } ?: site.rooms
     val trouble = rooms.sumOf { site.trouble(it.id, lens, decided, revealed, shown) }
+    if (shown == null && preview != null) {
+        val after = rooms.sumOf { site.trouble(it.id, lens, site.previewing(decided, preview), revealed) }
+        Column(horizontalAlignment = Alignment.End) {
+            Text("$trouble → $after in trouble", fontSize = 14.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, color = if (after < trouble) Palette.mint else Palette.ink2)
+            Text("PREVIEW  ·  IF APPROVED  ·  NOTHING DECIDED", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.mint)
+        }
+        return
+    }
     val deferred by BlueprintStore.deferred.collectAsState()
     Column(horizontalAlignment = Alignment.End) {
         if (shown != null) {
