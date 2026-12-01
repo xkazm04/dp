@@ -21,30 +21,31 @@ import kotlin.math.ceil
 
 /**
  * The stage as a fill pattern, the same under every lens: [base] under it all, then [m]'s fill in [ink] (a [fine] cell
- * drops the dashed flagged outline and the progress bar), crossed out when deprecated. [alpha] dims the whole mark.
+ * drops the dashed flagged outline and the progress bar), crossed out when deprecated. [alpha] dims the whole mark; a
+ * translucent [ink] dims the linework but not the progress bar.
  */
 fun DrawScope.stageFill(r: Rect, m: FeatureMark, base: Color, ink: Color, fine: Boolean, alpha: Float = 1f) {
     drawRect(base, r.topLeft, r.size)
     clipRect(r.left, r.top, r.right, r.bottom) {
         when (m.fill) {
-            Fill.SOLID -> drawRect(ink.copy(alpha = 0.20f * alpha), r.topLeft, r.size)
+            Fill.SOLID -> drawRect(ink.copy(alpha = ink.alpha * 0.20f * alpha), r.topLeft, r.size)
             Fill.PARTIAL -> {
-                drawRect(ink.copy(alpha = 0.30f * alpha), r.topLeft, Size(r.width * m.share, r.height))
-                if (!fine) drawRect(ink.copy(alpha = 0.8f * alpha), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 3f))))
+                drawRect(ink.copy(alpha = ink.alpha * 0.30f * alpha), r.topLeft, Size(r.width * m.share, r.height))
+                if (!fine) drawRect(ink.copy(alpha = ink.alpha * 0.8f * alpha), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 3f))))
             }
             Fill.CROSS_HATCH -> {
-                hatch(r, if (fine) 4f else 7f, ink.copy(alpha = 0.5f * alpha), 1f)
-                hatch(r, if (fine) 4f else 7f, ink.copy(alpha = 0.5f * alpha), -1f)
+                hatch(r, if (fine) 4f else 7f, ink.copy(alpha = ink.alpha * 0.5f * alpha), 1f)
+                hatch(r, if (fine) 4f else 7f, ink.copy(alpha = ink.alpha * 0.5f * alpha), -1f)
             }
             Fill.HATCH -> {
-                hatch(r, if (fine) 4f else 9f, ink.copy(alpha = 0.55f * alpha), 1f)
+                hatch(r, if (fine) 4f else 9f, ink.copy(alpha = ink.alpha * 0.55f * alpha), 1f)
                 if (!fine) drawRect(Palette.mint.copy(alpha = 0.9f * alpha), Offset(r.left, r.bottom - 4f), Size(r.width * m.share, 4f))
             }
             Fill.NONE -> Unit
         }
         if (m.crossed) {
-            drawLine(ink.copy(alpha = 0.6f * alpha), r.topLeft, r.bottomRight, 1.2f)
-            drawLine(ink.copy(alpha = 0.6f * alpha), Offset(r.right, r.top), Offset(r.left, r.bottom), 1.2f)
+            drawLine(ink.copy(alpha = ink.alpha * 0.6f * alpha), r.topLeft, r.bottomRight, 1.2f)
+            drawLine(ink.copy(alpha = ink.alpha * 0.6f * alpha), Offset(r.right, r.top), Offset(r.left, r.bottom), 1.2f)
         }
     }
 }

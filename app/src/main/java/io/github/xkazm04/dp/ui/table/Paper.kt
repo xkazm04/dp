@@ -29,9 +29,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.xkazm04.dp.contract.bake.Change
-import io.github.xkazm04.dp.contract.bake.FeatureStage
 import io.github.xkazm04.dp.contract.bake.Snapshot
-import io.github.xkazm04.dp.contract.plan.PlanTileHealthValue as Health
 import io.github.xkazm04.dp.model.FeatureMark
 import io.github.xkazm04.dp.model.Look
 import io.github.xkazm04.dp.model.Site
@@ -39,6 +37,11 @@ import io.github.xkazm04.dp.model.paperKey
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
+import io.github.xkazm04.dp.ui.common.changeMark
+import io.github.xkazm04.dp.ui.common.draftingGrid
+import io.github.xkazm04.dp.ui.common.healthMark
+import io.github.xkazm04.dp.ui.common.scaleBar
+import io.github.xkazm04.dp.ui.common.stageFill
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -90,7 +93,10 @@ class Paper(context: Context, private val site: Site) {
 
         // Paper: deep blueprint blue, a little lighter at the centre where the table's light is strongest.
         drawRect(Brush.radialGradient(listOf(PAPER_HI, PAPER, PAPER_LO), center, size.maxDimension * 0.62f))
-        grid(s)
+        draftingGrid(
+            layout.left, layout.top, layout.left + layout.width, layout.top + layout.height, { x(it) }, { y(it) },
+            fine = LINE.copy(alpha = 0.05f), bold = LINE.copy(alpha = 0.12f), boldWidth = 1.4f,
+        )
 
         // The sheet's border: a double rule with a margin.
         val border = Rect(18f, 18f, size.width - 18f, size.height - 18f)
@@ -110,7 +116,8 @@ class Paper(context: Context, private val site: Site) {
             label("WING ${wg.letter} · ${wg.name.uppercase()}", Offset(r.left + 46f, r.top - 58f), 24f, INK, FontWeight.SemiBold, tracking = 0.12f, maxWidth = r.width - 46f)
         }
 
-        // Rooms: outlines, the name, and every feature as a fixture footprint.
+        // Rooms: outlines, the name, and every feature as a fixture footprint, marked as the sheet marks it.
+        val marks = paperMarks(site, st)
         site.rooms.forEach { room ->
             val r = rect(room.box.x, room.box.y, room.box.w, room.box.h).deflate(4f)
             val focused = room.id == st.roomId
@@ -122,7 +129,7 @@ class Paper(context: Context, private val site: Site) {
                 drawRect(LINE.copy(alpha = 0.35f), br.topLeft, br.size, style = Stroke(1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
                 site.tiles(bay.id).forEach { t ->
                     val tr = rect(t.box.x, t.box.y, t.box.w, t.box.h).deflate(5f)
-                    fixture(tr, site.feature(t.id)?.stage, site.feature(t.id)?.progress, site.health(t, st.lens, st.at), t.id == st.tileId)
+                    fixture(tr, marks.getValue(t.id), t.id == st.tileId)
                 }
             }
         }
@@ -131,70 +138,27 @@ class Paper(context: Context, private val site: Site) {
         titleBlock(st, s)
     }
 
-    /** The drafting grid: fine every 40 plan units, bold every 200. */
-    private fun DrawScope.grid(s: Float) {
-        val step = 40.0 * s
-        var i = 0
-        var gx = ((-layout.left) % 40.0 * s).toFloat()
-        while (gx < size.width) {
-            val bold = ((gx / s + layout.left) / 200.0).let { kotlin.math.abs(it - Math.round(it)) < 0.01 }
-            drawLine(LINE.copy(alpha = if (bold) 0.12f else 0.05f), Offset(gx, 0f), Offset(gx, size.height), if (bold) 1.4f else 1f)
-            gx += step.toFloat(); i++
-        }
-        var gy = ((-layout.top) % 40.0 * s).toFloat()
-        while (gy < size.height) {
-            val bold = ((gy / s + layout.top) / 200.0).let { kotlin.math.abs(it - Math.round(it)) < 0.01 }
-            drawLine(LINE.copy(alpha = if (bold) 0.12f else 0.05f), Offset(0f, gy), Offset(size.width, gy), if (bold) 1.4f else 1f)
-            gy += step.toFloat()
-        }
-    }
-
     /**
-     * A feature's footprint as a drawn fixture: a desk-like outline with a work surface line, filled by its stage, and its
-     * health as a mark (a red revision cloud for bad, amber ticks for watch).
+     * A feature's footprint as a drawn fixture: a desk-like outline with a work surface line, filled by its stage, its
+     * health as a mark (a red revision cloud for bad, amber ticks for watch) and, in compare, a change chevron. What each
+     * mark means is [m], from the same model the sheet draws; only the ink and the weight are the paper's.
      */
-    private fun DrawScope.fixture(r: Rect, stage: FeatureStage?, progress: Int?, h: Health, selected: Boolean) {
-        drawRect(LINE.copy(alpha = 0.06f), r.topLeft, r.size)
-        when (stage) {
-            FeatureStage.IN_DEV -> { hatch(r, 9f); drawRect(MINT, Offset(r.left, r.bottom - 4f), Size(r.width * (progress ?: 0) / 100f, 4f)) }
-            FeatureStage.IN_REVIEW -> { hatch(r, 9f); hatch(r, -9f) }
-            FeatureStage.FLAGGED -> drawRect(LINE.copy(alpha = 0.12f), r.topLeft, Size(r.width / 2f, r.height))
-            FeatureStage.DEPRECATED -> { drawLine(LINE.copy(alpha = 0.5f), r.topLeft, r.bottomRight, 1.2f); drawLine(LINE.copy(alpha = 0.5f), Offset(r.right, r.top), Offset(r.left, r.bottom), 1.2f) }
-            else -> Unit
-        }
-        val dashed = stage == FeatureStage.IDEA || stage == FeatureStage.SPECIFIED
-        drawRect(LINE.copy(alpha = 0.85f), r.topLeft, r.size, style = Stroke(1.4f, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) else null))
+    private fun DrawScope.fixture(r: Rect, m: FeatureMark, selected: Boolean) {
+        val a = if (m.faded) 0.35f else 1f
+        stageFill(r, m, base = LINE.copy(alpha = 0.06f), ink = LINE.copy(alpha = STAGE_INK), fine = false, alpha = a)
+        drawRect(LINE.copy(alpha = 0.85f * a), r.topLeft, r.size, style = Stroke(1.4f, pathEffect = if (m.dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) else null))
         // The furniture reading: a work surface along the top and two chair marks below it.
         val inner = r.deflate(r.height * 0.22f)
         if (inner.width > 8f && inner.height > 8f) {
-            drawLine(LINE.copy(alpha = 0.45f), Offset(inner.left, inner.top), Offset(inner.right, inner.top), 1.2f)
+            drawLine(LINE.copy(alpha = 0.45f * a), Offset(inner.left, inner.top), Offset(inner.right, inner.top), 1.2f)
             val cr = (inner.height * 0.18f).coerceIn(2f, 7f)
-            drawCircle(LINE.copy(alpha = 0.4f), cr, Offset(inner.left + inner.width * 0.3f, inner.bottom - cr), style = Stroke(1f))
-            drawCircle(LINE.copy(alpha = 0.4f), cr, Offset(inner.left + inner.width * 0.7f, inner.bottom - cr), style = Stroke(1f))
+            drawCircle(LINE.copy(alpha = 0.4f * a), cr, Offset(inner.left + inner.width * 0.3f, inner.bottom - cr), style = Stroke(1f))
+            drawCircle(LINE.copy(alpha = 0.4f * a), cr, Offset(inner.left + inner.width * 0.7f, inner.bottom - cr), style = Stroke(1f))
         }
-        when (h) {
-            Health.BAD -> drawPath(cloud(Rect(r.left - 6f, r.top - 6f, r.right + 6f, r.bottom + 6f), 10f), RED, style = Stroke(2.6f))
-            Health.WATCH -> {
-                drawLine(AMBER, Offset(r.right - 18f, r.top + 4f), Offset(r.right - 13f, r.top + 15f), 3f)
-                drawLine(AMBER, Offset(r.right - 10f, r.top + 4f), Offset(r.right - 5f, r.top + 15f), 3f)
-            }
-            else -> Unit
-        }
+        healthMark(r, m.health, k = MARK_WEIGHT)
+        changeMark(m.change, r, fine = false)
         if (selected) drawRect(ACCENT, Offset(r.left - 9f, r.top - 9f), Size(r.width + 18f, r.height + 18f), style = Stroke(2.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))))
     }
-
-    private fun DrawScope.hatch(r: Rect, step: Float) {
-        val c = LINE.copy(alpha = 0.3f)
-        var x = r.left - r.height
-        while (x < r.right + r.height) {
-            val (a, b) = if (step > 0) Offset(x, r.bottom) to Offset(x + r.height, r.top) else Offset(x, r.top) to Offset(x + r.height, r.bottom)
-            // Clip by hand: keep the segment inside the rectangle.
-            drawLine(c, clamp(a, r), clamp(b, r), 1f)
-            x += kotlin.math.abs(step)
-        }
-    }
-
-    private fun clamp(p: Offset, r: Rect) = Offset(p.x.coerceIn(r.left, r.right), p.y.coerceIn(r.top, r.bottom))
 
     /** A compass rose: a ring, cardinal ticks and a north needle. */
     private fun DrawScope.compass(c: Offset, r: Float) {
@@ -228,11 +192,8 @@ class Paper(context: Context, private val site: Site) {
         val bx = r.left + 22f
         val by = r.top + 116f
         val unit = (100.0 * s).toFloat()
-        for (k in 0 until 4) {
-            val cell = Rect(bx + k * unit, by, bx + (k + 1) * unit, by + 10f)
-            if (k % 2 == 0) drawRect(LINE.copy(alpha = 0.8f), cell.topLeft, cell.size) else drawRect(LINE.copy(alpha = 0.8f), cell.topLeft, cell.size, style = Stroke(1.2f))
-            label("${k * 100}", Offset(cell.left, by + 14f), 13f, INK2, FontWeight.Normal, mono = true)
-        }
+        scaleBar(Offset(bx, by), unit, 4, LINE.copy(alpha = 0.8f))
+        for (k in 0 until 4) label("${k * 100}", Offset(bx + k * unit, by + 14f), 13f, INK2, FontWeight.Normal, mono = true)
         label("400 UNITS  ·  ONE CELL = ONE FEATURE", Offset(bx + 4 * unit + 18f, by - 2f), 14f, INK2, FontWeight.Normal, mono = true, tracking = 0.08f)
     }
 
@@ -269,9 +230,12 @@ class Paper(context: Context, private val site: Site) {
         val INK = Color(0xFFE9F6FF)
         val INK2 = Color(0xFFA8CDEB)
         val ACCENT = Palette.accent
-        val AMBER = Palette.amber
-        val RED = Palette.red
-        val MINT = Palette.mint
+
+        /** The stage fills' ink on the paper: lighter than on the sheet, as the table's light shines through it. */
+        const val STAGE_INK = 0.6f
+
+        /** The health marks a little heavier than on the sheet: the paper is read from a step away. */
+        const val MARK_WEIGHT = 1.3f
     }
 }
 
@@ -282,22 +246,4 @@ class Paper(context: Context, private val site: Site) {
 fun paperMarks(site: Site, st: Paper.State): Map<String, FeatureMark> {
     val look = Look(site, st.lens, st.at, st.revealed, st.since)
     return site.plan.tiles.associate { it.id to look.mark(it) }
-}
-
-/** A scalloped outline: arcs bulging out along every side, like a reviewer's cloud on a drawing. */
-private fun cloud(r: Rect, bump: Float): Path = Path().apply {
-    moveTo(r.left, r.top)
-    fun side(x0: Float, y0: Float, x1: Float, y1: Float, nx: Float, ny: Float) {
-        val len = kotlin.math.hypot(x1 - x0, y1 - y0)
-        val n = (len / (bump * 2f)).toInt().coerceAtLeast(1)
-        for (i in 0 until n) {
-            val a = i / n.toFloat(); val b = (i + 1) / n.toFloat(); val m = (a + b) / 2f
-            quadraticTo(x0 + (x1 - x0) * m + nx * bump, y0 + (y1 - y0) * m + ny * bump, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)
-        }
-    }
-    side(r.left, r.top, r.right, r.top, 0f, -1f)
-    side(r.right, r.top, r.right, r.bottom, 1f, 0f)
-    side(r.right, r.bottom, r.left, r.bottom, 0f, 1f)
-    side(r.left, r.bottom, r.left, r.top, -1f, 0f)
-    close()
 }
