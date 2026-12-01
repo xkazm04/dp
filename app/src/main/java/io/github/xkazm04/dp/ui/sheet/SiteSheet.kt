@@ -44,6 +44,7 @@ import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.state.Focus
 import io.github.xkazm04.dp.state.GlimLine
+import io.github.xkazm04.dp.state.Mode
 import io.github.xkazm04.dp.ui.common.GlimCaption
 import io.github.xkazm04.dp.ui.common.LensGlyphIcon
 import io.github.xkazm04.dp.ui.common.Palette
@@ -63,10 +64,9 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     val decided by BlueprintStore.decided.collectAsState()
     val scan by BlueprintStore.scan.collectAsState()
     val glim by BlueprintStore.glim.collectAsState()
-    val tour by BlueprintStore.tour.collectAsState()
+    val mode by BlueprintStore.mode.collectAsState()
     val atId by BlueprintStore.at.collectAsState()
     val compare by BlueprintStore.compare.collectAsState()
-    val night by BlueprintStore.night.collectAsState()
     val navigator = LocalSpatialNavigator.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -104,8 +104,8 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (focus != null) Button(onClick = { BlueprintStore.up() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Zoom out" }) { Text("Up") }
                     Button(onClick = { BlueprintStore.nextInTrouble() }) { Text("Next in trouble") }
-                    Button(onClick = { BlueprintStore.runScan() }, enabled = !scan.running) { Text("Scan") }
-                    Button(onClick = { BlueprintStore.playNight() }, enabled = night == null, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Replay the night" }) { Text("Night") }
+                    Button(onClick = { BlueprintStore.runScan() }, enabled = mode !is Mode.Scan) { Text("Scan") }
+                    Button(onClick = { BlueprintStore.playNight() }, enabled = mode !is Mode.Night, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Replay the night" }) { Text("Night") }
                     Button(onClick = { navigator.openWindowContainer(TABLE_ID, TABLE_ID, Bundle()) }) { Text("Table") }
                     Button(onClick = { navigator.openWindowContainer(CARD_ID, CARD_ID, Bundle()) }) { Text("Decisions") }
                     Button(onClick = {
@@ -113,7 +113,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                         BlueprintStore.setStageOpen(true)
                         scope.launch { navigator.openStage(id = STAGE_ID, style = StageStyle.Full) }
                     }) { Text("Stand-up") }
-                    Button(onClick = { BlueprintStore.startTour() }, enabled = tour == null) { Text("Tour") }
+                    Button(onClick = { BlueprintStore.startTour() }, enabled = mode !is Mode.Tour) { Text("Tour") }
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -132,7 +132,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            GlimBar(s, glim, tour, night, lens, focus, decided, scan.revealed(lens), shown)
+            GlimBar(s, glim, mode, lens, focus, decided, scan.revealed(lens), shown)
         }
     }
 }
@@ -205,18 +205,19 @@ private fun TimeBar(site: Site, atId: String?, compare: Boolean) {
 
 /**
  * Glim's latest line, and beside it the counts where you are, the tour's controls while it runs, or the night's
- * progress while it replays.
+ * progress while it replays. One replay runs at a time, so the bar shows the controls of the one that runs.
  */
 @Composable
 private fun GlimBar(
-    site: Site, glim: GlimLine, tour: Int?, night: Int?, lens: String, focus: Focus?,
+    site: Site, glim: GlimLine, mode: Mode, lens: String, focus: Focus?,
     decided: Map<String, Verdict>, revealed: Float, shown: Snapshot?,
 ) {
     Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
         GlimCaption(glim, Modifier.weight(1f))
         Spacer(Modifier.width(20.dp))
-        when {
-            tour != null -> {
+        when (mode) {
+            is Mode.Tour -> {
+                val tour = mode.step
                 Text("TOUR  ${tour + 1} OF ${site.tour.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
                 Spacer(Modifier.width(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -225,12 +226,12 @@ private fun GlimBar(
                     Button(onClick = { BlueprintStore.endTour() }) { Text("End tour") }
                 }
             }
-            night != null -> {
-                Text("NIGHT  ${night + 1} OF ${site.night.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.scan)
+            is Mode.Night -> {
+                Text("NIGHT  ${mode.event + 1} OF ${site.night.size}", fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.scan)
                 Spacer(Modifier.width(14.dp))
                 Button(onClick = { BlueprintStore.stopNight() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Stop the night" }) { Text("Stop") }
             }
-            else -> Counts(site, lens, focus, decided, revealed, shown)
+            Mode.Idle, is Mode.Scan -> Counts(site, lens, focus, decided, revealed, shown)
         }
     }
 }

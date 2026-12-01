@@ -104,13 +104,17 @@ data class Session(
 
     // ---- Time --------------------------------------------------------------------------------------------------------
 
-    /** Goes back to a past snapshot, or to today with null (which ends a compare). Glim says what read then. */
+    /**
+     * Goes back to a past snapshot, or to today with null (which ends a compare). Glim says what read then. A scan
+     * replays today, so going back to the past cuts a running scan short.
+     */
     fun setAt(site: Site, id: String?): Session {
-        val next = copy(time = when {
+        val t = when {
             id == null -> Time.Today
             time is Time.Compare -> Time.Compare(id)
             else -> Time.Past(id)
-        })
+        }
+        val next = (if (t is Time.Past && mode is Mode.Scan) quiet() else this).copy(time = t)
         val snap = site.snapshot(id)
         return next.say(snap?.say?.get(lens) ?: "Today. ${site.glim.lens[lens].orEmpty()}")
     }

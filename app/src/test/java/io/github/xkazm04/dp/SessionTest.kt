@@ -44,6 +44,9 @@ class SessionTest {
         assertNull(s.at)
         assertEquals(Mode.Scan(0f, "general"), s.mode)
         assertTrue(s.scan.running)
+        val back = s.scanTick(site, 0.5f).setAt(site, past)
+        assertEquals("the past cuts a running scan short", Mode.Idle, back.mode)
+        assertEquals(ScanPlayback(progress = 0.5f, running = false, lens = "general"), back.scan)
     }
 
     @Test
