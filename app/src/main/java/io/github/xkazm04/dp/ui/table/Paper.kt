@@ -28,10 +28,14 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import io.github.xkazm04.dp.contract.bake.Change
 import io.github.xkazm04.dp.contract.bake.FeatureStage
 import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.contract.plan.PlanTileHealthValue as Health
+import io.github.xkazm04.dp.model.FeatureMark
+import io.github.xkazm04.dp.model.Look
 import io.github.xkazm04.dp.model.Site
+import io.github.xkazm04.dp.model.paperKey
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
@@ -51,8 +55,22 @@ class Paper(context: Context, private val site: Site) {
     val layout = Layout(site)
     private val measurer = TextMeasurer(createFontFamilyResolver(context), Density(1f), LayoutDirection.Ltr)
 
-    /** What the paper shows. Equal states draw the same paper, so the texture is redrawn only when this changes. */
-    data class State(val lens: String, val roomId: String?, val tileId: String?, val decided: Map<String, Verdict>, val at: Snapshot?)
+    /**
+     * What the paper shows. Equal states draw the same paper, so the texture is redrawn only when this changes.
+     *
+     * [revealed] is how far a running scan has read (1 when none runs); a caller that follows the scan should build a new
+     * state only when [paperKey] changes, so the paper redraws once per crossed feature, not once per frame. [since] is
+     * the baseline compare's change set (null when compare is off; [at] is then null too, as on the sheet).
+     */
+    data class State(
+        val lens: String,
+        val roomId: String?,
+        val tileId: String?,
+        val decided: Map<String, Verdict>,
+        val at: Snapshot?,
+        val revealed: Float = 1f,
+        val since: Change? = null,
+    )
 
     /** Draws the paper for [state] into a new bitmap of [WIDTH] pixels across. */
     fun draw(state: State): Bitmap {
@@ -255,6 +273,15 @@ class Paper(context: Context, private val site: Site) {
         val RED = Palette.red
         val MINT = Palette.mint
     }
+}
+
+/**
+ * Every feature's mark as the paper draws it for [st], by tile id: the same [Look] the sheet draws from, so the paper
+ * and the sheet agree on stage fills, scan gating, compare and lens fades. Pure: no Context, no drawing.
+ */
+fun paperMarks(site: Site, st: Paper.State): Map<String, FeatureMark> {
+    val look = Look(site, st.lens, st.at, st.revealed, st.since)
+    return site.plan.tiles.associate { it.id to look.mark(it) }
 }
 
 /** A scalloped outline: arcs bulging out along every side, like a reviewer's cloud on a drawing. */
