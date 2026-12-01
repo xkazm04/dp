@@ -1,9 +1,6 @@
 package io.github.xkazm04.dp.state
 
 import android.content.Context
-import io.github.xkazm04.dp.contract.bake.NightEventKind
-import io.github.xkazm04.dp.contract.bake.ReadingHealth
-import io.github.xkazm04.dp.contract.bake.TourPlaceKind
 import io.github.xkazm04.dp.contract.morning.MorningCard
 import io.github.xkazm04.dp.data.KettleBundle
 import io.github.xkazm04.dp.model.Site
@@ -16,7 +13,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
@@ -39,12 +35,23 @@ enum class Mood { IDLE, SCANNING, SPEAKING, ALERT }
 /** One line from Glim. [seq] tells two equal lines apart, so saying the same thing twice still shows. */
 data class GlimLine(val text: String, val mood: Mood, val seq: Int = 0)
 
-/** The one place every container reads and writes: one focus, one lens, one decision queue, one playback clock. */
+/**
+ * The one place every container reads and writes: one focus, one lens, one decision queue, one playback clock. The
+ * session is one [Session] value moved by its pure transitions. The store holds it, runs the replay clock, and publishes
+ * each part as its own flow, so a container recomposes only on what it reads.
+ */
 object BlueprintStore {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     private val _site = MutableStateFlow<Site?>(null)
     val site: StateFlow<Site?> = _site.asStateFlow()
+
+    private val _session = MutableStateFlow(Session())
+    val session: StateFlow<Session> = _session.asStateFlow()
+
+    /** What replays: nothing, the tour, the night or the scan. One at a time. */
+    private val _mode = MutableStateFlow<Mode>(Mode.Idle)
+    val mode: StateFlow<Mode> = _mode.asStateFlow()
 
     private val _lens = MutableStateFlow("general")
     val lens: StateFlow<String> = _lens.asStateFlow()
@@ -59,6 +66,7 @@ object BlueprintStore {
     private val _deferred = MutableStateFlow<List<String>>(emptyList())
     val deferred: StateFlow<List<String>> = _deferred.asStateFlow()
 
+    /** The scan running, or else the last one that ran: its pins stay whatever replays next. */
     private val _scan = MutableStateFlow(ScanPlayback())
     val scan: StateFlow<ScanPlayback> = _scan.asStateFlow()
 
@@ -86,13 +94,13 @@ object BlueprintStore {
     /** The event of the night on show while the swarm's night replays, or null. */
     private val _night = MutableStateFlow<Int?>(null)
     val night: StateFlow<Int?> = _night.asStateFlow()
-    private var nightJob: Job? = null
 
     /** True while the stand-up stage is open; the windows hide for it and come back when it closes. */
     private val _stageOpen = MutableStateFlow(false)
     val stageOpen: StateFlow<Boolean> = _stageOpen.asStateFlow()
 
-    private var scanJob: Job? = null
+    /** The clock of the scan or the night; starting any replay cancels it. */
+    private var replayJob: Job? = null
 
     fun setStageOpen(open: Boolean) { _stageOpen.value = open }
 
@@ -102,128 +110,71 @@ object BlueprintStore {
      */
     var hiddenForStage: List<String> = emptyList()
 
+    /** Moves the session to [next] and publishes every part of it. A part that did not change does not emit. */
+    private fun commit(next: Session) {
+        _session.value = next
+        _mode.value = next.mode
+        _lens.value = next.lens
+        _focus.value = next.focus
+        _decided.value = next.decided
+        _deferred.value = next.deferred
+        _scan.value = next.scan
+        _standup.value = next.standup
+        _glim.value = next.glim
+        _tour.value = next.tour
+        _at.value = next.at
+        _compare.value = next.compare
+        _night.value = next.night
+    }
+
+    private inline fun move(transition: (Session) -> Session) = commit(transition(_session.value))
+
+    /** A transition that needs the site: nothing happens before the sample is loaded. */
+    private inline fun moveOn(transition: (Session, Site) -> Session) {
+        val site = _site.value ?: return
+        commit(transition(_session.value, site))
+    }
+
     /** Loads the bundled sample once per process. Every container calls it; only the first call reads. */
     fun init(context: Context) {
         if (_site.value == null) {
             val site = Site(KettleBundle.load(context.applicationContext.assets))
             _site.value = site
-            _glim.value = GlimLine(site.glim.lens["general"].orEmpty(), Mood.IDLE)
+            move { it.copy(glim = Session.start(site).glim) }
         }
     }
 
     /** For tests: start from a parsed bundle and a clean state. */
     fun reset(site: Site?) {
-        scanJob?.cancel()
+        replayJob?.cancel()
         _site.value = site
-        _lens.value = "general"
-        _focus.value = null
-        _decided.value = emptyMap()
-        _deferred.value = emptyList()
-        _scan.value = ScanPlayback()
-        _standup.value = 0
-        _tour.value = null
-        _at.value = null
-        _compare.value = false
-        nightJob?.cancel()
-        _night.value = null
-        _glim.value = GlimLine(site?.glim?.lens?.get("general").orEmpty(), Mood.IDLE)
-    }
-
-    private fun say(text: String, mood: Mood = Mood.SPEAKING) {
-        if (text.isNotBlank()) _glim.update { GlimLine(text, mood, it.seq + 1) }
+        commit(Session.start(site))
     }
 
     // ---- Lens and place ----------------------------------------------------------------------------------------------
 
-    fun setLens(id: String) {
-        _lens.value = id
-        val s = _site.value ?: return
-        (s.snapshot(_at.value)?.say?.get(id) ?: s.glim.lens[id])?.let { say(it) }
-    }
+    fun setLens(id: String) = moveOn { s, site -> s.setLens(site, id) }
 
-    // ---- Time ----------------------------------------------------------------------------------------------------
+    fun focusSite() = move { it.focusSite() }
 
-    /** Goes back to a past snapshot, or to today with null. Glim says what read then and what changed since. */
-    fun setAt(id: String?) {
-        val s = _site.value ?: return
-        _at.value = id
-        if (id == null) _compare.value = false
-        val snap = s.snapshot(id)
-        say(snap?.say?.get(_lens.value) ?: "Today. ${s.glim.lens[_lens.value].orEmpty()}")
-    }
+    fun focusWing(wingId: String) = move { it.focusWing(wingId) }
 
-    fun setCompare(on: Boolean) { _compare.value = on && _at.value != null }
+    fun focusRoom(roomId: String?) = move { s -> _site.value?.let { s.focusRoom(it, roomId) } ?: s.copy(focus = null) }
 
-    // ---- The swarm's night ---------------------------------------------------------------------------------------
-
-    /** Replays the swarm's night event by event: each one it can place focuses its feature, and Glim says it. */
-    fun playNight(stepMs: Long = 1800L) {
-        val s = _site.value ?: return
-        nightJob?.cancel()
-        nightJob = scope.launch {
-            s.night.forEachIndexed { i, e ->
-                _night.value = i
-                e.feature?.let { focusTile(it) }
-                say(e.say, when (e.kind) {
-                    NightEventKind.FAIL -> Mood.ALERT
-                    NightEventKind.RUN, NightEventKind.MEASURE -> Mood.SCANNING
-                    else -> Mood.SPEAKING
-                })
-                delay(stepMs)
-            }
-            _night.value = null
-            val n = { k: NightEventKind -> s.night.count { it.kind == k } }
-            say("That was the night: ${n(NightEventKind.RUN)} runs, ${n(NightEventKind.COMMIT)} commits, ${n(NightEventKind.FAIL)} failed checks.")
-        }
-    }
-
-    fun stopNight() {
-        nightJob?.cancel()
-        _night.value = null
-    }
-
-    fun focusSite() { _focus.value = null }
-
-    fun focusWing(wingId: String) { _focus.value = Focus(wingId) }
-
-    fun focusRoom(roomId: String?) {
-        val wing = roomId?.let { _site.value?.wingOfRoom(it) }
-        _focus.value = if (roomId == null || wing == null) null else Focus(wing, roomId)
-    }
-
-    fun focusTile(tileId: String) {
-        val s = _site.value ?: return
-        val room = s.roomOfTile(tileId) ?: return
-        _focus.value = Focus(s.wingOfRoom(room) ?: return, room, tileId)
-    }
+    fun focusTile(tileId: String) = moveOn { s, site -> s.focusTile(site, tileId) }
 
     /** One level up: feature to room, room to wing, wing to the whole site. */
-    fun up() {
-        _focus.update { f ->
-            when {
-                f == null -> null
-                f.tileId != null -> f.copy(tileId = null)
-                f.roomId != null -> Focus(f.wingId)
-                else -> null
-            }
-        }
-    }
+    fun up() = move { it.up() }
 
     /** Walks to the next feature in trouble under the lens, and has Glim say why it is there. */
-    fun nextInTrouble() {
-        val s = _site.value ?: return
-        val lens = _lens.value
-        val next = s.nextInTrouble(lens, _focus.value?.tileId, _decided.value)
-        if (next == null) {
-            say("Nothing is left in trouble under ${s.lens(lens).name}.")
-            return
-        }
-        focusTile(next)
-        val r = s.reading(next, lens)
-        val where = s.roomOfTile(next)?.let { s.room(it)?.name }
-        say(listOfNotNull(s.tile(next)?.name, where).joinToString(", ") + ": " + (r?.why ?: "in trouble") + ".",
-            if (r?.health == ReadingHealth.BAD) Mood.ALERT else Mood.SPEAKING)
-    }
+    fun nextInTrouble() = moveOn { s, site -> s.nextInTrouble(site) }
+
+    // ---- Time --------------------------------------------------------------------------------------------------------
+
+    /** Goes back to a past snapshot, or to today with null. Glim says what read then and what changed since. */
+    fun setAt(id: String?) = moveOn { s, site -> s.setAt(site, id) }
+
+    fun setCompare(on: Boolean) = move { it.setCompare(on) }
 
     // ---- Decisions ---------------------------------------------------------------------------------------------------
 
@@ -231,82 +182,62 @@ object BlueprintStore {
     fun currentDecision(site: Site?, decided: Map<String, Verdict>, deferred: List<String> = _deferred.value): MorningCard? =
         site?.queue(decided, deferred)?.firstOrNull()
 
-    fun decide(card: MorningCard, verdict: Verdict) {
-        val s = _site.value ?: return
-        val proposal = card.decision?.proposal ?: return
-        _decided.update { it + (proposal to verdict) }
-        _deferred.update { d -> if (verdict == Verdict.DEFERRED) d - proposal + proposal else d - proposal }
-        s.featureOfCard(card)?.let { focusTile(it) } ?: s.roomOfCard(card)?.let { focusRoom(it) }
-        s.glim.decide[proposal]?.let { lines ->
-            say(when (verdict) {
-                Verdict.APPROVED -> lines.approve
-                Verdict.DECLINED -> lines.decline
-                Verdict.DEFERRED -> lines.defer
-                Verdict.HELD -> lines.hold
-            })
-        }
-    }
+    fun decide(card: MorningCard, verdict: Verdict) = moveOn { s, site -> s.decide(site, card, verdict) }
 
-    // ---- Scan replay -------------------------------------------------------------------------------------------------
+    // ---- Replays: the tour, the night and the scan, one at a time ---------------------------------------------------
 
     /**
-     * Replays the sample scan under the current lens. The line sweeps left to right; trouble appears behind it, and Glim
-     * names each bad feature as the line reaches it.
+     * Starts a replay, ending any other. With [stepMs], a clock calls [tick] every step for as long as the session stays
+     * in the mode the replay started, so a replay that something else ended stops ticking.
+     */
+    private fun replay(start: (Session, Site) -> Session, stepMs: Long = 0L, tick: ((Session, Site) -> Session)? = null) {
+        val site = _site.value ?: return
+        replayJob?.cancel()
+        commit(start(_session.value, site))
+        val mode = _session.value.mode
+        if (tick == null || mode == Mode.Idle) return
+        val kind = mode::class
+        replayJob = scope.launch {
+            while (_session.value.mode::class == kind) {
+                delay(stepMs)
+                if (_session.value.mode::class != kind) break
+                move { tick(it, site) }
+            }
+        }
+    }
+
+    /**
+     * Replays the sample scan under the current lens, on today. The line sweeps left to right; trouble appears behind
+     * it, and Glim names each bad feature as the line reaches it. It ends a tour or a night that runs.
      */
     fun runScan(durationMs: Long = 8000L) {
-        val s = _site.value ?: return
-        val lens = _lens.value
-        scanJob?.cancel()
-        scanJob = scope.launch {
-            s.glim.scan[lens]?.let { say(it.start, Mood.SCANNING) }
-            val bad = s.replay(lens).filter { s.reading(it, lens)?.health == ReadingHealth.BAD && !s.cleared(it, lens, _decided.value) }
-            var told = 0
-            val frames = 160
-            for (i in 0..frames) {
-                val p = i / frames.toFloat()
-                _scan.value = ScanPlayback(progress = p, running = i < frames, lens = lens)
-                while (told < bad.size && s.swept(bad[told], p)) {
-                    val id = bad[told++]
-                    say("${s.tile(id)?.name}: ${s.reading(id, lens)?.why}.", Mood.ALERT)
-                }
-                delay(durationMs / frames)
-            }
-            s.glim.scan[lens]?.let { say(it.done) }
-        }
+        var frame = 0
+        replay({ s, site -> s.startScan(site) }, durationMs / SCAN_FRAMES) { s, site -> s.scanTick(site, ++frame / SCAN_FRAMES.toFloat()) }
     }
 
-    // ---- Tour --------------------------------------------------------------------------------------------------------
+    /**
+     * Replays the swarm's night event by event: each one it can place focuses its feature, and Glim says it. It ends a
+     * tour or a scan that runs.
+     */
+    fun playNight(stepMs: Long = 1800L) = replay({ s, site -> s.startNight(site) }, stepMs) { s, site -> s.nightTick(site) }
 
-    fun startTour() = showTour(0)
-
-    fun tourStep(delta: Int) {
-        val i = _tour.value ?: return
-        val n = _site.value?.tour?.size ?: 0
-        if (i + delta in 0 until n) showTour(i + delta) else endTour()
+    fun stopNight() {
+        if (_session.value.mode is Mode.Night) replayJob?.cancel()
+        move { it.stopNight() }
     }
 
-    fun endTour() {
-        _tour.value = null
-        say("That is the tour. Tap anything; the tour is under Tour when you want it again.", Mood.IDLE)
-    }
+    /** Starts the tour at its first step. It ends a night or a scan that runs. */
+    fun startTour() = replay({ s, site -> s.startTour(site) })
 
-    private fun showTour(i: Int) {
-        val s = _site.value ?: return
-        val step = s.tour.getOrNull(i) ?: return
-        _tour.value = i
-        _lens.value = step.lens
-        when (step.place.kind) {
-            TourPlaceKind.SITE -> focusSite()
-            TourPlaceKind.WING -> focusWing(step.place.id!!)
-            TourPlaceKind.ROOM -> focusRoom(step.place.id)
-            TourPlaceKind.FEATURE -> focusTile(step.place.id!!)
-        }
-        say(step.say)
-    }
+    fun tourStep(delta: Int) = moveOn { s, site -> s.tourStep(site, delta) }
+
+    fun endTour() = move { it.endTour() }
 
     // ---- Stand-up ----------------------------------------------------------------------------------------------------
 
-    fun standupStep(delta: Int, count: Int) { _standup.update { (it + delta).coerceIn(0, (count - 1).coerceAtLeast(0)) } }
+    fun standupStep(delta: Int, count: Int) = move { it.standupStep(delta, count) }
 
-    fun standupReset() { _standup.value = 0 }
+    fun standupReset() = move { it.standupReset() }
+
+    private const val SCAN_FRAMES = 160
 }
