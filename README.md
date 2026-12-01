@@ -44,6 +44,7 @@ contract/schema/*.schema.json   JSON Schemas: one contract (plan, scan wire, mor
 tools/gen-kotlin.mjs            generates app/.../contract/** (kotlinx.serialization), committed; --check in CI
 tools/bake.mjs                  works out every rule (trouble, clearances, stages, scan timing) into baked.json; --check in CI
 tools/contract.mjs              validates plan, scan, morning and baked against their schema roots, every keyword; --check in CI
+tools/bake-diff.mjs             compares two bakes (default HEAD -> working copy) and says what changes on screen
 sample/kettle/                  hand-owned sample sources the bake reads besides the bundle: lens manifests, feature stages
 app/src/main/assets/kettle/     the sample as JSON: plan, scan snapshot, morning deck, shots, and baked.json from tools/bake.mjs
 app/src/main/java/.../
@@ -61,7 +62,10 @@ windows, and the volume carries only shape, height and colour. Room height means
 trouble under the current lens.
 
 After editing a schema, run `node tools/gen-kotlin.mjs` and commit the regenerated Kotlin. After editing any sample
-source (the bundle JSON or `sample/kettle/`), run `node tools/bake.mjs` and commit `baked.json`.
+source (the bundle JSON or `sample/kettle/`), run `node tools/bake.mjs` and commit `baked.json`. Before the commit,
+`node tools/bake-diff.mjs` shows what the new bake changes on screen, with no build: room heights, the table's scale,
+the tallest room, what each decision clears, Glim's and the tour's lines. It warns when demo beat 3 or 5 above breaks,
+and says when the output moved under an unchanged rev (a rule in `tools/bake.mjs` changed, not a source).
 
 ## Built with agents
 
