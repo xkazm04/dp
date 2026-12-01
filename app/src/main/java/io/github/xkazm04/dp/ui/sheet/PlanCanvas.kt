@@ -64,7 +64,8 @@ import io.github.xkazm04.dp.ui.common.stageFill
  * Four levels, following [focus]: the whole site (rooms with a ribbon of their features), a wing (its rooms drawn with
  * their fixtures, the other wings dimmed), a room (its bays and fixtures, large and named), and a feature (the room,
  * with the feature selected; its sheet opens beside the plan). While a scan replays under the lens, readings appear
- * only behind the scan line.
+ * only behind the scan line. Under a [preview] of an approval not yet made, the plan counts and marks that after-state:
+ * a room's count reads before and after, and the feature it clears carries the better chevron.
  */
 @Composable
 fun PlanCanvas(
@@ -76,6 +77,7 @@ fun PlanCanvas(
     at: Snapshot?,
     compare: Boolean,
     modifier: Modifier,
+    preview: String? = null,
 ) {
     val measurer = rememberTextMeasurer()
     val roomId = focus?.roomId
@@ -101,7 +103,7 @@ fun PlanCanvas(
     val vw by animateFloatAsState(viewW, anim, label = "vw")
     val vh by animateFloatAsState(viewH, anim, label = "vh")
     val revealed = scan.revealed(lens)
-    val look = Look(site, lens, if (compare) null else at, revealed, if (compare) at?.since?.get(lens) else null)
+    val look = Look(site, lens, if (compare) null else at, revealed, if (compare) at?.since?.get(lens) else null, decided, preview)
 
     Canvas(
         // Clipped: zoomed in, the neighbouring rooms extend past the canvas and would draw over the header.
@@ -163,8 +165,7 @@ fun PlanCanvas(
             when {
                 // Site level: label, counts and the ribbon of features.
                 wingId == null -> {
-                    val count = site.trouble(room.id, lens, decided, revealed, look.shown)
-                    val labelBottom = roomLabel(pen, room.name, site.tilesInRoom(room.id).size, count, r)
+                    val labelBottom = roomLabel(pen, room.name, site.tilesInRoom(room.id).size, look.trouble(room.id), r, before = look.troubleBefore(room.id))
                     ribbon(look, room.id, r, labelBottom)
                     if (scan.started && look.shown == null) {
                         val pins = site.findingsIn(room.id, lens, decided).count { site.swept(it.feature, scan.progress) }
@@ -173,7 +174,7 @@ fun PlanCanvas(
                 }
                 // Wing level: the wing's rooms with their bays and fixtures, the label in the room's top band.
                 roomId == null && inWing -> {
-                    roomLabel(pen, room.name, site.tilesInRoom(room.id).size, site.trouble(room.id, lens, decided, revealed, look.shown), r, counts = false)
+                    roomLabel(pen, room.name, site.tilesInRoom(room.id).size, look.trouble(room.id), r, counts = false)
                     roomDetail(pen, look, v, room.id, null, decided, scan)
                 }
                 else -> Unit
@@ -388,10 +389,11 @@ private fun DrawScope.wingLabel(pen: Pen, letter: String, name: String, r: Rect)
 }
 
 /**
- * A room's name on a plate, in spaced capitals, and under it its counts: features, then "N in trouble" in red.
- * The counts show only when the room is tall enough for both lines. Returns the y below the label.
+ * A room's name on a plate, in spaced capitals, and under it its counts: features, then "N in trouble" in red. Under a
+ * preview that moves the room, the count reads "N → M in trouble", the after-count in mint. The counts show only when
+ * the room is tall enough for both lines. Returns the y below the label.
  */
-private fun DrawScope.roomLabel(pen: Pen, name: String, features: Int, trouble: Int, r: Rect, counts: Boolean = true): Float {
+private fun DrawScope.roomLabel(pen: Pen, name: String, features: Int, trouble: Int, r: Rect, counts: Boolean = true, before: Int? = null): Float {
     val maxW = r.width - 20f
     if (maxW < 24f) return r.top + 8f
     val title = pen.measure(AnnotatedString(name.uppercase()), maxW, pen.style(13.5f, Palette.inkHi, FontWeight.SemiBold, false, 0.05f), 2)
@@ -401,7 +403,11 @@ private fun DrawScope.roomLabel(pen: Pen, name: String, features: Int, trouble: 
     if (counts && y + 22f < r.bottom) {
         val counts = buildAnnotatedString {
             withStyle(SpanStyle(color = Palette.ink2)) { append("$features features") }
-            if (trouble > 0) {
+            if (before != null && before != trouble) {
+                withStyle(SpanStyle(color = Palette.ink3)) { append("  ·  ") }
+                withStyle(SpanStyle(color = Palette.redText, fontWeight = FontWeight.SemiBold)) { append("$before → ") }
+                withStyle(SpanStyle(color = Palette.mint, fontWeight = FontWeight.SemiBold)) { append("$trouble in trouble") }
+            } else if (trouble > 0) {
                 withStyle(SpanStyle(color = Palette.ink3)) { append("  ·  ") }
                 withStyle(SpanStyle(color = Palette.redText, fontWeight = FontWeight.SemiBold)) { append("$trouble in trouble") }
             } else {
