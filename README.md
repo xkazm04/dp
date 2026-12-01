@@ -43,6 +43,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 contract/schema/*.schema.json   JSON Schemas: one contract (plan, scan wire, morning deck, decision brief, shared focus, bake)
 tools/gen-kotlin.mjs            generates app/.../contract/** (kotlinx.serialization), committed; --check in CI
 tools/bake.mjs                  works out every rule (trouble, clearances, stages, scan timing) into baked.json; --check in CI
+tools/contract.mjs              validates plan, scan, morning and baked against their schema roots, every keyword; --check in CI
 sample/kettle/                  hand-owned sample sources the bake reads besides the bundle: lens manifests, feature stages
 app/src/main/assets/kettle/     the sample as JSON: plan, scan snapshot, morning deck, shots, and baked.json from tools/bake.mjs
 app/src/main/java/.../

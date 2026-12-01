@@ -22,6 +22,10 @@ jobs:
         run: node tools/gen-kotlin.mjs --check
       - name: Baked readings are up to date
         run: node tools/bake.mjs --check
+      - name: Assets conform to the contract
+        run: node tools/contract.mjs --check
+      - name: Node tool tests
+        run: node --test "tools/**/*.test.mjs"
       - name: Unit tests (bundle reads strictly through the contract)
         run: ./gradlew :app:testDebugUnitTest --console=plain
       - name: Release APK builds with Gradle alone
