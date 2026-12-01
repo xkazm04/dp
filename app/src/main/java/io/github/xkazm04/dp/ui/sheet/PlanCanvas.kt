@@ -20,11 +20,9 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -39,12 +37,12 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import io.github.xkazm04.dp.contract.bake.Change
 import io.github.xkazm04.dp.contract.bake.FeatureStage
 import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.contract.plan.PlanBox
 import io.github.xkazm04.dp.contract.plan.PlanTile
 import io.github.xkazm04.dp.contract.plan.PlanTileHealthValue as Health
+import io.github.xkazm04.dp.model.Look
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
@@ -52,8 +50,12 @@ import io.github.xkazm04.dp.state.Focus
 import io.github.xkazm04.dp.state.ScanPlayback
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
+import io.github.xkazm04.dp.ui.common.changeMark
+import io.github.xkazm04.dp.ui.common.draftingGrid
 import io.github.xkazm04.dp.ui.common.grow
+import io.github.xkazm04.dp.ui.common.healthMark
 import io.github.xkazm04.dp.ui.common.lensGlyph
+import io.github.xkazm04.dp.ui.common.stageFill
 
 /**
  * The plan as a drawing: walls as lit lines on navy paper, rooms as glass, features as fixtures whose fill shows their
@@ -140,7 +142,10 @@ fun PlanCanvas(
         val v = View.fit(size, Rect(vx, vy + pan, vx + vw, vy + pan + vh))
         val pen = Pen(measurer)
 
-        grid(v, site)
+        draftingGrid(
+            -40.0, -40.0, site.width + 40.0, site.depth + 40.0, { v.screenX(it.toFloat()) }, { v.screenY(it.toFloat()) },
+            fine = Palette.grid.copy(alpha = 0.06f), bold = Palette.glassEdge.copy(alpha = 0.11f), boldWidth = 1.2f,
+        )
 
         site.wings.forEach { w ->
             val r = v.rect(w.box)
@@ -213,38 +218,6 @@ private fun DrawScope.roomDetail(
     }
 }
 
-// ---- What is shown ----------------------------------------------------------------------------------------------
-
-/**
- * What the plan shows: the lens; the readings of a past snapshot ([shown]) or of today (null); how far a running scan
- * has revealed them; and, in baseline compare, what got better or worse since the baseline.
- */
-private class Look(val site: Site, val lens: String, val shown: Snapshot?, val revealed: Float, since: Change?) {
-    private val better = since?.better?.toSet().orEmpty()
-    private val worse = since?.worse?.toSet().orEmpty()
-
-    fun read(t: PlanTile) = site.swept(t.id, revealed)
-    fun health(t: PlanTile): Health = if (read(t)) site.health(t, lens, shown) else Health.UNMEASURED
-    fun change(id: String): Int = if (id in better) 1 else if (id in worse) -1 else 0
-}
-
-/**
- * Baseline compare: a mint chevron pointing up on what got better since the baseline, a red one pointing down on what
- * got worse. In a ribbon cell it sits at the bottom of the cell; on a fixture, in its bottom right corner.
- */
-private fun DrawScope.change(dir: Int, r: Rect, fine: Boolean) {
-    if (dir == 0) return
-    val c = if (dir > 0) Palette.mint else Palette.red
-    val w = if (fine) 7f else 11f
-    val cx = if (fine) r.center.x else r.right - w - 6f
-    val cy = if (fine) r.bottom - w else r.bottom - w - 6f
-    val tip = Offset(cx, cy - dir * w * 0.5f)
-    val path = Path().apply {
-        moveTo(cx - w, cy + dir * w * 0.5f); lineTo(tip.x, tip.y); lineTo(cx + w, cy + dir * w * 0.5f)
-    }
-    drawPath(path, c, style = Stroke(if (fine) 2f else 2.6f))
-}
-
 // ---- Geometry -------------------------------------------------------------------------------------------------------
 
 /** Plan units to screen pixels: fit a world rectangle into the canvas, centred. */
@@ -266,21 +239,6 @@ private class View(val scale: Float, val ox: Float, val oy: Float) {
 private fun PlanBox.contains(px: Double, py: Double) = px >= x && px <= x + w && py >= y && py <= y + h
 
 // ---- Paper, walls, glass ---------------------------------------------------------------------------------------------
-
-/** The drafting grid: fine lines every 40 plan units, bold every 200, over the site and a margin around it. */
-private fun DrawScope.grid(v: View, site: Site) {
-    val left = v.screenX(-40f); val right = v.screenX(site.width.toFloat() + 40f)
-    val top = v.screenY(-40f); val bottom = v.screenY(site.depth.toFloat() + 40f)
-    var u = -40f
-    while (u <= maxOf(site.width, site.depth) + 40f) {
-        val bold = (u.toInt() % 200) == 0
-        val c = if (bold) Palette.glassEdge.copy(alpha = 0.11f) else Palette.grid.copy(alpha = 0.06f)
-        val w = if (bold) 1.2f else 1f
-        if (u <= site.width + 40f) { val x = v.screenX(u); drawLine(c, Offset(x, top), Offset(x, bottom), w) }
-        if (u <= site.depth + 40f) { val y = v.screenY(u); drawLine(c, Offset(left, y), Offset(right, y), w) }
-        u += 40f
-    }
-}
 
 /** A wall: a soft glow under a crisp line. */
 private fun DrawScope.wall(r: Rect, width: Float, color: Color) {
@@ -332,9 +290,10 @@ private fun DrawScope.ribbon(look: Look, roomId: String, r: Rect, top: Float) {
         val y = top + 10f + (i / perRow) * (ch + gap)
         if (y + ch > r.bottom - 6f) return
         val cell = Rect(x, y, x + cw, y + ch)
-        stage(cell, site.feature(t.id)?.stage, site.feature(t.id)?.progress, site.feature(t.id)?.rollout, fine = true)
-        change(look.change(t.id), cell, fine = true)
-        when (look.health(t)) {
+        val m = look.mark(t)
+        stageFill(cell, m, Palette.tileBase, Palette.ink, fine = true)
+        changeMark(m.change, cell, fine = true)
+        when (m.health) {
             Health.BAD -> drawRect(Palette.red, cell.topLeft, Size(cw, 3.5f))
             Health.WATCH -> drawRect(Palette.amber, cell.topLeft, Size(cw, 2.5f))
             else -> drawLine(Palette.glassEdge.copy(alpha = 0.7f), cell.topLeft, Offset(cell.right, cell.top), 1.2f)
@@ -347,15 +306,13 @@ private fun DrawScope.fixture(pen: Pen, look: Look, t: PlanTile, r: Rect, select
     val site = look.site
     val lens = look.lens
     val f = site.feature(t.id)
-    val h = look.health(t)
-    val faded = h == Health.NA && lens != "general"
-    val a = if (faded) 0.35f else 1f
-    stage(r, f?.stage, f?.progress, f?.rollout, fine = false, alpha = a)
-    val dashed = f?.stage == FeatureStage.SPECIFIED || f?.stage == FeatureStage.IDEA
-    drawRect(Palette.ink.copy(alpha = 0.9f * a), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = if (dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) else null))
-    healthMark(r, h)
+    val m = look.mark(t)
+    val a = if (m.faded) 0.35f else 1f
+    stageFill(r, m, Palette.tileBase, Palette.ink, fine = false, alpha = a)
+    drawRect(Palette.ink.copy(alpha = 0.9f * a), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = if (m.dashed) PathEffect.dashPathEffect(floatArrayOf(6f, 4f)) else null))
+    healthMark(r, m.health)
     if (look.read(t)) lensStrip(site, t, lens, look.shown, Offset(r.left + 8f, r.top + 10f), a)
-    change(look.change(t.id), r, fine = false)
+    changeMark(m.change, r, fine = false)
     if (r.width > 90f && r.height > 50f) {
         // Name under the lens strip; the stage word sits clear of the bottom edge, and the name keeps to one line
         // when the fixture is too short for two lines and the stage word.
@@ -367,70 +324,6 @@ private fun DrawScope.fixture(pen: Pen, look: Look, t: PlanTile, r: Rect, select
         if (r.height > 76f) f?.let { text(pen, stageWord(it.stage, it.progress, it.rollout), Offset(r.left + 8f, r.bottom - stageH), r.width - 16f, 10.5f, Palette.ink2.copy(alpha = a), mono = true, tracking = 0.08f) }
     }
     if (selected) selection(r)
-}
-
-/** The stage as a fill pattern; the same under every lens. */
-private fun DrawScope.stage(r: Rect, stage: FeatureStage?, progress: Int?, rollout: Int?, fine: Boolean, alpha: Float = 1f) {
-    drawRect(Palette.tileBase, r.topLeft, r.size)
-    val ink = Palette.ink
-    clipRect(r.left, r.top, r.right, r.bottom) {
-        when (stage) {
-            FeatureStage.LIVE, null -> drawRect(ink.copy(alpha = 0.20f * alpha), r.topLeft, r.size)
-            FeatureStage.FLAGGED -> {
-                drawRect(ink.copy(alpha = 0.30f * alpha), r.topLeft, Size(r.width * (rollout ?: 50) / 100f, r.height))
-                if (!fine) drawRect(ink.copy(alpha = 0.8f * alpha), r.topLeft, r.size, style = Stroke(1.5f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3f, 3f))))
-            }
-            FeatureStage.IN_REVIEW -> { hatch(r, if (fine) 4f else 7f, ink.copy(alpha = 0.5f * alpha), 1f); hatch(r, if (fine) 4f else 7f, ink.copy(alpha = 0.5f * alpha), -1f) }
-            FeatureStage.IN_DEV -> {
-                hatch(r, if (fine) 4f else 9f, ink.copy(alpha = 0.55f * alpha), 1f)
-                if (!fine) drawRect(Palette.mint.copy(alpha = 0.9f * alpha), Offset(r.left, r.bottom - 4f), Size(r.width * (progress ?: 0) / 100f, 4f))
-            }
-            FeatureStage.DEPRECATED -> {
-                drawLine(ink.copy(alpha = 0.6f * alpha), r.topLeft, r.bottomRight, 1.2f)
-                drawLine(ink.copy(alpha = 0.6f * alpha), Offset(r.right, r.top), Offset(r.left, r.bottom), 1.2f)
-            }
-            FeatureStage.SPECIFIED, FeatureStage.IDEA -> Unit
-        }
-    }
-}
-
-private fun DrawScope.hatch(r: Rect, step: Float, color: Color, dir: Float) {
-    var x = r.left - r.height
-    while (x < r.right + r.height) {
-        if (dir > 0) drawLine(color, Offset(x, r.bottom), Offset(x + r.height, r.top), 1f)
-        else drawLine(color, Offset(x, r.top), Offset(x + r.height, r.bottom), 1f)
-        x += step
-    }
-}
-
-/** Bad: a red revision cloud around the feature. Watch: two amber ticks in its top right corner. */
-private fun DrawScope.healthMark(r: Rect, h: Health) {
-    when (h) {
-        Health.BAD -> drawPath(cloud(r.grow(4f), 9f), Palette.red, style = Stroke(1.8f))
-        Health.WATCH -> {
-            drawLine(Palette.amber, Offset(r.right - 16f, r.top + 4f), Offset(r.right - 12f, r.top + 14f), 2.4f)
-            drawLine(Palette.amber, Offset(r.right - 9f, r.top + 4f), Offset(r.right - 5f, r.top + 14f), 2.4f)
-        }
-        else -> Unit
-    }
-}
-
-/** A scalloped outline: arcs bulging out along every side, like a reviewer's cloud on a drawing. */
-private fun cloud(r: Rect, bump: Float): Path = Path().apply {
-    moveTo(r.left, r.top)
-    fun side(x0: Float, y0: Float, x1: Float, y1: Float, nx: Float, ny: Float) {
-        val len = kotlin.math.hypot(x1 - x0, y1 - y0)
-        val n = (len / (bump * 2f)).toInt().coerceAtLeast(1)
-        for (i in 0 until n) {
-            val a = i / n.toFloat(); val b = (i + 1) / n.toFloat(); val m = (a + b) / 2f
-            quadraticTo(x0 + (x1 - x0) * m + nx * bump, y0 + (y1 - y0) * m + ny * bump, x0 + (x1 - x0) * b, y0 + (y1 - y0) * b)
-        }
-    }
-    side(r.left, r.top, r.right, r.top, 0f, -1f)
-    side(r.right, r.top, r.right, r.bottom, 1f, 0f)
-    side(r.right, r.bottom, r.left, r.bottom, 0f, 1f)
-    side(r.left, r.bottom, r.left, r.top, -1f, 0f)
-    close()
 }
 
 /**
