@@ -161,7 +161,63 @@ class Site(val bundle: KettleBundle) {
         decisionCards.filter { decided[it.decision!!.proposal]?.settled != true }
             .sortedBy { deferred.indexOf(it.decision!!.proposal) }
 
+    /**
+     * Today's decisions with [proposal] approved on top: the after-state a preview counts and draws. It only adds an
+     * entry to a new map; the map handed in is never written.
+     */
+    fun previewing(decided: Map<String, Verdict>, proposal: String): Map<String, Verdict> = decided + (proposal to Verdict.APPROVED)
+
+    /**
+     * What approving [proposal] would change, given today's [decided]: every room and lens whose trouble count moves,
+     * the site totals before and after per lens, the lenses where the feature stays in trouble, and what needs it. It is
+     * [trouble] counted twice, for [decided] and for [previewing], so a feature an earlier approval already cleared is
+     * not counted again. Which features a decision clears is the bake's answer; null when it baked none.
+     */
+    fun impact(proposal: String, decided: Map<String, Verdict>): Impact? {
+        val clear = baked.clears[proposal] ?: return null
+        val after = previewing(decided, proposal)
+        val rows = lenses.flatMap { l ->
+            rooms.mapNotNull { r ->
+                val b = trouble(r.id, l.id, decided)
+                val a = trouble(r.id, l.id, after)
+                if (a == b) null else ImpactRow(r.id, l.id, b, a)
+            }
+        }
+        val room = roomOfTile(clear.feature)
+        return Impact(
+            proposal = proposal,
+            feature = clear.feature,
+            clears = clear.lenses,
+            rows = rows,
+            siteBefore = lenses.associate { l -> l.id to rooms.sumOf { trouble(it.id, l.id, decided) } },
+            siteAfter = lenses.associate { l -> l.id to rooms.sumOf { trouble(it.id, l.id, after) } },
+            stillIn = lenses.map { it.id }.filter { l ->
+                room?.let { baked.trouble[l]?.get(it) }.orEmpty().contains(clear.feature) && !cleared(clear.feature, l, after)
+            },
+            neededBy = depends(clear.feature).by,
+        )
+    }
+
     private companion object {
         val NO_DEPENDENCY = Dependency(on = emptyList(), by = emptyList())
     }
 }
+
+/** One room under one lens whose trouble count an approval would move. */
+data class ImpactRow(val room: String, val lens: String, val before: Int, val after: Int)
+
+/**
+ * What an approval would change, counted from the bake: the [feature] it clears and the lenses it [clears] there, each
+ * room and lens whose count moves ([rows]), the site totals per lens before and after, the lenses where the feature
+ * stays in trouble ([stillIn]) and the features that need it ([neededBy]).
+ */
+data class Impact(
+    val proposal: String,
+    val feature: String,
+    val clears: List<String>,
+    val rows: List<ImpactRow>,
+    val siteBefore: Map<String, Int>,
+    val siteAfter: Map<String, Int>,
+    val stillIn: List<String>,
+    val neededBy: List<String>,
+)

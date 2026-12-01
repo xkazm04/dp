@@ -16,8 +16,8 @@ enum class Fill { NONE, SOLID, PARTIAL, HATCH, CROSS_HATCH }
 /**
  * What one feature's mark means, for every renderer that draws it (the sheet, the table's paper): the stage [fill] and
  * its [share] (rollout for flagged, progress for in development, 1 for solid), a [dashed] outline for what is not built,
- * a [crossed] footprint for what is deprecated, the [health] mark as far as the scan has read it, the baseline [change]
- * (+1 better, -1 worse, 0 neither) and whether the lens [faded] it (it cannot read the feature at all).
+ * a [crossed] footprint for what is deprecated, the [health] mark as far as the scan has read it, the [change]
+ * since the baseline or under a previewed approval (+1 better, -1 worse, 0 neither) and whether the lens [faded] it (it cannot read the feature at all).
  */
 data class FeatureMark(
     val fill: Fill,
@@ -31,16 +31,41 @@ data class FeatureMark(
 
 /**
  * What the plan shows: the lens; the readings of a past snapshot ([shown]) or of today (null); how far a running scan
- * has revealed them; and, in baseline compare, what got better or worse since the baseline ([since]).
+ * has revealed them; in baseline compare, what got better or worse since the baseline ([since]); today's [decided]
+ * verdicts; and a [preview] of one approval not yet made, which counts and marks the after-state of today. A past
+ * snapshot is shown as it was, so a preview does not draw over it.
  */
-class Look(val site: Site, val lens: String, val shown: Snapshot?, val revealed: Float, since: Change?) {
+class Look(
+    val site: Site,
+    val lens: String,
+    val shown: Snapshot?,
+    val revealed: Float,
+    since: Change?,
+    val decided: Map<String, Verdict> = emptyMap(),
+    preview: String? = null,
+) {
     private val better = since?.better?.toSet().orEmpty()
     private val worse = since?.worse?.toSet().orEmpty()
+
+    /** The approval previewed, or null; never over the past. */
+    val preview: String? = preview.takeIf { shown == null }
+
+    /** The verdicts the plan counts with: today's, plus the previewed approval. */
+    val counted: Map<String, Verdict> = this.preview?.let { site.previewing(decided, it) } ?: decided
+
+    /** A room's trouble under the lens as the plan shows it, the previewed approval counted. */
+    fun trouble(roomId: String): Int = site.trouble(roomId, lens, counted, revealed, shown)
+
+    /** Under a preview, the room's trouble before the previewed approval; null when nothing is previewed. */
+    fun troubleBefore(roomId: String): Int? = preview?.let { site.trouble(roomId, lens, decided, revealed, shown) }
+
+    /** Whether the previewed approval clears the feature under the lens (and no verdict of today already has). */
+    private fun previewClears(id: String) = preview != null && site.cleared(id, lens, counted) && !site.cleared(id, lens, decided)
 
     /** Whether the scan line has reached the feature, so its reading may show. */
     fun read(t: PlanTile) = site.swept(t.id, revealed)
     fun health(t: PlanTile): Health = if (read(t)) site.health(t, lens, shown) else Health.UNMEASURED
-    fun change(id: String): Int = if (id in better) 1 else if (id in worse) -1 else 0
+    fun change(id: String): Int = if (id in better || previewClears(id)) 1 else if (id in worse) -1 else 0
 
     fun mark(t: PlanTile): FeatureMark {
         val f = site.feature(t.id)

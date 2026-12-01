@@ -39,6 +39,8 @@ data class Session(
     val standup: Int = 0,
     /** The last scan that ran, as far as it got: its findings pins stay after it, whatever replays next. */
     val scanned: ScanPlayback = ScanPlayback(),
+    /** A decision whose approval the plan previews, before any verdict: the proposal, or null. */
+    val preview: String? = null,
 ) {
     /** The scan on show: the one running, or else the last one that ran. */
     val scan: ScanPlayback get() = (mode as? Mode.Scan)?.let { ScanPlayback(it.progress, running = true, lens = it.lens) } ?: scanned
@@ -128,14 +130,31 @@ data class Session(
 
     // ---- Decisions ---------------------------------------------------------------------------------------------------
 
-    /** One verdict, one transition: the decision, its place in the queue, the focus on its place, and Glim's line. */
+    /**
+     * Shows on the plan what approving [proposal] would change, and focuses its place, without deciding anything; null
+     * ends the preview. A proposal no decision card holds previews nothing.
+     */
+    fun preview(site: Site, proposal: String?): Session {
+        if (proposal == null) return copy(preview = null)
+        val card = site.decisionCards.firstOrNull { it.decision?.proposal == proposal } ?: return copy(preview = null)
+        return copy(preview = proposal).placeOf(site, card)
+    }
+
+    /** Focuses the place a card is about: its feature, or else its room. */
+    private fun placeOf(site: Site, card: MorningCard): Session =
+        site.featureOfCard(card)?.let { focusTile(site, it) } ?: site.roomOfCard(card)?.let { focusRoom(site, it) } ?: this
+
+    /**
+     * One verdict, one transition: the decision, its place in the queue, the focus on its place, and Glim's line. A
+     * verdict ends any preview.
+     */
     fun decide(site: Site, card: MorningCard, verdict: Verdict): Session {
         val proposal = card.decision?.proposal ?: return this
-        var next = copy(
+        val next = copy(
             decided = decided + (proposal to verdict),
             deferred = if (verdict == Verdict.DEFERRED) deferred - proposal + proposal else deferred - proposal,
-        )
-        next = site.featureOfCard(card)?.let { next.focusTile(site, it) } ?: site.roomOfCard(card)?.let { next.focusRoom(site, it) } ?: next
+            preview = null,
+        ).placeOf(site, card)
         val lines = site.glim.decide[proposal] ?: return next
         return next.say(when (verdict) {
             Verdict.APPROVED -> lines.approve
