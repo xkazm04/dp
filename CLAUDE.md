@@ -19,6 +19,7 @@ Blueprint for PICO: a PICO OS 6 Shared Space app (PICO Spatial SDK, Kotlin) ente
 ```sh
 node tools/gen-kotlin.mjs --check
 node tools/bake.mjs --check
+node tools/contract.mjs --check
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleRelease
 ```
