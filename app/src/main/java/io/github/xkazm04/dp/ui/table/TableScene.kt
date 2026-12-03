@@ -82,7 +82,9 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     private val drawing = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val paperLock = Mutex()
 
-    private class RoomEntity(val faces: Entity, val ring: Entity, val ghost: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, var focused: Boolean? = null) {
+    private class RoomEntity(val id: String, val w: Float, val d: Float, val e: Float, val faces: Entity, val ring: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, var focused: Boolean? = null) {
+        /** The ghost cap, built the first time a preview lowers the room: most rooms never need one. */
+        var ghost: Entity? = null
         lateinit var edges: Entity
         lateinit var ringLines: Entity
     }
@@ -142,19 +144,10 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             ring.addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0f).build("room-roof-${room.id}"), material("roof", GLOW, BlendingMode.ADD, 0.06f)))
             ring.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE, cz))
 
-            // The ghost cap: where the room would stand if the previewed approval were made, an amber ring and a faint
-            // amber lid inside the glass. Shown only while a preview lowers the room.
-            val ghost = Entity().apply { components.set(TransformComponent()) }
-            ghost.addChild(ModelEntity(MeshKit().ring(w * 0.98f, d * 0.98f, e * 1.4f, -e / 2, e / 2).build("room-ghost-${room.id}"), material("ghost", Palette.amber)))
-            ghost.addChild(ModelEntity(MeshKit().ring(w * 0.98f, d * 0.98f, e * 6f, -e / 2, e / 2).build("room-ghost-glow-${room.id}"), material("ghost-glow", Palette.amber, BlendingMode.ADD, 0.22f)))
-            ghost.addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0f).build("room-ghost-lid-${room.id}"), material("ghost-lid", Palette.amber, BlendingMode.ADD, 0.10f)))
-            ghost.enabled = false
-
             faces.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = null, pinGap = 0f, cap = ring))
             root.addChild(faces)
             root.addChild(ring)
-            root.addChild(ghost)
-            rooms[room.id] = RoomEntity(faces, ring, ghost, faceMesh, edgeMesh, ringMesh).also { it.edges = edges; it.ringLines = ringLines }
+            rooms[room.id] = RoomEntity(room.id, w, d, e, faces, ring, faceMesh, edgeMesh, ringMesh).also { it.edges = edges; it.ringLines = ringLines }
             byUuid[faces.getUUID()] = room.id
         }
 
@@ -325,8 +318,10 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             // The focused room floats a little off the paper, as if lifted to look at; its height still says trouble.
             height.liftTarget = if (focus?.roomId == room.id) span * LIFT else 0f
             val after = look.ghostCap(room.id)
-            e.ghost.enabled = after != null
-            if (after != null) e.ghost.components[TransformComponent::class.java]?.setPosition(Vector3(height.x, height.liftTarget + rise(after), height.z))
+            if (after != null) ghostOf(e).apply {
+                enabled = true
+                components[TransformComponent::class.java]?.setPosition(Vector3(height.x, height.liftTarget + rise(after), height.z))
+            } else e.ghost?.enabled = false
             // Height carries the trouble; light marks the focused room.
             val focused = focus?.roomId == room.id
             if (e.focused != focused) {
@@ -376,6 +371,19 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         drawing.cancel()
         paperTexture?.close()
         paperTexture = null
+    }
+
+    /**
+     * A room's ghost cap: where the room would stand if the previewed approval were made, an amber ring and a faint amber
+     * lid inside the glass. Built on first use.
+     */
+    private fun ghostOf(r: RoomEntity): Entity = r.ghost ?: Entity().apply {
+        components.set(TransformComponent())
+        addChild(ModelEntity(MeshKit().ring(r.w * 0.98f, r.d * 0.98f, r.e * 1.4f, -r.e / 2, r.e / 2).build("room-ghost-${r.id}"), material("ghost", Palette.amber)))
+        addChild(ModelEntity(MeshKit().ring(r.w * 0.98f, r.d * 0.98f, r.e * 6f, -r.e / 2, r.e / 2).build("room-ghost-glow-${r.id}"), material("ghost-glow", Palette.amber, BlendingMode.ADD, 0.22f)))
+        addChild(ModelEntity(MeshKit().plane(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2, 0f).build("room-ghost-lid-${r.id}"), material("ghost-lid", Palette.amber, BlendingMode.ADD, 0.10f)))
+        root.addChild(this)
+        r.ghost = this
     }
 
     /** A room's height for a trouble count. */
