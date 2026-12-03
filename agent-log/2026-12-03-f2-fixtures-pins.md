@@ -50,3 +50,37 @@ scan band with particles. Then check it in the emulator and commit.
 
 **What the checks said.** All five checks pass (`MarksTest` 13 of 13). In the emulator, previewing KF-053 caps
 Memberships & Payments one step under its roof (`docs/gap/f2-preview-ghost-cap.jpg`).
+
+## Then: F3, Glim in 3D, its paper card and the packs tray
+
+**What changed.**
+- **Glim as a lamp.**
+  - `tools/art/glim_lamp.py` builds a white enamel drafting lamp in three parts: the weighted foot, one arm segment
+    (used twice) and the shade with a warm inside.
+  - `GlimRig` assembles it on a plinth by the table's right edge, at 1.5 times real size. The arm leans back, then
+    reaches over the table.
+  - `GlimSystem` sways the arm. It also eases the shade's yaw and pitch toward the focused room's roof
+    (`TableScene.placeTop`), and makes the halo and a warm point light breathe while Glim talks and pulse red when it
+    warns.
+  - The stage's own warm light is gone; Glim's light replaces it, so the stage keeps to two lights.
+- **The paper decision card** (`PaperCard.kt`). Warm drafting paper beside the lamp at about eye height: the finding's
+  code, risk, lens and stop-ship flag, the headline and room, Glim's recommendation, then the answers. Approve is an
+  amber stamp, and Decline, Defer and Hold are inked outlines. Decline stays free. The lectern now points to the card
+  instead of repeating the verdicts.
+- **The packs tray** (`PacksTray.kt`). Opposite Glim, at the table's left: one ring per pack, filled mint for done,
+  amber for sent back and red for failed, from the new baked `packs`. A "built of" total heads the tray.
+
+**What the checks said.**
+- All five checks pass. `PacksTest` (3 cases) was written after the bake change, so it guards the counts rather than
+  having driven them.
+- Emulator:
+  - Glim aims at the room on each card.
+  - Approve on the paper card (through accessibility) moved the deck to card 5, and Glim's line confirmed it.
+  - The tray reads 3/5, 1/1 and 2/2.
+  - Captures: `docs/gap/f3-standup.jpg`, `f3-glim-card.jpg` and `f3-paper-card.jpg`.
+
+**Learned.**
+- `EulerAngles` yaw is a plain right-handed turn about +Y, like X and Z. A card that looked over-turned at -36° was
+  only over-turned; flipping the sign made it edge-on.
+- An attachment panel placed close beside the table frame (x -0.84, z -1.72) does not draw at all. The same panel at
+  x -0.95, z -1.6 does. The cause is unknown.

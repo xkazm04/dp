@@ -3,8 +3,11 @@ package io.github.xkazm04.dp.ui.standup
 import androidx.compose.ui.graphics.Color
 import com.pico.spatial.core.ecs.DirectionalLightComponent
 import com.pico.spatial.core.ecs.Entity
-import com.pico.spatial.core.ecs.PointLightComponent
+import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.TransformComponent
+import com.pico.spatial.core.ecs.resource.BlendingMode
+import com.pico.spatial.core.ecs.resource.UnlitMaterial
+import io.github.xkazm04.dp.ui.table.MeshKit
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
@@ -27,18 +30,31 @@ object StageSet {
         return stand
     }
 
-    /** A cool key light from above and behind the table, and the warm practical light where Glim hangs. */
+    /**
+     * A cool key light from above and behind the table. The warm light is Glim's own ([GlimRig]), so the stage keeps to
+     * two lights.
+     */
     fun lights(table: Vector3): Entity {
         val rig = Entity().apply { components.set(TransformComponent()) }
         rig.addChild(Entity().apply {
             components.set(TransformComponent().apply { setEulerAngles(EulerAngles(-55f, 25f, 0f)) })
             components.set(DirectionalLightComponent(Color(0xFFBFD8FF).toColor4(), 1.6f))
         })
-        rig.addChild(Entity().apply {
-            components.set(TransformComponent().apply { setPosition(Vector3(table.x + 0.55f, table.y + 0.75f, table.z + 0.15f)) })
-            components.set(PointLightComponent(Color(0xFFFFC27A).toColor4(), 18f, 3.5f))
-        })
         return rig
+    }
+
+    /** Glim's plinth: a slim dark column from the floor to [top], the point its foot stands on. */
+    fun plinth(top: Vector3): Entity {
+        val r = 0.11f
+        val mesh = MeshKit().box(Vector3(-r, 0f, -r), Vector3(r, top.y, r)).build("glim-plinth")
+        val m = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF0B1220).toColor4()); toGlobal() }
+        val lip = MeshKit().ring(r * 2, r * 2, 0.004f, top.y - 0.004f, top.y).build("glim-plinth-lip")
+        val l = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF2A3A55).toColor4()); toGlobal() }
+        return Entity().apply {
+            components.set(TransformComponent().apply { setPosition(Vector3(top.x, 0f, top.z)) })
+            addChild(ModelEntity(mesh, m))
+            addChild(ModelEntity(lip, l))
+        }
     }
 
     /** The stand model's depth for a width of 1.0 (tools/art/light_table.py). */

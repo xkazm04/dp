@@ -50,7 +50,6 @@ import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.state.Mood
 import io.github.xkazm04.dp.ui.card.Tally
-import io.github.xkazm04.dp.ui.card.Verdicts
 import io.github.xkazm04.dp.ui.common.GlimCaption
 import io.github.xkazm04.dp.ui.common.GlimLamp
 import io.github.xkazm04.dp.ui.common.Palette
@@ -63,9 +62,10 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
 /**
- * The stand-up stage: the room goes dark, a large table stands in front of the viewer, and Glim walks the morning deck
- * card by card on a panel just below eye height. Decisions are answered on the deck itself. Next, back, exit; exit
- * returns to the same windows.
+ * The stand-up stage: the room goes dark, a large table stands in front of the viewer, and Glim, a lamp on a plinth by
+ * the table, walks the morning deck card by card on a panel just below eye height, its shade turned to the place it
+ * talks about. Decisions are answered on Glim's paper card, beside the lamp. Next, back, exit; exit returns to the
+ * same windows.
  *
  * Stage space is metres with the origin on the floor under the viewer and +Z toward the viewer, so everything sits at
  * negative Z. Nothing is placed at the origin, or the viewer would stand inside it.
@@ -85,6 +85,8 @@ fun Standup() {
     val cards = s.bundle.morning.cards
     val card = cards.getOrNull(index) ?: return
     var scene by remember { mutableStateOf<TableScene?>(null) }
+    var glimRig by remember { mutableStateOf<GlimRig?>(null) }
+    val glim by BlueprintStore.glim.collectAsState()
     val deferred by BlueprintStore.deferred.collectAsState()
     val tags = tagsFor(s, s.queue(decided, deferred).map { it.decision!!.proposal }, focus?.tileId, lens)
 
@@ -99,8 +101,10 @@ fun Standup() {
 
     DisposableEffect(Unit) {
         registerSystem<RiseSystem>()
+        registerSystem<GlimSystem>()
         onDispose {
             unregisterSystem<RiseSystem>()
+            unregisterSystem<GlimSystem>()
             BlueprintStore.setStageOpen(false)
             // Closed by the system rather than by Exit to desk: the windows still come back. Exit to desk has already
             // brought them back and emptied the list, so this does nothing then.
@@ -124,6 +128,27 @@ fun Standup() {
             // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
             content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - built.depth / 2 * 0.342f - 0.08f))
             content.addEntity(StageSet.lights(TABLE_AT))
+            // Glim stands on a plinth by the table's right edge and leans over it.
+            content.addEntity(StageSet.plinth(GLIM_AT))
+            val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)
+            content.addEntity(rig.root)
+            glimRig = rig
+            attachments.entity(PACKS_ID)?.let { tray ->
+                tray.components[TransformComponent::class.java]?.apply {
+                    setPosition(PACKS_AT)
+                    setEulerAngles(EulerAngles(PACKS_TILT, PACKS_YAW, 0f))
+                    setScaleVector(Vector3(PACKS_SCALE))
+                }
+                content.addEntity(tray)
+            }
+            attachments.entity(PAPER_ID)?.let { paper ->
+                paper.components[TransformComponent::class.java]?.apply {
+                    setPosition(PAPER_AT)
+                    setEulerAngles(EulerAngles(0f, PAPER_YAW, 0f))
+                    setScaleVector(Vector3(PAPER_SCALE))
+                }
+                content.addEntity(paper)
+            }
             attachments.entity(DECK_ID)?.let { deck ->
                 deck.components[TransformComponent::class.java]?.apply {
                     setPosition(DECK_AT)
@@ -138,10 +163,19 @@ fun Standup() {
                 sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId), if (compare) site?.snapshot(atId)?.since?.get(lens) else null, preview)
                 tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
                 sc.keepTags(tags.map { it.featureId }.toSet())
+                // Glim's paper card floats only while the card in front of you is a decision.
+                attachments.entity(PAPER_ID)?.enabled = card.decision != null
+                // Glim looks at the place on the table it is talking about, else the table's middle.
+                glimRig?.let { rig ->
+                    rig.aim(onTable(sc.placeTop(focus?.roomId)))
+                    rig.mood(glim.mood)
+                }
             }
         },
         attachments = {
             tags.forEach { t -> AttachmentPanel(id = "tag-${t.featureId}") { PaperTag(t) } }
+            AttachmentPanel(id = PACKS_ID) { PacksTray(s) }
+            AttachmentPanel(id = PAPER_ID) { PaperDecision(s, card, decided, onDecided = { BlueprintStore.standupStep(1, cards.size) }) }
             AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample, decided, onExit = { scope.launch { leave(navigator, context, closing = true) } }) }
         },
     )
@@ -205,7 +239,7 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, dec
             card.decision?.let { d ->
                 val verdict = decided[d.proposal]
                 if (verdict == null || verdict == Verdict.DEFERRED) {
-                    Verdicts(card, large = false, onDecided = { BlueprintStore.standupStep(1, count) })
+                    Text("ANSWER ON GLIM'S CARD  →", fontSize = 13.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.amber)
                 } else {
                     Text("YOU ${verdict.name} THIS ONE", fontSize = 13.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = if (verdict == Verdict.APPROVED) Palette.mint else Palette.ink2)
                 }
@@ -221,6 +255,31 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, dec
 }
 
 private const val DECK_ID = "standup_deck"
+private const val PAPER_ID = "standup_paper"
+private const val PACKS_ID = "standup_packs"
+
+/** The packs tray: by the table's left edge, opposite Glim, tipped back like a tray on a stand and turned to the viewer. */
+private val PACKS_AT = Vector3(-0.95f, 1.24f, -1.6f)
+private const val PACKS_TILT = -30f
+private const val PACKS_YAW = 24f
+private const val PACKS_SCALE = 1.0f
+
+/** Glim's paper card: beside the lamp, nearer than it, at about eye height, turned toward the viewer. */
+private val PAPER_AT = Vector3(1.0f, 1.48f, -1.35f)
+private const val PAPER_YAW = -28f
+private const val PAPER_SCALE = 0.8f
+
+/** A point on the table, in the table's own space, in stage space: tipped by [TABLE_TILT] about X, then moved to [TABLE_AT]. */
+private fun onTable(p: Vector3): Vector3 {
+    val a = Math.toRadians(TABLE_TILT.toDouble())
+    val y = (p.y * kotlin.math.cos(a) - p.z * kotlin.math.sin(a)).toFloat()
+    val z = (p.y * kotlin.math.sin(a) + p.z * kotlin.math.cos(a)).toFloat()
+    return Vector3(TABLE_AT.x + p.x, TABLE_AT.y + y, TABLE_AT.z + z)
+}
+
+/** Glim's foot: on a plinth just right of the table's right edge, a little nearer than its middle. */
+private val GLIM_AT = Vector3(0.92f, 1.02f, -1.85f)
+private const val GLIM_SCALE = 1.5f
 
 /** Paper tags at about 15 cm across, readable from the stand-up pose: attachment panels are sized in dp. */
 private const val TAG_SCALE = 0.7f

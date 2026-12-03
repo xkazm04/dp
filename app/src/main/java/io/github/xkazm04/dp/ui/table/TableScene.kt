@@ -321,6 +321,15 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         }
     }
 
+    /**
+     * The top of a room's volume, in the table's own space, or the paper's centre when [roomId] is null: where Glim
+     * looks when it talks about the room.
+     */
+    fun placeTop(roomId: String?): Vector3 {
+        val h = roomId?.let { rooms[it]?.faces?.components?.get(RiseComponent::class.java) } ?: return Vector3(0f, 0f, 0f)
+        return Vector3(h.x, h.current, h.z)
+    }
+
     /** A room's height for a trouble count. */
     private fun rise(count: Int) = MIN_RISE + maxRise * count / site.maxTrouble
 
