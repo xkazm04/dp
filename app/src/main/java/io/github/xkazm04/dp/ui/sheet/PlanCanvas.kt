@@ -49,6 +49,7 @@ import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.state.Focus
 import io.github.xkazm04.dp.state.ScanPlayback
 import io.github.xkazm04.dp.ui.common.Palette
+import io.github.xkazm04.dp.ui.common.scaleBar
 import io.github.xkazm04.dp.ui.common.Type
 import io.github.xkazm04.dp.ui.common.changeMark
 import io.github.xkazm04.dp.ui.common.draftingGrid
@@ -153,7 +154,7 @@ fun PlanCanvas(
             val r = v.rect(w.box)
             val dim = wingId != null && w.id != wingId
             wall(r, (v.scale * 6f).coerceIn(1.6f, 4f), if (dim) Palette.ink3 else Palette.ink)
-            if (roomId == null && !dim) wingLabel(pen, w.letter, w.name, r)
+            if (roomId == null && !dim) wingLabel(pen, w.letter, w.name, r, site.roomsIn(w.id).sumOf { look.trouble(it.id) })
             if (roomId == null && w.id == wingId) selection(r)
         }
 
@@ -184,6 +185,14 @@ fun PlanCanvas(
         if (roomId != null) roomDetail(pen, look, v, roomId, focus.tileId, decided, scan)
 
         if (scan.running) scanLine(v.screenX(scan.progress * site.width.toFloat()))
+        // A scale bar in the bottom left: four blocks of 100 plan units at the view's scale.
+        val unit = 100f * v.scale
+        if (unit in 18f..140f) {
+            val o = Offset(14f, size.height - 30f)
+            scaleBar(o, unit, 4, Palette.ink2, height = 6f)
+            text(pen, "0", Offset(o.x - 3f, o.y + 8f), 40f, 10f, Palette.ink3, mono = true)
+            text(pen, "400 UNITS", Offset(o.x + 4 * unit + 8f, o.y - 4f), 240f, 10f, Palette.ink3, mono = true, tracking = 0.08f)
+        }
         if (maxPan > 0f) scrollBar(pan / maxPan, vh / (maxPan + vh))
     }
 }
@@ -378,14 +387,28 @@ private fun DrawScope.text(pen: Pen, text: AnnotatedString, at: Offset, maxWidth
     return layout.size.height.toFloat()
 }
 
-/** A wing's letter in a ringed bubble, then its name in spaced capitals, above the wing's wall. */
-private fun DrawScope.wingLabel(pen: Pen, letter: String, name: String, r: Rect) {
+/**
+ * A wing's letter in a ringed bubble, then its name in spaced capitals, above the wing's wall, and at the wall's right
+ * end the wing's trouble under the lens, in red, when there is any.
+ */
+private fun DrawScope.wingLabel(pen: Pen, letter: String, name: String, r: Rect, trouble: Int) {
     val c = Offset(r.left + 13f, r.top - 20f)
     drawCircle(Palette.labelPlate, 12f, c)
     drawCircle(Palette.ink, 12f, c, style = Stroke(1.3f))
     val l = pen.m.measure(letter, pen.style(12f, Palette.ink, FontWeight.Medium, mono = true, tracking = 0f))
     drawText(l, topLeft = Offset(c.x - l.size.width / 2f, c.y - l.size.height / 2f))
-    text(pen, name.uppercase(), Offset(r.left + 32f, r.top - 31f), r.width - 32f, 14f, Palette.ink, FontWeight.SemiBold, tracking = 0.06f)
+    var room = r.width - 32f
+    if (trouble > 0) {
+        val n = pen.m.measure("$trouble", pen.style(13f, Palette.redText, FontWeight.SemiBold, mono = true, tracking = 0f))
+        val at = Offset(r.right - n.size.width, r.top - 29f)
+        drawText(n, topLeft = at)
+        // A small survey flag before the count, as the rooms mark trouble.
+        val fx = at.x - 9f
+        drawLine(Palette.redText, Offset(fx, at.y + 2f), Offset(fx, at.y + n.size.height - 2f), 1.4f)
+        drawRect(Palette.redText, Offset(fx, at.y + 2f), androidx.compose.ui.geometry.Size(6f, 5f))
+        room -= n.size.width + 16f
+    }
+    text(pen, name.uppercase(), Offset(r.left + 32f, r.top - 31f), room, 14f, Palette.ink, FontWeight.SemiBold, tracking = 0.06f)
 }
 
 /**

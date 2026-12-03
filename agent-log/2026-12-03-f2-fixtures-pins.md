@@ -107,3 +107,23 @@ Memberships & Payments one step under its roof (`docs/gap/f2-preview-ghost-cap.j
 and Glim, the desk and the tray sit in the room (`docs/gap/f4-studio.jpg`). The stage takes about 10 s to load all
 models on the emulator. A first build had the horizon inverted (78% down the image is 22% up the arc); it was fixed
 before the commit.
+
+## Then: F5, the sheet's chrome
+
+**What changed.**
+- **A drawing set's title.** The sheet is headed as a sheet of a drawing set (`model/Sheet.kt`):
+  - the number first (G-001 for the general arrangement, then a wing's letter with 100, its rooms 101 on, and a
+    feature after a slash);
+  - then the sheet's title (GENERAL ARRANGEMENT, WING A · …, ROOM PLAN · …, FEATURE SHEET · …);
+  - then the lens and what the sheet holds.
+- **Level strip.** L0 site to L4 feature, the current level lit and the levels above it a tap away.
+- **Key plan.** The site in miniature with the place you are on filled.
+- **Wing counts.** Each wing's label carries its trouble under the lens, with a small survey flag.
+- **Scale bar.** 400 plan units in the plan's bottom left, shown while its blocks are a readable size.
+- **Decision queue.** At site level the decisions waiting stand in a side column beside the plan. Each shows its lens
+  glyph, code, risk, stop-ship flag, headline and room, and opens its feature on a tap; Decide opens the card. The
+  column is 270 dp, narrower than the zoomed panels, so the thirteen rooms' names still fit.
+
+**What the checks said.** All five checks pass (`SheetTest`, 3 cases). In the emulator the site and feature sheets
+read as `docs/gap/f5-sheet-site.jpg` and `f5-sheet-feature.jpg`. The first version put the number last, and a
+zoomed header with Up cut it off; it now leads.

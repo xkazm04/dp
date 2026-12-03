@@ -40,6 +40,7 @@ import io.github.xkazm04.dp.STAGE_ID
 import io.github.xkazm04.dp.TABLE_ID
 import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.model.Site
+import io.github.xkazm04.dp.model.sheetOf
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.state.Focus
@@ -52,9 +53,10 @@ import io.github.xkazm04.dp.ui.common.Type
 import kotlinx.coroutines.launch
 
 /**
- * The site sheet: the plan as a crisp 2D drawing in the planar window. Text lives here, where it is sharpest. A header
- * with where you are and the lens, the lens picker, the plan with a panel beside it at wing and feature level, and Glim
- * along the bottom with the counts, or the tour while it runs.
+ * The site sheet: the plan as a crisp 2D drawing in the planar window, headed as a sheet of a drawing set. Text lives
+ * here, where it is sharpest. The sheet's number and title with where you are and the lens; the lens picker and time;
+ * the level strip and the key plan; the plan with a panel beside it (the decision queue at site level, the wing or the
+ * feature when zoomed); and Glim along the bottom with the counts, or the tour while it runs.
  */
 @Composable
 fun SiteSheet(modifier: Modifier = Modifier) {
@@ -76,6 +78,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     val at = s.snapshot(atId)
     // What the readings are as of: a past snapshot, or today (also in baseline compare, which marks the change).
     val shown = if (compare) null else at
+    val sheet = sheetOf(s, focus)
 
     // The stand-up stage gets the room to itself: the windows step aside while it is open and come back after.
     // Only what was minimized is listed, so the stage never brings back a window that was not open.
@@ -98,10 +101,7 @@ fun SiteSheet(modifier: Modifier = Modifier) {
     Box(modifier.background(Brush.radialGradient(listOf(Palette.paperHi, Palette.paper, Palette.paperLo)))) {
         Column(Modifier.fillMaxSize().padding(start = 28.dp, end = 24.dp, top = 22.dp, bottom = 16.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("KETTLE", fontSize = 26.sp, fontWeight = FontWeight.SemiBold, fontFamily = Type.sans, letterSpacing = 0.08.em, color = Palette.inkHi)
-                    Text(trail(s, focus, lens), fontSize = 12.sp, fontFamily = Type.mono, letterSpacing = 0.08.em, color = Palette.ink2, maxLines = 1)
-                }
+                SheetTitle(sheet, "${s.lens(lens).name.uppercase()} LENS", Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (focus != null) Button(onClick = { BlueprintStore.up() }, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Zoom out" }) { Text("Up") }
                     Button(onClick = { BlueprintStore.nextInTrouble() }) { Text("Next in trouble") }
@@ -123,32 +123,27 @@ fun SiteSheet(modifier: Modifier = Modifier) {
                 Spacer(Modifier.weight(1f))
                 TimeBar(s, atId, compare)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                LevelStrip(sheet, focus)
+                Spacer(Modifier.weight(1f))
+                KeyPlan(s, focus)
+            }
+            Spacer(Modifier.height(8.dp))
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 PlanCanvas(s, lens, focus, decided, scan, at, compare, Modifier.weight(1f).fillMaxHeight(), preview)
                 val f = focus
                 when {
                     f?.tileId != null -> { Spacer(Modifier.width(14.dp)); FeatureSheet(s, f.tileId, lens, decided, scan.revealed(lens), shown, Modifier.width(PANEL_W).fillMaxHeight()) }
                     f != null && f.roomId == null -> { Spacer(Modifier.width(14.dp)); WingPanel(s, f.wingId, lens, decided, scan.revealed(lens), shown, Modifier.width(PANEL_W).fillMaxHeight()) }
+                    // The whole site: the decision queue beside the plan, as on a desk.
+                    f == null -> { Spacer(Modifier.width(14.dp)); QueuePanel(s, decided, { navigator.openWindowContainer(CARD_ID, CARD_ID, Bundle()) }, Modifier.width(QUEUE_W).fillMaxHeight()) }
                 }
             }
             Spacer(Modifier.height(10.dp))
             GlimBar(s, glim, mode, lens, focus, decided, scan.revealed(lens), shown, preview)
         }
     }
-}
-
-/**
- * Where you are, then the lens: the whole site, a wing, wing and room, or (at feature level, where the feature sheet
- * names its bay and room) the feature alone, so the line fits beside the buttons.
- */
-private fun trail(s: Site, focus: Focus?, lens: String): String {
-    val parts = when {
-        focus == null -> listOf("Whole site")
-        focus.tileId != null -> listOfNotNull(s.tile(focus.tileId)?.name)
-        else -> listOfNotNull(s.wing(focus.wingId)?.name, focus.roomId?.let { s.room(it)?.name })
-    }
-    return (parts + "${s.lens(lens).name} lens").joinToString("  ›  ") { it.uppercase() }
 }
 
 /**
@@ -269,5 +264,7 @@ private fun Counts(site: Site, lens: String, focus: Focus?, decided: Map<String,
 }
 
 private val PANEL_W = 340.dp
+/** Narrower than the zoomed panels: at site level the plan needs the width for thirteen rooms' names. */
+private val QUEUE_W = 270.dp
 private const val PREFS = "dp"
 private const val TOURED = "toured"
