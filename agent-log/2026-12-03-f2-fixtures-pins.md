@@ -142,3 +142,41 @@ near left corner, the foot and arm were cut away and only the leaning head showe
 it in view.
 
 **What the checks said.** All five checks pass. Emulator: `docs/gap/f6-light-table.jpg`.
+
+## Then: the stand-up stopped answering, and memory
+
+**What was wrong.**
+- The stand-up raised "isn't responding" (an input ANR) while it loaded. The main thread was blocked for more than
+  5 s at a time. Timings measured in the emulator:
+
+  | Step | Time |
+  |---|---|
+  | Building the table | 2.3 s |
+  | Decoding the 4096-wide skyline | 3.1 s |
+  | Glim's model loads | 3.5 s |
+  | Studio | 2.5 s |
+  | First paper drawing | 2.8 s |
+
+  Loading the models side by side made the stall worse.
+- The follow-up that made the table's paper follow the scan redrew the paper once per crossed feature. At seconds per
+  drawing, that would have stalled every scan.
+- One run was killed for low memory. The system's spatial runtime had grown to 3.6 GB over the evening's runs. After
+  a reboot it grows about 30–40 MB per stage open.
+
+**What changed.**
+- The deck, Glim's card and the tray appear first. The models then load one at a time, with a 50 ms pause between
+  them.
+- The skyline is decoded at half size and made once per process; so is the floor-light texture.
+- The studio's meshes are joined by material (`join_by_material` in `tools/art/common.py`): 2.5 s down to 0.5 s.
+- Pins are built only for features some finding names.
+- Glim's arm model is loaded once and cloned.
+- The paper is drawn off the main thread, one drawing at a time behind a lock; a drawing that a newer state overtook
+  is dropped. Through a scan it is redrawn in twelve steps, not per feature. Its text measurer caches 512 layouts. The
+  table lets go of its paper when its view closes.
+
+**What the checks said.**
+- All five checks pass.
+- Emulator: no ANR and no low-memory kill across three stage opens and a full Approve on Glim's card. The first paper
+  apply went from 2.8 s on the main thread to 4 ms.
+- Still on the main thread: building the table (about 2.3 s) and Glim's loads (about 3.5 s). They are now broken up by
+  pauses; worth a profile on the headset.

@@ -73,10 +73,12 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
             root.addChild(chain)
             val shoulder = joint(Vector3(0f, SHOULDER, 0f))
             chain.addChild(shoulder)
-            shoulder.addChild(Entity.loadSuspend("asset://art/glim_arm.glb"))
+            // One arm model, loaded once; the upper segment is a clone sharing its meshes and materials.
+            val arm = Entity.loadSuspend("asset://art/glim_arm.glb")
+            shoulder.addChild(arm)
             val elbow = joint(Vector3(0f, ARM, 0f))
             shoulder.addChild(elbow)
-            elbow.addChild(Entity.loadSuspend("asset://art/glim_arm.glb"))
+            elbow.addChild(arm.clone(Entity.CloneOptions(true, true)) ?: Entity.loadSuspend("asset://art/glim_arm.glb"))
 
             // The head hangs from the wrist but is placed in the root's space each frame, so it can turn freely: a yaw
             // joint, then a pitch joint, then the shade with its mouth along -Y.

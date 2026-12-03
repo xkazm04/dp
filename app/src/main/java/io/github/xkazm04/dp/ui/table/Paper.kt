@@ -56,13 +56,14 @@ import kotlin.math.sin
  */
 class Paper(context: Context, private val site: Site) {
     val layout = Layout(site)
-    private val measurer = TextMeasurer(createFontFamilyResolver(context), Density(1f), LayoutDirection.Ltr)
+    // A cache big enough for every label on the sheet, so a redraw reuses the text it measured last time.
+    private val measurer = TextMeasurer(createFontFamilyResolver(context), Density(1f), LayoutDirection.Ltr, cacheSize = 512)
 
     /**
      * What the paper shows. Equal states draw the same paper, so the texture is redrawn only when this changes.
      *
      * [revealed] is how far a running scan has read (1 when none runs); a caller that follows the scan should build a new
-     * state only when [paperKey] changes, so the paper redraws once per crossed feature, not once per frame. [since] is
+     * state only when what it reveals changes ([paperKey]), or in coarser steps, never once per frame: a drawing is slow. [since] is
      * the baseline compare's change set (null when compare is off; [at] is then null too, as on the sheet). [preview] is
      * the approval previewed before its verdict, whose cleared features the paper marks better.
      */

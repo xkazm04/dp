@@ -67,8 +67,28 @@ def smooth(o, angle=0.6):
         pass
 
 
+def join_by_material():
+    """Applies every modifier and joins the objects that share a material into one mesh each, so the app loads a few
+    entities instead of one per box. For props that never move in parts."""
+    bpy.ops.object.select_all(action="SELECT")
+    bpy.context.view_layer.objects.active = bpy.context.selected_objects[0]
+    bpy.ops.object.convert(target="MESH")
+    groups = {}
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH" and o.data.materials:
+            groups.setdefault(o.data.materials[0].name, []).append(o)
+    for objs in groups.values():
+        if len(objs) < 2:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.object.join()
+
+
 def export(name):
-    """Joins nothing; exports every object in the scene as one glTF binary, Y up, modifiers applied."""
+    """Exports every object in the scene as one glTF binary, Y up, modifiers applied."""
     path = f"{out_dir()}/{name}.glb"
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_yup=True)
     print(f"wrote {path}")

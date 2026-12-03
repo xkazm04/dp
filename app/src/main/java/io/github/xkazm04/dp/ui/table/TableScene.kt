@@ -35,13 +35,20 @@ import io.github.xkazm04.dp.contract.bake.Change
 import io.github.xkazm04.dp.contract.bake.Snapshot
 import io.github.xkazm04.dp.model.Look
 import io.github.xkazm04.dp.model.ghostCap
-import io.github.xkazm04.dp.model.paperKey
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.Focus
 import io.github.xkazm04.dp.state.ScanPlayback
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * The light table as entities. A backlit sheet of blueprint paper (the site drawn as a texture by [Paper]) inside a lit
@@ -71,6 +78,9 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     private var paperTexture: TextureResource? = null
     private var paperState: Paper.State? = null
     private var paperRevealed = 1f
+    /** Where the paper is drawn: started on the main thread, the drawing itself on a background thread. */
+    private val drawing = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val paperLock = Mutex()
 
     private class RoomEntity(val faces: Entity, val ring: Entity, val ghost: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, var focused: Boolean? = null) {
         lateinit var edges: Entity
@@ -159,12 +169,14 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         scanLine.enabled = false
         root.addChild(scanLine)
 
-        // A survey pin for every feature: a thin stem from the paper to above the tallest room, an amber head and its
-        // glow. Which pins stand is decided in apply().
+        // A survey pin for every feature that has a finding under any lens: a thin stem from the paper to above the
+        // tallest room, an amber head and its glow. Which pins stand is decided in apply(). Features no finding names
+        // never carry a pin, so they get none: each pin is four entities, and a pin for all of them was slow to build.
         val stemMesh = MeshKit().box(Vector3(-span * 0.0008f, 0f, -span * 0.0008f), Vector3(span * 0.0008f, pinTop, span * 0.0008f)).build("pin-stem")
         val headMesh = MeshResource.createSphere(span * 0.0065f).apply { toGlobal() }
         val haloMesh = MeshResource.createSphere(span * 0.016f).apply { toGlobal() }
-        for (t in site.plan.tiles) {
+        val found = site.ledger.map { it.feature }.toSet()
+        for (t in site.plan.tiles.filter { it.id in found }) {
             val px = mx(t.box.x + t.box.w * 0.82)
             val pz = mz(t.box.y + t.box.h * 0.3)
             val pin = Entity().apply { components.set(TransformComponent().apply { setPosition(Vector3(px, 0f, pz)) }) }
@@ -277,24 +289,30 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      * focused room's light; a ghost cap where a [preview]ed approval would lower a room; pins behind the scan line.
      */
     fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback, shown: Snapshot? = null, since: Change? = null, preview: String? = null) {
-        // The paper follows the scan once per crossed feature, not once per frame.
+        // The paper follows the scan in steps, not once per frame.
         val revealed = scan.revealed(lens)
-        if (paperKey(site, revealed) != paperKey(site, paperRevealed)) paperRevealed = revealed
+        if (revealStep(revealed) != revealStep(paperRevealed)) paperRevealed = revealed
         val look = Look(site, lens, shown, revealed, since, decided, preview)
         val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown, paperRevealed, since, look.preview)
         if (state != paperState) {
             paperState = state
-            // A texture set on a material already in use does not reach the renderer, so each drawing gets its own
-            // material, set before the material is attached. Swapping the component closes the old material.
-            val next = TextureResource.create(paper.draw(state))
-            val drawn = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
-                setBaseColor(Color.White.toColor4())
-                setBaseColorTexture(next)
-                setApplyToneMapping(false)
+            // Drawing a sheet takes seconds on a slow device, so it is drawn off the main thread, one drawing at a time;
+            // a drawing that a newer state overtook is dropped. Only the texture is made on the main thread.
+            drawing.launch {
+                val bitmap = paperLock.withLock { if (paperState == state) withContext(Dispatchers.Default) { paper.draw(state) } else null }
+                if (bitmap == null || paperState != state) return@launch
+                // A texture set on a material already in use does not reach the renderer, so each drawing gets its own
+                // material, set before the material is attached. Swapping the component closes the old material.
+                val next = TextureResource.create(bitmap)
+                val drawn = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
+                    setBaseColor(Color.White.toColor4())
+                    setBaseColorTexture(next)
+                    setApplyToneMapping(false)
+                }
+                paperEntity.components.set(ModelComponent(paperMesh, drawn))
+                paperTexture?.close()
+                paperTexture = next
             }
-            paperEntity.components.set(ModelComponent(paperMesh, drawn))
-            paperTexture?.close()
-            paperTexture = next
         }
         for (room in site.rooms) {
             val e = rooms[room.id] ?: continue
@@ -342,6 +360,19 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val wing = site.wings.maxBy { site.depth - (it.box.y + it.box.h) }
         val bottom = wing.box.y + wing.box.h
         return Vector3(mx(wing.box.x + wing.box.w / 2), 0f, mz(bottom + (site.depth - bottom) * 0.55))
+    }
+
+    /**
+     * The scan's progress in the steps the paper is redrawn at: twelve across the sweep, and a last one when it is
+     * done. Drawing the paper is slow (a whole sheet of text), so it follows the line in steps, not per feature.
+     */
+    private fun revealStep(revealed: Float): Int = if (revealed >= 1f) PAPER_STEPS + 1 else (revealed * PAPER_STEPS).toInt()
+
+    /** Lets go of the paper when the view that holds the table closes: a drawing in flight, and the last texture. */
+    fun close() {
+        drawing.cancel()
+        paperTexture?.close()
+        paperTexture = null
     }
 
     /** A room's height for a trouble count. */
@@ -407,6 +438,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
 
     companion object {
         const val MIN_RISE = 0.008f
+        /** How many times the paper is redrawn across one scan. */
+        private const val PAPER_STEPS = 12
         /** How far the focused room floats off the paper, as a share of the span. */
         private const val LIFT = 0.025f
         /** The frame model's sheet depth for a width of 1.0 (tools/art/light_table.py). */

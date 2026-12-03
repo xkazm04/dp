@@ -59,6 +59,7 @@ import io.github.xkazm04.dp.ui.table.PaperTag
 import io.github.xkazm04.dp.ui.table.TableScene
 import io.github.xkazm04.dp.ui.table.tagsFor
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -105,6 +106,7 @@ fun Standup() {
         onDispose {
             unregisterSystem<RiseSystem>()
             unregisterSystem<GlimSystem>()
+            scene?.close()
             BlueprintStore.setStageOpen(false)
             // Closed by the system rather than by Exit to desk: the windows still come back. Exit to desk has already
             // brought them back and emptied the list, so this does nothing then.
@@ -115,38 +117,24 @@ fun Standup() {
     SpatialView(
         modifier = Modifier.fillMaxSize(),
         initial = { content, attachments ->
+            // What you read and answer comes first: the table's paper and rooms, the deck, Glim's card and the tray,
+            // so the stage is usable at once. The models load after.
             val built = TableScene(context, s, TABLE_SPAN)
+            breathe()
             built.root.components[TransformComponent::class.java]?.apply {
                 setPosition(TABLE_AT)
                 setEulerAngles(EulerAngles(TABLE_TILT, 0f, 0f))
             }
-            content.addEntity(built.root)
-            built.dress()
-            built.furnish()
             built.tilt = TABLE_TILT
             built.tagScale = TAG_SCALE
-            // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
-            content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - built.depth / 2 * 0.342f - 0.08f))
-            content.addEntity(StageSet.lights(TABLE_AT))
-            // The place: the studio, the city through its windows, and dust in the table's light.
-            content.addEntity(StageSet.skyline(context))
-            content.addEntity(StageSet.studio())
-            content.addEntity(StageSet.dust(TABLE_AT))
-            content.addEntity(StageSet.spill(TABLE_AT, TABLE_SPAN))
-            // Glim stands on a plinth by the table's right edge and leans over it.
-            content.addEntity(StageSet.plinth(GLIM_AT))
-            val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)
-            content.addEntity(rig.root)
-            glimRig = rig
-            // The tray rests on a post just under its lower edge.
-            content.addEntity(StageSet.post(Vector3(PACKS_AT.x, PACKS_AT.y - 0.085f, PACKS_AT.z + 0.04f)))
-            attachments.entity(PACKS_ID)?.let { tray ->
-                tray.components[TransformComponent::class.java]?.apply {
-                    setPosition(PACKS_AT)
-                    setEulerAngles(EulerAngles(PACKS_TILT, PACKS_YAW, 0f))
-                    setScaleVector(Vector3(PACKS_SCALE))
+            content.addEntity(built.root)
+            scene = built
+            attachments.entity(DECK_ID)?.let { deck ->
+                deck.components[TransformComponent::class.java]?.apply {
+                    setPosition(DECK_AT)
+                    setEulerAngles(EulerAngles(DECK_TILT, 0f, 0f))
                 }
-                content.addEntity(tray)
+                content.addEntity(deck)
             }
             attachments.entity(PAPER_ID)?.let { paper ->
                 paper.components[TransformComponent::class.java]?.apply {
@@ -156,14 +144,34 @@ fun Standup() {
                 }
                 content.addEntity(paper)
             }
-            attachments.entity(DECK_ID)?.let { deck ->
-                deck.components[TransformComponent::class.java]?.apply {
-                    setPosition(DECK_AT)
-                    setEulerAngles(EulerAngles(DECK_TILT, 0f, 0f))
+            attachments.entity(PACKS_ID)?.let { tray ->
+                tray.components[TransformComponent::class.java]?.apply {
+                    setPosition(PACKS_AT)
+                    setEulerAngles(EulerAngles(PACKS_TILT, PACKS_YAW, 0f))
+                    setScaleVector(Vector3(PACKS_SCALE))
                 }
-                content.addEntity(deck)
+                content.addEntity(tray)
             }
-            scene = built
+            // The tray rests on a post just under its lower edge.
+            content.addEntity(StageSet.post(Vector3(PACKS_AT.x, PACKS_AT.y - 0.085f, PACKS_AT.z + 0.04f)))
+            content.addEntity(StageSet.lights(TABLE_AT))
+            // The place: the city through the windows, the table's light on the floor, dust in it, and Glim's plinth.
+            content.addEntity(StageSet.skyline(context)); breathe()
+            content.addEntity(StageSet.spill(TABLE_AT, TABLE_SPAN))
+            content.addEntity(StageSet.dust(TABLE_AT))
+            content.addEntity(StageSet.plinth(GLIM_AT))
+            // One model at a time, with a breath between them: loading parses on the main thread, and back to back
+            // the loads starve input long enough for the system to call the app unresponsive.
+            built.dress(); breathe()
+            built.furnish(); breathe()
+            // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
+            content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - built.depth / 2 * 0.342f - 0.08f)); breathe()
+            // Glim stands on its plinth by the table's right edge and leans over it.
+            val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)
+            content.addEntity(rig.root)
+            glimRig = rig
+            breathe()
+            content.addEntity(StageSet.studio())
         },
         update = { _, attachments ->
             scene?.let { sc ->
@@ -260,6 +268,9 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, dec
         }
     }
 }
+
+/** A short pause between model loads, so the main thread handles input in between. */
+private suspend fun breathe() = delay(50)
 
 private const val DECK_ID = "standup_deck"
 private const val PAPER_ID = "standup_paper"

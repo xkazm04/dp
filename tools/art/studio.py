@@ -13,7 +13,7 @@ import math
 import sys
 import os
 sys.path.insert(0, os.path.dirname(__file__))
-from common import reset, material, box, cylinder, export, smooth  # noqa: E402
+from common import reset, material, box, cylinder, export, smooth, join_by_material  # noqa: E402
 import bpy  # noqa: E402
 
 reset()
@@ -105,4 +105,5 @@ h = bpy.context.active_object; h.name = "mug_handle"; h.data.materials.append(ce
 for k in range(5):
     box(f"paper_{k}", (DX0 + 0.6 + k * 0.004, DY0 + 0.12 - k * 0.006, DZ + k * 0.003), (DX0 + 0.9 + k * 0.004, DY0 + 0.54 - k * 0.006, DZ + k * 0.003 + 0.002), paper)
 
+join_by_material()
 export("studio")

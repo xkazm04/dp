@@ -70,6 +70,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
         onDispose {
             unregisterSystem<RiseSystem>()
             unregisterSystem<GlimSystem>()
+            scene?.close()
         }
     }
 

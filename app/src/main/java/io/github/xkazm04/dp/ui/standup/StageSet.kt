@@ -66,8 +66,12 @@ object StageSet {
      * floor. Unlit, so the city keeps its own light; the texture is set before the material is used.
      */
     fun skyline(context: Context): Entity {
-        val bitmap = context.assets.open("art/skyline_night.jpg").use { BitmapFactory.decodeStream(it) }
-        val tex = TextureResource.create(bitmap)
+        // Made once per process: the stage opens many times, and each texture held by the runtime costs memory.
+        val tex = skylineTexture ?: run {
+            // Decoded at half size (2048 wide): the city is seen through windows, and the full size took seconds.
+            val bitmap = context.assets.open("art/skyline_night.jpg").use { BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = 2 }) }!!
+            TextureResource.create(bitmap).apply { toGlobal() }.also { skylineTexture = it }
+        }
         val material = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
             setBaseColor(Color.White.toColor4())
             setBaseColorTexture(tex)
@@ -108,15 +112,7 @@ object StageSet {
      * the light box reads as lighting the room. Additive, so black is nothing; the texture is set before use.
      */
     fun spill(table: Vector3, span: Float): Entity {
-        val n = 128
-        val px = IntArray(n * n)
-        for (y in 0 until n) for (x in 0 until n) {
-            val dx = (x - n / 2f) / (n / 2f)
-            val dy = (y - n / 2f) / (n / 2f)
-            val k = (1f - kotlin.math.sqrt(dx * dx + dy * dy)).coerceIn(0f, 1f).let { it * it }
-            px[y * n + x] = android.graphics.Color.argb(255, (60 * k).toInt(), (120 * k).toInt(), (190 * k).toInt())
-        }
-        val tex = TextureResource.create(android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888))
+        val tex = spillTexture ?: spillGradient().also { spillTexture = it }
         val material = UnlitMaterial.create(BlendingMode.ADD).apply {
             setBaseColor(Color.White.toColor4())
             setBaseColorTexture(tex)
@@ -126,6 +122,22 @@ object StageSet {
         val w = span * 1.9f
         val d = span * 1.3f
         return ModelEntity(MeshKit().plane(table.x - w / 2, table.z - d / 2, table.x + w / 2, table.z + d / 2, 0.004f).build("table-spill"), material)
+    }
+
+    private var skylineTexture: TextureResource? = null
+    private var spillTexture: TextureResource? = null
+
+    /** A soft cool radial pool, bright in the middle, black at the rim; made once. */
+    private fun spillGradient(): TextureResource {
+        val n = 128
+        val px = IntArray(n * n)
+        for (y in 0 until n) for (x in 0 until n) {
+            val dx = (x - n / 2f) / (n / 2f)
+            val dy = (y - n / 2f) / (n / 2f)
+            val k = (1f - kotlin.math.sqrt(dx * dx + dy * dy)).coerceIn(0f, 1f).let { it * it }
+            px[y * n + x] = android.graphics.Color.argb(255, (60 * k).toInt(), (120 * k).toInt(), (190 * k).toInt())
+        }
+        return TextureResource.create(android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888)).apply { toGlobal() }
     }
 
     /** A slim lectern post from the floor up to [top]: a dark column on a square foot, for the packs tray to rest on. */
