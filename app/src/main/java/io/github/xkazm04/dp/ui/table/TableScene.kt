@@ -98,6 +98,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val t = span * 0.006f
         root.addChild(ModelEntity(MeshKit().ring(span + t * 2, depth + t * 2, t, -0.001f, t * 0.8f).build("table-rim"), material("rim", RIM)))
         root.addChild(ModelEntity(MeshKit().ring(span + t * 2, depth + t * 2, t * 5, 0f, t * 0.3f).build("table-rim-glow"), material("rim-glow", GLOW, BlendingMode.ADD, 0.30f)))
+        // The edge light's bloom: a wider, fainter band round the sheet, as the light box spills past the frame.
+        root.addChild(ModelEntity(MeshKit().ring(span + t * 14, depth + t * 14, t * 12, t * 0.2f, t * 0.4f).build("table-rim-bloom"), material("rim-bloom", RIM, BlendingMode.ADD, 0.07f)))
 
         for (room in site.rooms) {
             val w = (room.box.w / unitPerMetre).toFloat() * 0.97f

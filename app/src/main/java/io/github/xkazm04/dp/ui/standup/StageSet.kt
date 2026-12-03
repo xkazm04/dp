@@ -103,6 +103,31 @@ object StageSet {
         })
     }
 
+    /**
+     * The table's light on the floor: a soft cool pool under the stand, brightest under the glass and fading out, so
+     * the light box reads as lighting the room. Additive, so black is nothing; the texture is set before use.
+     */
+    fun spill(table: Vector3, span: Float): Entity {
+        val n = 128
+        val px = IntArray(n * n)
+        for (y in 0 until n) for (x in 0 until n) {
+            val dx = (x - n / 2f) / (n / 2f)
+            val dy = (y - n / 2f) / (n / 2f)
+            val k = (1f - kotlin.math.sqrt(dx * dx + dy * dy)).coerceIn(0f, 1f).let { it * it }
+            px[y * n + x] = android.graphics.Color.argb(255, (60 * k).toInt(), (120 * k).toInt(), (190 * k).toInt())
+        }
+        val tex = TextureResource.create(android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888))
+        val material = UnlitMaterial.create(BlendingMode.ADD).apply {
+            setBaseColor(Color.White.toColor4())
+            setBaseColorTexture(tex)
+            setApplyToneMapping(false)
+            setDepthWrite(false)
+        }
+        val w = span * 1.9f
+        val d = span * 1.3f
+        return ModelEntity(MeshKit().plane(table.x - w / 2, table.z - d / 2, table.x + w / 2, table.z + d / 2, 0.004f).build("table-spill"), material)
+    }
+
     /** Glim's plinth: a slim dark column from the floor to [top], the point its foot stands on. */
     fun plinth(top: Vector3): Entity {
         val r = 0.11f

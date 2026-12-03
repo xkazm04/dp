@@ -97,7 +97,7 @@ class Paper(context: Context, private val site: Site) {
         drawRect(Brush.radialGradient(listOf(PAPER_HI, PAPER, PAPER_LO), center, size.maxDimension * 0.62f))
         draftingGrid(
             layout.left, layout.top, layout.left + layout.width, layout.top + layout.height, { x(it) }, { y(it) },
-            fine = LINE.copy(alpha = 0.05f), bold = LINE.copy(alpha = 0.12f), boldWidth = 1.4f,
+            fine = LINE.copy(alpha = 0.08f), bold = LINE.copy(alpha = 0.2f), boldWidth = 1.6f,
         )
 
         // The sheet's border: a double rule with a margin.
@@ -224,9 +224,10 @@ class Paper(context: Context, private val site: Site) {
 
     private companion object {
         const val WIDTH = 2560
-        val PAPER = Color(0xFF0E3172)
-        val PAPER_HI = Color(0xFF1A4A9A)
-        val PAPER_LO = Color(0xFF09224F)
+        // Backlit: a luminous blueprint blue, brightest where the light box sits under the middle of the sheet.
+        val PAPER = Color(0xFF1B57B4)
+        val PAPER_HI = Color(0xFF2F78D8)
+        val PAPER_LO = Color(0xFF113D86)
         val LINE = Color(0xFFBFE6FF)
         val GLOW = Color(0xFF6FD3FF)
         val INK = Color(0xFFE9F6FF)

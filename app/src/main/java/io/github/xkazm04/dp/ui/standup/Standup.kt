@@ -132,6 +132,7 @@ fun Standup() {
             content.addEntity(StageSet.skyline(context))
             content.addEntity(StageSet.studio())
             content.addEntity(StageSet.dust(TABLE_AT))
+            content.addEntity(StageSet.spill(TABLE_AT, TABLE_SPAN))
             // Glim stands on a plinth by the table's right edge and leans over it.
             content.addEntity(StageSet.plinth(GLIM_AT))
             val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)
@@ -285,8 +286,8 @@ private fun onTable(p: Vector3): Vector3 {
 private val GLIM_AT = Vector3(0.92f, 1.02f, -1.85f)
 private const val GLIM_SCALE = 1.5f
 
-/** Paper tags at about 15 cm across, readable from the stand-up pose: attachment panels are sized in dp. */
-private const val TAG_SCALE = 0.7f
+/** Paper tags at about 25 cm across, readable from the stand-up pose: attachment panels are sized in dp. */
+private const val TAG_SCALE = 0.95f
 
 /*
  * Laid out for a standing eye about 1.7 m up (measured in the emulator): the table fills roughly 2°–14° below the
