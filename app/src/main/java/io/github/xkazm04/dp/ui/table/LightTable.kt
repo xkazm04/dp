@@ -52,6 +52,8 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
     val context = LocalContext.current
     val s = site ?: return
     var scene by remember { mutableStateOf<TableScene?>(null) }
+    val deferred by BlueprintStore.deferred.collectAsState()
+    val tags = tagsFor(s, s.queue(decided, deferred).map { it.decision!!.proposal }, focus?.tileId, lens)
     var yaw by remember { mutableFloatStateOf(-20f) }
     var scale by remember { mutableFloatStateOf(1f) }
     var scaling by remember { mutableStateOf(false) }
@@ -85,15 +87,20 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 val built = TableScene(context, s, span)
                 content.addEntity(built.root)
                 built.dress()
+                built.furnish()
+                built.tilt = TILT
+                built.tagScale = 0.55f
                 attachments.entity(LABEL_ID)?.let { label ->
                     label.components[TransformComponent::class.java]?.setPosition(Vector3(0f, span * 0.42f, 0f))
                     built.root.addChild(label)
                 }
                 scene = built
             },
-            update = { _, _ ->
+            update = { _, attachments ->
                 scene?.let { sc ->
                     sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId))
+                    tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
+                    sc.keepTags(tags.map { it.featureId }.toSet())
                     sc.root.components[TransformComponent::class.java]?.apply {
                         setEulerAngles(EulerAngles(TILT, yaw, 0f))
                         setScaleVector(Vector3(scale))
@@ -104,6 +111,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 }
             },
             attachments = {
+                tags.forEach { t -> AttachmentPanel(id = "tag-${t.featureId}") { PaperTag(t) } }
                 AttachmentPanel(id = LABEL_ID) {
                     val roomId = focus?.roomId
                     val name = roomId?.let { s.room(it)?.name }

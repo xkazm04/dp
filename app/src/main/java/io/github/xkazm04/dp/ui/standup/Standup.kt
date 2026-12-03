@@ -56,7 +56,9 @@ import io.github.xkazm04.dp.ui.common.GlimLamp
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
 import io.github.xkazm04.dp.ui.table.RiseSystem
+import io.github.xkazm04.dp.ui.table.PaperTag
 import io.github.xkazm04.dp.ui.table.TableScene
+import io.github.xkazm04.dp.ui.table.tagsFor
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 
@@ -82,6 +84,8 @@ fun Standup() {
     val cards = s.bundle.morning.cards
     val card = cards.getOrNull(index) ?: return
     var scene by remember { mutableStateOf<TableScene?>(null) }
+    val deferred by BlueprintStore.deferred.collectAsState()
+    val tags = tagsFor(s, s.queue(decided, deferred).map { it.decision!!.proposal }, focus?.tileId, lens)
 
     // Each card that names a place focuses it, so the big table shows what Glim is talking about.
     LaunchedEffect(card.id) {
@@ -113,6 +117,9 @@ fun Standup() {
             }
             content.addEntity(built.root)
             built.dress()
+            built.furnish()
+            built.tilt = TABLE_TILT
+            built.tagScale = TAG_SCALE
             // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
             content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - built.depth / 2 * 0.342f - 0.08f))
             content.addEntity(StageSet.lights(TABLE_AT))
@@ -125,8 +132,15 @@ fun Standup() {
             }
             scene = built
         },
-        update = { _, _ -> scene?.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId)) },
+        update = { _, attachments ->
+            scene?.let { sc ->
+                sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId))
+                tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
+                sc.keepTags(tags.map { it.featureId }.toSet())
+            }
+        },
         attachments = {
+            tags.forEach { t -> AttachmentPanel(id = "tag-${t.featureId}") { PaperTag(t) } }
             AttachmentPanel(id = DECK_ID) { Deck(card, index, cards.size, s.bundle.morning.sample, decided, onExit = { scope.launch { leave(navigator, context, closing = true) } }) }
         },
     )
@@ -206,6 +220,9 @@ private fun Deck(card: MorningCard, index: Int, count: Int, sample: String?, dec
 }
 
 private const val DECK_ID = "standup_deck"
+
+/** Paper tags at about 15 cm across, readable from the stand-up pose: attachment panels are sized in dp. */
+private const val TAG_SCALE = 0.7f
 
 /*
  * Laid out for a standing eye about 1.7 m up (measured in the emulator): the table fills roughly 2°–14° below the

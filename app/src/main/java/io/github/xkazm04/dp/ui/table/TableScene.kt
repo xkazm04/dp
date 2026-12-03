@@ -10,6 +10,15 @@ import com.pico.spatial.core.ecs.HoverEffectComponent
 import com.pico.spatial.core.ecs.InteractableComponent
 import com.pico.spatial.core.ecs.ModelComponent
 import com.pico.spatial.core.ecs.ModelEntity
+import com.pico.spatial.core.ecs.ParticleComponent
+import com.pico.spatial.core.ecs.particle.ParticleBlendingMode
+import com.pico.spatial.core.ecs.particle.ParticleColorVaryingProperty
+import com.pico.spatial.core.ecs.particle.ParticleEmissionLocation
+import com.pico.spatial.core.ecs.particle.ParticleEmitterShape
+import com.pico.spatial.core.ecs.particle.ParticleEmitterShapeType
+import com.pico.spatial.core.ecs.particle.ParticleSpace
+import com.pico.spatial.core.ecs.particle.ParticleVaryingPropertyType
+import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.ecs.SceneUpdateContext
 import com.pico.spatial.core.ecs.System
 import com.pico.spatial.core.ecs.TransformComponent
@@ -49,12 +58,16 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     private val byUuid = mutableMapOf<Long, String>()
     private val materials = mutableMapOf<String, Material>()
     private val scanLine: Entity
+    private val pins = mutableMapOf<String, Pin>()
+    private val tags = mutableMapOf<String, Entity>()
+    private val pinTop get() = maxRise + span * 0.05f
     private val maxRise = span * 0.20f
-    private val paperMaterial: UnlitMaterial
+    private val paperMesh: MeshResource
+    private val paperEntity: ModelEntity
     private var paperTexture: TextureResource? = null
     private var paperState: Paper.State? = null
 
-    private class RoomEntity(val faces: Entity, val ring: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, val pin: Entity, var focused: Boolean? = null) {
+    private class RoomEntity(val faces: Entity, val ring: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, var focused: Boolean? = null) {
         lateinit var edges: Entity
         lateinit var ringLines: Entity
     }
@@ -70,9 +83,11 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val rim = span * 0.022f
         root.addChild(ModelEntity(MeshKit().box(Vector3(-span / 2 - rim, -0.03f, -depth / 2 - rim), Vector3(span / 2 + rim, -0.002f, depth / 2 + rim)).build("table-body"), material("body", BODY)))
 
-        // The paper, backlit: an unlit texture, no tone mapping, so the drawing keeps its colours.
-        paperMaterial = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color.White.toColor4()); setApplyToneMapping(false); toGlobal() }
-        root.addChild(ModelEntity(MeshKit().plane(-span / 2, -depth / 2, span / 2, depth / 2, 0f).build("table-paper"), paperMaterial))
+        // The paper, backlit: an unlit texture, no tone mapping, so the drawing keeps its colours. Until the first
+        // drawing it is plain paper blue; apply() gives it a new material for each drawing.
+        paperMesh = MeshKit().plane(-span / 2, -depth / 2, span / 2, depth / 2, 0f).build("table-paper")
+        paperEntity = ModelEntity(paperMesh, material("paper-blank", PAPER_BLANK))
+        root.addChild(paperEntity)
 
         // The lit rim: a bright white bar around the sheet, and its glow.
         val t = span * 0.006f
@@ -110,22 +125,98 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             ring.addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0f).build("room-roof-${room.id}"), material("roof", GLOW, BlendingMode.ADD, 0.06f)))
             ring.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE, cz))
 
-            val pin = ModelEntity(MeshResource.createSphere(span * 0.010f), material("pin", Palette.pin))
-            pin.enabled = false
-            pin.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE + span * 0.03f, cz))
-
-            faces.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = pin, pinGap = span * 0.03f, cap = ring))
+            faces.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = null, pinGap = 0f, cap = ring))
             root.addChild(faces)
             root.addChild(ring)
-            root.addChild(pin)
-            rooms[room.id] = RoomEntity(faces, ring, faceMesh, edgeMesh, ringMesh, pin).also { it.edges = edges; it.ringLines = ringLines }
+            rooms[room.id] = RoomEntity(faces, ring, faceMesh, edgeMesh, ringMesh).also { it.edges = edges; it.ringLines = ringLines }
             byUuid[faces.getUUID()] = room.id
         }
 
-        scanLine = ModelEntity(MeshResource.createBox(Vector3(0.003f, maxRise + 0.03f, depth + 0.03f), 0f), material("scan", Palette.scan))
+        // The scan band: a curtain of light sweeping across (a bright additive core, a soft wide glow trailing it), and its
+        // light on the paper. Additive throughout, so it never reads as a solid wall.
+        scanLine = Entity().apply { components.set(TransformComponent()) }
+        val bandH = maxRise + span * 0.06f
+        scanLine.addChild(ModelEntity(MeshKit().wall(-depth / 2, depth / 2, 0f, bandH, 0f).build("scan-curtain"), curtainMaterial()))
+        scanLine.addChild(ModelEntity(MeshKit().box(Vector3(-span * 0.0012f, 0f, -depth / 2), Vector3(span * 0.0012f, span * 0.004f, depth / 2)).build("scan-foot"), material("scan-foot", SCAN_CORE)))
+        scanLine.addChild(ModelEntity(MeshKit().plane(-span * 0.06f, -depth / 2, span * 0.004f, depth / 2, 0.0015f).build("scan-floor"), material("scan-floor", Palette.scan, BlendingMode.ADD, 0.30f)))
+        scanLine.addChild(scanMotes(bandH))
         scanLine.enabled = false
         root.addChild(scanLine)
+
+        // A survey pin for every feature: a thin stem from the paper to above the tallest room, an amber head and its
+        // glow. Which pins stand is decided in apply().
+        val stemMesh = MeshKit().box(Vector3(-span * 0.0008f, 0f, -span * 0.0008f), Vector3(span * 0.0008f, pinTop, span * 0.0008f)).build("pin-stem")
+        val headMesh = MeshResource.createSphere(span * 0.0065f).apply { toGlobal() }
+        val haloMesh = MeshResource.createSphere(span * 0.016f).apply { toGlobal() }
+        for (t in site.plan.tiles) {
+            val px = mx(t.box.x + t.box.w * 0.82)
+            val pz = mz(t.box.y + t.box.h * 0.3)
+            val pin = Entity().apply { components.set(TransformComponent().apply { setPosition(Vector3(px, 0f, pz)) }) }
+            pin.addChild(ModelEntity(stemMesh, material("pin-stem", PIN_STEM)))
+            pin.addChild(ModelEntity(headMesh, material("pin-head", Palette.amber)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, pinTop, 0f)) })
+            pin.addChild(ModelEntity(haloMesh, material("pin-halo", Palette.amber, BlendingMode.ADD, 0.22f)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, pinTop, 0f)) })
+            pin.enabled = false
+            root.addChild(pin)
+            pins[t.id] = Pin(pin, px, pz)
+        }
     }
+
+    /**
+     * Motes riding the scan band: fine cyan sparks born along the band's whole depth that drift up and fade, left behind
+     * in world space as the band moves on, so the sweep reads as light passing over the paper.
+     */
+    private fun scanMotes(bandH: Float): Entity = Entity().apply {
+        components.set(TransformComponent().apply { setPosition(Vector3(0f, bandH * 0.15f, 0f)) })
+        components.set(ParticleComponent().apply {
+            emitterShape = ParticleEmitterShape(ParticleEmitterShapeType.BOX, Vector3(span * 0.006f, bandH * 0.3f, depth), ParticleEmissionLocation.VOLUME, 0f, 0f)
+            blendingMode = ParticleBlendingMode.ADDITIVE
+            maxParticleCount = 400
+            birthRate = 140f
+            lifetime = 1.4f
+            startSize = span * 0.005f
+            startSpeed = span * 0.02f
+            emitSpreadingAngle = 35f
+            startColor = ParticleColorVaryingProperty(ParticleVaryingPropertyType.RANDOM, Palette.scan.toColor4(), SCAN_CORE.toColor4())
+            mainSimulation.simulationSpace = ParticleSpace.WORLD
+            mainSimulation.acceleration = Vector3(0f, span * 0.01f, 0f)
+            isLoop = true
+            isEmitting = true
+        })
+    }
+
+    /**
+     * The scan curtain's light: additive, so black is nothing. Brightest where it meets the paper and fading to nothing
+     * above the rooms, and softer toward the table's near and far edges. The texture is set before the material is
+     * used, which is the only way a texture reaches the renderer.
+     */
+    private fun curtainMaterial(): Material {
+        val w = 32; val h = 128
+        val px = IntArray(w * h)
+        val c = Palette.scan
+        for (y in 0 until h) for (x in 0 until w) {
+            // The image's bottom is the curtain's foot (the engine reads V from the bottom). Two black rows at each end
+            // keep the sampler's wrap from drawing a line along the top; the bright foot bar covers the bottom.
+            val low = ((y - 2) / (h - 5f)).coerceIn(0f, 1f)
+            val glow = if (y < 2 || y > h - 3) 0f else low * low
+            val ends = 1f - kotlin.math.abs(x / (w - 1f) * 2f - 1f).let { it * it * it * it }
+            val k = (glow * ends).coerceIn(0f, 1f)
+            fun ch(v: Float) = (v * 255 * k + 40 * k * k).toInt().coerceAtMost(255)
+            px[y * w + x] = android.graphics.Color.argb(255, ch(c.red), ch(c.green), ch(c.blue))
+        }
+        val tex = TextureResource.create(android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)).apply { toGlobal() }
+        return UnlitMaterial.create(BlendingMode.ADD).apply {
+            setBaseColor(Color.White.toColor4())
+            setBaseColorTexture(tex)
+            setCullingMode(MaterialCullingMode.NONE)
+            setApplyToneMapping(false)
+            setDepthWrite(false)
+            toGlobal()
+        }
+    }
+
+    /** A survey pin and where it stands on the table. */
+    private class Pin(val entity: Entity, val x: Float, val z: Float)
+
 
     /**
      * Dresses the table in its physical parts: the aluminium frame and the light box under the glass, a model made for
@@ -136,6 +227,30 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         frame.components[TransformComponent::class.java]?.setScaleVector(Vector3(span, span, span * (depth / span) / FRAME_DEPTH))
         root.addChild(frame)
     }
+
+    /**
+     * Furnishes the plan: every feature stands on its footprint as a small white fixture from the kit
+     * (tools/art/fixtures.py), the kind the bake chose for it. Each kind loads once; the rest are clones sharing its
+     * meshes and materials. The fixtures stand on the paper inside the rooms' glass.
+     */
+    suspend fun furnish() {
+        val kinds = site.plan.tiles.mapNotNull { site.feature(it.id)?.fixture }.toSet()
+        val templates = kinds.associateWith { k -> Entity.loadSuspend("asset://art/fixture_${k.name.lowercase()}.glb") }
+        for (t in site.plan.tiles) {
+            val kind = site.feature(t.id)?.fixture ?: continue
+            val fixture = templates[kind]!!.clone(Entity.CloneOptions(true, true)) ?: continue
+            // The kit is made for a 1.0 by 0.5 footprint; a feature's is its tile, less a margin.
+            val w = (t.box.w / unitPerMetre).toFloat() * 0.72f
+            val d = (t.box.h / unitPerMetre).toFloat() * 0.72f
+            val s = minOf(w, d * 2f)
+            fixture.components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(mx(t.box.x + t.box.w / 2), 0.0015f, mz(t.box.y + t.box.h / 2)))
+                setScaleVector(Vector3(s, s, s))
+            }
+            root.addChild(fixture)
+        }
+    }
+
 
     /** The room a tapped entity stands for, if any. */
     fun roomOf(entity: Entity?): String? = entity?.let { byUuid[it.getUUID()] }
@@ -148,8 +263,15 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown)
         if (state != paperState) {
             paperState = state
+            // A texture set on a material already in use does not reach the renderer, so each drawing gets its own
+            // material, set before the material is attached. Swapping the component closes the old material.
             val next = TextureResource.create(paper.draw(state))
-            paperMaterial.setBaseColorTexture(next)
+            val drawn = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
+                setBaseColor(Color.White.toColor4())
+                setBaseColorTexture(next)
+                setApplyToneMapping(false)
+            }
+            paperEntity.components.set(ModelComponent(paperMesh, drawn))
             paperTexture?.close()
             paperTexture = next
         }
@@ -165,16 +287,50 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 e.edges.components.set(ModelComponent(e.edgeMesh, edgeMaterial(focused)))
                 e.ringLines.components.set(ModelComponent(e.ringMesh, edgeMaterial(focused)))
             }
-            val swept = shown == null && scan.started && site.findingsIn(room.id, lens, decided).any { f ->
-                site.swept(f.feature, scan.progress)
-            }
-            e.pin.enabled = swept
         }
+        // Pins stand on the features with open findings under the lens: today only, and behind a running scan line.
+        val open = if (shown != null) emptySet() else site.rooms.flatMap { site.findingsIn(it.id, lens, decided) }.map { it.feature }
+            .filter { !scan.running || site.swept(it, scan.progress) }.toSet()
+        pins.forEach { (id, p) -> p.entity.enabled = id in open }
         scanLine.enabled = scan.running
         if (scan.running) {
-            scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scan.progress * span - span / 2, (maxRise + 0.03f) / 2, 0f))
+            scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scan.progress * span - span / 2, 0f, 0f))
         }
     }
+
+    /**
+     * Hangs a paper tag on a feature's pin: [panel] is the tag's attachment entity, drawn by the composable that owns
+     * the view. The tag stands upright to the viewer above the pin's head; a tag whose pin is down is hidden.
+     */
+    fun placeTag(featureId: String, panel: Entity) {
+        val p = pins[featureId] ?: return
+        if (tags[featureId] !== panel) {
+            tags[featureId] = panel
+            root.addChild(panel)
+        }
+        panel.components[TransformComponent::class.java]?.apply {
+            setPosition(Vector3(p.x, pinTop + span * 0.035f, p.z))
+            setEulerAngles(EulerAngles(-tilt, 0f, 0f))
+            setScaleVector(Vector3(tagScale))
+        }
+        panel.enabled = p.entity.enabled
+    }
+
+    /**
+     * Hides every tag but those of [ids]. A tagged pin stands at full height; the rest stand smaller and lower, so the
+     * few findings that wait on you read first among the many.
+     */
+    fun keepTags(ids: Set<String>) {
+        tags.forEach { (id, e) -> if (id !in ids) e.enabled = false }
+        pins.forEach { (id, p) -> p.entity.components[TransformComponent::class.java]?.setScaleVector(Vector3(if (id in ids) 1f else BARE_PIN)) }
+    }
+
+    /** The tilt the table's owner gives it, so tags can stand upright against it. */
+    var tilt = 0f
+
+    /** The tags' size: attachment panels are sized in dp, and the table is small; the owner sets what reads well. */
+    var tagScale = 1f
+
 
     /**
      * One shared material per look. Global, because swapping a ModelComponent closes the material the old component
@@ -208,6 +364,11 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         private val RIM = Color(0xFFF4FAFF)
         private val EDGE = Color(0xFFBFE8FF)
         private val GLOW = Color(0xFF6FD3FF)
+        private val SCAN_CORE = Color(0xFFE6FFF6)
+        private val PIN_STEM = Color(0xFFFFD9A0)
+        /** A pin without a tag, as a share of a tagged one. */
+        private const val BARE_PIN = 0.55f
+        private val PAPER_BLANK = Color(0xFF0B2A55)
     }
 }
 

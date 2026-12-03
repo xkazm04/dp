@@ -43,6 +43,15 @@ class MeshKit {
     }
 
     /**
+     * An upright rectangle on the YZ plane at [x], facing +X, with UVs from 0 to 1 (u along Z, v up: the image's top is
+     * the wall's top). Seen from both sides when its material does not cull.
+     */
+    fun wall(z0: Float, z1: Float, y0: Float, y1: Float, x: Float): MeshKit {
+        face(Vector3(1f, 0f, 0f), Vector3(x, y0, z1), Vector3(x, y0, z0), Vector3(x, y1, z0), Vector3(x, y1, z1))
+        return this
+    }
+
+    /**
      * The rectangle outline of a w by d footprint as four bars of [t] thick, from height [y0] to [y1]: a ring when the
      * heights are close, a frame of walls when they are apart.
      */
