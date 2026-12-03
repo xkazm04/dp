@@ -89,6 +89,9 @@ class Site(val bundle: KettleBundle) {
     /** A room on its own sheet, as baked: its bays side by side and its features in a grid in each. */
     fun roomPlan(roomId: String): RoomPlan? = baked.roomPlans[roomId]
 
+    /** The feature whose fixture a bay stands as on the whole-site table (baked: the bay's commonest kind). */
+    fun bayGlyph(bayId: String): String? = baked.bayGlyphs[bayId]
+
     /** A feature's stage and scan position, as baked. */
     fun feature(id: String): Feature? = baked.features[id]
 

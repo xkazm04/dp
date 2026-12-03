@@ -10116,5 +10116,36 @@
         }
       ]
     }
+  },
+  "bayGlyphs": {
+    "analytics.dashboards": "revenue-reports",
+    "analytics.insight": "csv-data-export",
+    "assistant.for-members": "chat-booking-assistant",
+    "assistant.for-studios": "auto-written-class-descriptions",
+    "booking.booking": "cancellation-late-cancel-policy",
+    "booking.check-in": "qr-check-in",
+    "communications.campaigns": "two-way-member-inbox",
+    "communications.messaging": "sms-reminders",
+    "growth.acquisition": "social-booking-button",
+    "growth.retention": "legacy-landing-page-builder",
+    "identity.roles-permissions": "staff-roles-permissions",
+    "identity.sign-in": "social-sign-in",
+    "instructor-tools.pay-performance": "calendar-availability-sync",
+    "instructor-tools.teaching": "instructor-app-mode",
+    "integrations.connected-systems": "wearables-heart-rate",
+    "integrations.developer-platform": "public-rest-api",
+    "member-experience.member-app": "member-profile",
+    "member-experience.public-booking-page": "embeddable-booking-widget",
+    "payments.billing": "recurring-billing-engine",
+    "payments.plans-products": "membership-plans",
+    "platform.compliance": "data-retention-policies",
+    "platform.delivery": "agent-sandbox-guardrails",
+    "platform.infrastructure": "file-storage-cdn",
+    "platform.observability": "on-call-alerting",
+    "scheduling.appointments": "instructor-availability",
+    "scheduling.events-courses": "virtual-classes",
+    "scheduling.timetable": "class-capacity-rules",
+    "studio-setup.locations-rooms": "opening-hours-holidays",
+    "studio-setup.onboarding": "branding-theme-editor"
   }
 }

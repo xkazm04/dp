@@ -6,13 +6,12 @@ import io.github.xkazm04.dp.data.KettleBundle
 import io.github.xkazm04.dp.model.Fill
 import io.github.xkazm04.dp.model.Look
 import io.github.xkazm04.dp.model.Site
-import io.github.xkazm04.dp.model.ghostCap
+import io.github.xkazm04.dp.model.cell
 import io.github.xkazm04.dp.model.paperKey
 import io.github.xkazm04.dp.ui.table.Paper
 import io.github.xkazm04.dp.ui.table.paperMarks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -148,10 +147,30 @@ class MarksTest {
     }
 
     @Test
-    fun theTableCapsOnlyTheRoomAPreviewLowers() {
-        val look = Look(site, "security", null, 1f, null, emptyMap(), "kf-053")
-        assertEquals("the cap stands at the after height", look.troubleBefore("payments")!! - 1, look.ghostCap("payments"))
-        site.rooms.filter { it.id != "payments" }.forEach { assertNull("${it.id} keeps its height", look.ghostCap(it.id)) }
-        assertNull("no preview, no cap", today("security").ghostCap("payments"))
+    fun aCellStandsAtItsReadingAndAPreviewGhostsOnlyWhatItClears() {
+        val feature = site.ledger.first { it.id == "kf-053" }.feature
+        val tile = site.tile(feature)!!
+        val plain = today("security")
+        assertEquals("a cell stands at its reading", site.health(tile, "security"), plain.cell(tile).level)
+        assertFalse("no preview, no ghost", plain.cell(tile).ghost)
+        val previewed = Look(site, "security", null, 1f, null, emptyMap(), "kf-053")
+        assertTrue("the previewed approval ghosts its feature", previewed.cell(tile).ghost)
+        tiles.filter { it.id != feature }.forEach { assertFalse("${it.id} has no ghost", previewed.cell(it).ghost) }
+        val approved = Look(site, "security", null, 1f, null, mapOf("kf-053" to io.github.xkazm04.dp.model.Verdict.APPROVED))
+        assertEquals("an approval it cleared stands good", Health.GOOD, approved.cell(tile).level)
+        assertFalse("and no longer ghosts", approved.cell(tile).ghost)
+        assertEquals("before the scan reads it, a cell lies flat", Health.UNMEASURED, today("security", revealed = 0f).cell(tile).level)
+    }
+
+    @Test
+    fun everyBayStandsAsTheCommonestFixtureOfItsFeatures() {
+        site.plan.bays.forEach { bay ->
+            val tiles = site.tiles(bay.id)
+            if (tiles.isEmpty()) return@forEach
+            val glyph = site.bayGlyph(bay.id)
+            assertTrue("${bay.id}'s glyph is one of its features", tiles.any { it.id == glyph })
+            val counts = tiles.groupingBy { site.feature(it.id)!!.fixture }.eachCount()
+            assertEquals("${bay.id} stands as its commonest kind", counts.values.max(), counts.getValue(site.feature(glyph!!)!!.fixture))
+        }
     }
 }

@@ -38,6 +38,8 @@
 //               ROOM_W by ROOM_H sheet, each as wide as its share of the room's features, with a header for its name;
 //               the features in a grid in each bay, the column count chosen so a cell is nearest 1.5 times as wide as
 //               it is tall
+//   bayGlyphs   the one fixture each bay stands as on the whole-site table, named by a feature that has it: the kind
+//               most of the bay's features have; a tie goes to the kind that comes first in plan order
 //   packs       the night's packs, oldest first: the lens, and of the proposals built on the pack how many are done,
 //               failed or sent back for rework; a pack's ring is its done share
 //
@@ -352,6 +354,17 @@ function bake() {
     roomPlans[r.id] = { width: ROOM_W, height: ROOM_H, bays: outBays, tiles: outTiles };
   }
 
+  // Bay glyphs: at site scale each bay shows one fixture, its commonest kind, as the feature that first has it.
+  const bayGlyphs = {};
+  for (const bay of [...plan.bays].sort((a, b) => a.id.localeCompare(b.id))) {
+    const tiles = (tilesOf.get(bay.id) ?? []).sort(byOrder).filter((t) => features[t.id]);
+    if (!tiles.length) continue;
+    const count = new Map();
+    for (const t of tiles) count.set(features[t.id].fixture, (count.get(features[t.id].fixture) ?? 0) + 1);
+    const top = Math.max(...count.values());
+    bayGlyphs[bay.id] = tiles.find((t) => count.get(features[t.id].fixture) === top).id;
+  }
+
   // The packs: what the swarm built on each branch overnight.
   const packs = [...scan.packs].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)).map((k) => {
     if (!planLenses.has(k.lens)) problem(`scan.json: pack ${k.id} names unknown lens ${k.lens}`);
@@ -366,7 +379,7 @@ function bake() {
   return {
     rev,
     lenses: lenses.map(({ reads, ...l }) => l),
-    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger, packs, roomPlans,
+    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger, packs, roomPlans, bayGlyphs,
   };
 }
 

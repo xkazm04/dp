@@ -60,7 +60,7 @@ class Look(
     fun troubleBefore(roomId: String): Int? = preview?.let { site.trouble(roomId, lens, decided, revealed, shown) }
 
     /** Whether the previewed approval clears the feature under the lens (and no verdict of today already has). */
-    private fun previewClears(id: String) = preview != null && site.cleared(id, lens, counted) && !site.cleared(id, lens, decided)
+    fun previewClears(id: String) = preview != null && site.cleared(id, lens, counted) && !site.cleared(id, lens, decided)
 
     /** Whether the scan line has reached the feature, so its reading may show. */
     fun read(t: PlanTile) = site.swept(t.id, revealed)
@@ -97,10 +97,15 @@ class Look(
 fun paperKey(site: Site, revealed: Float): Int = site.plan.tiles.count { site.swept(it.id, revealed) }
 
 /**
- * Where the table caps a room under a previewed approval: its trouble after the approval, when that is lower than
- * today's; null when nothing is previewed or the approval leaves the room as it is.
+ * How a feature's cell stands on the table: [level] is the reading its height shows (bad tallest, then watch, then
+ * good; unmeasured and not applicable lie flat), as far as the scan has read it, with what today's approvals cleared
+ * standing as good; [ghost] when the previewed approval would clear it, so the table marks where it would drop to.
  */
-fun Look.ghostCap(roomId: String): Int? {
-    val before = troubleBefore(roomId) ?: return null
-    return trouble(roomId).takeIf { it < before }
+data class Cell(val level: Health, val ghost: Boolean)
+
+fun Look.cell(t: PlanTile): Cell {
+    val h = health(t)
+    val troubled = h == Health.BAD || h == Health.WATCH
+    val level = if (troubled && shown == null && site.cleared(t.id, lens, decided)) Health.GOOD else h
+    return Cell(level, level != Health.GOOD && troubled && previewClears(t.id))
 }

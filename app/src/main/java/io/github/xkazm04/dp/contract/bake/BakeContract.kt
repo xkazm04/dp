@@ -42,6 +42,8 @@ data class Bake(
     val packs: List<Pack>,
     /** Each room drawn on its own sheet for the table's room view, by room id. */
     val roomPlans: Map<String, RoomPlan>,
+    /** By bay id, the feature whose fixture the bay stands as on the whole-site table: the bay's commonest kind, first in plan order on a tie. */
+    val bayGlyphs: Map<String, String>,
 )
 
 @Serializable

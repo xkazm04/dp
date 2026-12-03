@@ -21,7 +21,8 @@
     "night",
     "ledger",
     "packs",
-    "roomPlans"
+    "roomPlans",
+    "bayGlyphs"
   ],
   "additionalProperties": false,
   "properties": {
@@ -146,6 +147,14 @@
         "$ref": "#/$defs/roomPlan"
       },
       "description": "Each room drawn on its own sheet for the table's room view, by room id."
+    },
+    "bayGlyphs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "By bay id, the feature whose fixture the bay stands as on the whole-site table: the bay's commonest kind, first in plan order on a tie."
     }
   },
   "$defs": {
