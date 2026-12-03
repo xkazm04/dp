@@ -64,7 +64,7 @@ fun PaperTag(tag: TagInfo) {
 fun WingLabel(letter: String, name: String, onClick: () -> Unit) {
     val said = "Wing $letter, $name"
     Column(
-        Modifier.width(440.dp).clickable(role = Role.Button, onClickLabel = said, onClick = onClick)
+        Modifier.width(360.dp).clickable(role = Role.Button, onClickLabel = said, onClick = onClick)
             .clearAndSetSemantics { contentDescription = said; role = Role.Button }
     ) {
         Text("WING $letter", fontSize = 26.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, letterSpacing = 0.16.em, color = Palette.ink2, maxLines = 1)

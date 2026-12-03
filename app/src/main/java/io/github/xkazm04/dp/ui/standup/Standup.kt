@@ -113,6 +113,7 @@ fun Standup() {
             built.tagScale = TAG_SCALE
             built.labelScale = LABEL_SCALE
             content.addEntity(built.root)
+            built.publish(content, onRoom = { BlueprintStore.focusRoom(it) }, onTile = { BlueprintStore.focusTile(it) })
             scene = built
             place(attachments.entity(CARD_ID), CARD_AT, EulerAngles(CARD_TILT, CARD_YAW, 0f), CARD_SCALE)?.let { content.addEntity(it) }
             place(attachments.entity(STRIP_ID), STRIP_AT, EulerAngles(STRIP_TILT, 0f, 0f), STRIP_SCALE)?.let { content.addEntity(it) }
@@ -248,4 +249,4 @@ private const val GLIM_SCALE = 1.6f
 
 /** Paper tags at about 8 cm across, the wing names over the far edge about a wing wide: the table is at arm's length. */
 private const val TAG_SCALE = 0.6f
-private const val LABEL_SCALE = 0.85f
+private const val LABEL_SCALE = 0.95f

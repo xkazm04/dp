@@ -2,6 +2,9 @@ package io.github.xkazm04.dp.ui.table
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
+import com.pico.spatial.core.container.SpatialViewContent
+import com.pico.spatial.core.ecs.AccessibilityComponent
+import com.pico.spatial.ui.foundation.content.setAccessibilityActions
 import com.pico.spatial.core.ecs.CollisionComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.HoverEffectComponent
@@ -221,6 +224,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 faces.components.set(InteractableComponent())
                 faces.components.set(HoverEffectComponent())
                 faces.components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3(r.w, wallH, r.d))), physicsMaterial = PhysicsMaterialResource()))
+                faces.components.set(AccessibilityComponent("Room: ${room.name}", "${site.tilesInRoom(room.id).size} features; opens its plan").apply { isAccessibilityElement = true })
                 siteGroup.addChild(faces)
                 roomGlass[room.id] = faces
                 byUuid[faces.getUUID()] = room.id
@@ -323,6 +327,28 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             }
             siteGroup.addChild(fixture)
         }
+    }
+
+    private var content: SpatialViewContent? = null
+    private var onRoom: (String) -> Unit = {}
+    private var onTile: (String) -> Unit = {}
+
+    /**
+     * Publishes the table's places to Accessibility, so a screen reader or automation can do what a tap does: each
+     * room's glass opens its plan ([onRoom]) and each feature on a room's plan, built later, focuses it ([onTile]).
+     * Call once, on the main thread, from the view's initial block.
+     */
+    fun publish(content: SpatialViewContent, onRoom: (String) -> Unit, onTile: (String) -> Unit) {
+        this.content = content
+        this.onRoom = onRoom
+        this.onTile = onTile
+        roomGlass.forEach { (id, glass) ->
+            content.setAccessibilityActions(glass, "table.room.$id") { onClick(label = "Open plan") { onRoom(id); true } }
+        }
+    }
+
+    private fun publishTile(target: Entity, tileId: String) {
+        content?.setAccessibilityActions(target, "table.feature.$tileId") { onClick(label = "Focus") { onTile(tileId); true } }
     }
 
     /** The room a tapped entity stands for, if any. */
@@ -563,9 +589,11 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                         components.set(TransformComponent().apply { setPosition(c) })
                         components.set(InteractableComponent())
                         components.set(CollisionComponent(collisionShape = listOf(ShapeResource.createBox(Vector3((b.w / upm).toFloat(), h, (b.h / upm).toFloat()))), physicsMaterial = PhysicsMaterialResource()))
+                        components.set(AccessibilityComponent("Feature: ${tile.name}", "focuses it").apply { isAccessibilityElement = true })
                     }
                     group.addChild(target)
                     tileByUuid[target.getUUID()] = tile.id
+                    publishTile(target, tile.id)
                 }
             }
             group.enabled = false
@@ -639,7 +667,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val wing = site.wing(wingId) ?: return
         if (wingLabels[wingId] !== panel) { wingLabels[wingId] = panel; root.addChild(panel) }
         panel.components[TransformComponent::class.java]?.apply {
-            setPosition(Vector3(mx(wing.box.x + wing.box.w / 2), wallH * 2.3f, mz(wing.box.y) - span * 0.012f))
+            // Its left edge over the wing's left wall, as a drawing letters a wing: the label runs right from there.
+            setPosition(Vector3(mx(wing.box.x) + LABEL_WIDTH_M * labelScale / 2, wallH * 2.3f, mz(wing.box.y) - span * 0.012f))
             setEulerAngles(EulerAngles(-tilt, 0f, 0f))
             setScaleVector(Vector3(labelScale))
         }
@@ -685,6 +714,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         private const val ROOM_INSET = 4.0
         private const val BAY_INSET = 6.0
         private const val CELL_INSET = 7.0
+        /** A wing label's width at scale 1, in metres: [WingLabel]'s 360 dp. */
+        private const val LABEL_WIDTH_M = 360 * 0.00089f
         /** A bay's glyph fills at most this share of its bay. */
         private const val GLYPH_FILL = 0.72f
         /** The frame model's sheet depth for a width of 1.0 (tools/art/light_table.py). */

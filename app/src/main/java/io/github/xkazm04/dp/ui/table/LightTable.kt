@@ -95,6 +95,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
             initial = { content, attachments ->
                 val built = TableScene(context, s, span)
                 content.addEntity(built.root)
+                built.publish(content, onRoom = { BlueprintStore.focusRoom(it) }, onTile = { BlueprintStore.focusTile(it) })
                 built.dress()
                 built.furnish()
                 built.tilt = TILT

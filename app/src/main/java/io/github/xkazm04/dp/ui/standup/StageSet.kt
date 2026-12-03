@@ -5,6 +5,7 @@ import com.pico.spatial.core.ecs.DirectionalLightComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
 import com.pico.spatial.core.ecs.PointLightComponent
+import com.pico.spatial.core.ecs.SpotLightComponent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
@@ -55,8 +56,15 @@ object StageSet {
         // The room's practical lights (tools/art/studio.py): the pendant over the bookcase and the lamp on the desk.
         rig.addChild(point(PENDANT, Color(0xFFFFB866), 16f, 3.2f))
         rig.addChild(point(DESK_LAMP, Color(0xFFFFC27A), 7f, 2.2f))
+        // The pendant's cone, down over the bookcase, so the books themselves catch its light.
+        rig.addChild(Entity().apply {
+            components.set(TransformComponent().apply { setPosition(PENDANT); setEulerAngles(EulerAngles(-90f, 0f, 0f)) })
+            components.set(SpotLightComponent(Color(0xFFFFB45C).toColor4(), 30f, 3.2f, 25f, 60f))
+        })
+        // The light box's own light: cool, rising off the glass onto Glim, the frame and whatever leans over the table.
+        rig.addChild(point(Vector3(table.x, table.y + 0.45f, table.z), Color(0xFF8CCBFF), 6f, 1.6f))
         // What they would bounce, painted on: a warm wash over the bookcase's books, and pools on the floor.
-        rig.addChild(glow(Vector3(PENDANT.x, 1.25f, -2.58f), 2.2f, 2.6f, Color(0xFFFFA64D), 0.8f, upright = true))
+        rig.addChild(glow(Vector3(PENDANT.x, 1.25f, -2.58f), 2.2f, 2.6f, Color(0xFFFFA64D), 0.45f, upright = true))
         rig.addChild(glow(Vector3(PENDANT.x, 0.006f, -2.2f), 2.4f, 1.6f, Color(0xFFFFA64D), 0.45f, upright = false))
         rig.addChild(glow(Vector3(DESK_LAMP.x - 0.1f, 0.76f, DESK_LAMP.z + 0.1f), 1.1f, 0.6f, Color(0xFFFFB866), 0.6f, upright = false))
         rig.addChild(glow(Vector3(DESK_LAMP.x, 1.3f, -4.03f), 1.6f, 1.5f, Color(0xFFFFA64D), 0.35f, upright = true))
