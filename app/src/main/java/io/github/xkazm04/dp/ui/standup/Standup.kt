@@ -91,7 +91,7 @@ fun Standup() {
         initial = { content, attachments ->
             // What you read and answer comes first: the table's paper and rooms, the deck, Glim's card and the tray,
             // so the stage is usable at once. The models load after.
-            val built = TableScene(context, s, TABLE_SPAN, TABLE_RISE)
+            val built = TableScene(context, s, TABLE_SPAN, TABLE_RISE, zooms = true)
             breathe()
             built.root.components[TransformComponent::class.java]?.apply {
                 setPosition(TABLE_AT)
@@ -214,7 +214,7 @@ private const val STRIP_TILT = -62f
 private const val STRIP_SCALE = 0.95f
 
 /** The packs: on the near frame at the left, like a panel at the wrist. */
-private val PACKS_AT = Vector3(-0.64f, 0.99f, -0.61f)
+private val PACKS_AT = Vector3(-0.74f, 0.99f, -0.56f)
 private const val PACKS_TILT = -55f
 private const val PACKS_YAW = 18f
 private const val PACKS_SCALE = 0.75f

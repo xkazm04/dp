@@ -59,8 +59,16 @@ import kotlinx.coroutines.withContext
  * There is no bloom on the headset, so every bright edge carries a wider, faint additive twin: the glow is drawn, not
  * post-processed.
  */
-class TableScene(context: Context, private val site: Site, private val span: Float, rise: Float = 0.20f) {
+class TableScene(context: Context, private val site: Site, private val span: Float, rise: Float = 0.20f, private val zooms: Boolean = false) {
     val root = Entity().apply { setName("table") }
+    /** Everything of the whole-site view: rooms, pins and fixtures. Hidden while the table shows one room's plan. */
+    private val siteGroup = Entity().apply { setName("site"); components.set(TransformComponent()) }
+    /** One room's plan per room the table has zoomed to, built the first time. */
+    private val roomViews = mutableMapOf<String, RoomView>()
+    /** The room the table shows, or null for the whole site. */
+    private var shownRoom: String? = null
+    /** The fixture kit, once [furnish] has loaded it; room plans clone from it. */
+    private var templates: Map<io.github.xkazm04.dp.contract.bake.FeatureFixture, Entity> = emptyMap()
     private val paper = Paper(context, site)
     private val layout = paper.layout
     private val unitPerMetre = (layout.width / span).toFloat()
@@ -97,6 +105,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
 
     init {
         root.components.set(TransformComponent())
+        root.addChild(siteGroup)
 
         // The body under the paper: a dark slab a little larger than the sheet.
         val rim = span * 0.022f
@@ -147,8 +156,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             ring.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE, cz))
 
             faces.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = null, pinGap = 0f, cap = ring))
-            root.addChild(faces)
-            root.addChild(ring)
+            siteGroup.addChild(faces)
+            siteGroup.addChild(ring)
             rooms[room.id] = RoomEntity(room.id, w, d, e, faces, ring, faceMesh, edgeMesh, ringMesh).also { it.edges = edges; it.ringLines = ringLines }
             byUuid[faces.getUUID()] = room.id
         }
@@ -179,7 +188,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             pin.addChild(ModelEntity(headMesh, material("pin-head", Palette.amber)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, pinTop, 0f)) })
             pin.addChild(ModelEntity(haloMesh, material("pin-halo", Palette.amber, BlendingMode.ADD, 0.22f)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, pinTop, 0f)) })
             pin.enabled = false
-            root.addChild(pin)
+            siteGroup.addChild(pin)
             pins[t.id] = Pin(pin, px, pz)
         }
     }
@@ -259,6 +268,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     suspend fun furnish() {
         val kinds = site.plan.tiles.mapNotNull { site.feature(it.id)?.fixture }.toSet()
         val templates = kinds.associateWith { k -> Entity.loadSuspend("asset://art/fixture_${k.name.lowercase()}.glb") }
+        this.templates = templates
         for (t in site.plan.tiles) {
             val kind = site.feature(t.id)?.fixture ?: continue
             val fixture = templates[kind]!!.clone(Entity.CloneOptions(true, true)) ?: continue
@@ -270,7 +280,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 setPosition(Vector3(mx(t.box.x + t.box.w / 2), 0.0015f, mz(t.box.y + t.box.h / 2)))
                 setScaleVector(Vector3(s, s, s))
             }
-            root.addChild(fixture)
+            siteGroup.addChild(fixture)
         }
     }
 
@@ -288,7 +298,15 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val revealed = scan.revealed(lens)
         if (revealStep(revealed) != revealStep(paperRevealed)) paperRevealed = revealed
         val look = Look(site, lens, shown, revealed, since, decided, preview)
-        val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown, paperRevealed, since, look.preview)
+        // A table that zooms shows the focused room's plan; otherwise, and with no room in focus, the whole site.
+        val zoom = if (zooms) focus?.roomId?.takeIf { site.roomPlan(it) != null } else null
+        if (zoom != shownRoom) {
+            shownRoom = zoom
+            siteGroup.enabled = zoom == null
+            roomViews.forEach { (id, v) -> v.group.enabled = id == zoom }
+            zoom?.let { roomView(it).group.enabled = true }
+        }
+        val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown, paperRevealed, since, look.preview, room = zoom)
         if (state != paperState) {
             paperState = state
             drawing.launch {
@@ -337,9 +355,17 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val open = if (shown != null) emptySet() else site.rooms.flatMap { site.findingsIn(it.id, lens, decided) }.map { it.feature }
             .filter { !scan.running || site.swept(it, scan.progress) }.toSet()
         pins.forEach { (id, p) -> p.entity.enabled = id in open }
-        scanLine.enabled = scan.running
-        if (scan.running) {
-            scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scan.progress * span - span / 2, 0f, 0f))
+        // The scan line crosses the site; on a room's plan it shows only while it crosses that room.
+        val view = zoom?.let { roomView(it) }
+        view?.let { v ->
+            if (v.fixtures.isEmpty() && templates.isNotEmpty()) v.furnish()
+            v.orbs.forEach { (id, o) -> o.enabled = id in open }
+            v.focus(focus?.tileId)
+        }
+        val scanX = (scan.progress * site.width).let { u -> if (view != null) view.x(u) else mx(u) }
+        scanLine.enabled = scan.running && scanX != null && scanX in -span / 2..span / 2
+        if (scanLine.enabled) {
+            scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scanX!!, 0f, 0f))
         }
     }
 
@@ -348,6 +374,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      * looks when it talks about the room.
      */
     fun placeTop(roomId: String?): Vector3 {
+        roomViews[shownRoom]?.let { return it.lookAt() }
         val h = roomId?.let { rooms[it]?.faces?.components?.get(RiseComponent::class.java) } ?: return Vector3(0f, 0f, 0f)
         return Vector3(h.x, h.lift + h.current, h.z)
     }
@@ -384,9 +411,93 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         addChild(ModelEntity(MeshKit().ring(r.w * 0.98f, r.d * 0.98f, r.e * 1.4f, -r.e / 2, r.e / 2).build("room-ghost-${r.id}"), material("ghost", Palette.amber)))
         addChild(ModelEntity(MeshKit().ring(r.w * 0.98f, r.d * 0.98f, r.e * 6f, -r.e / 2, r.e / 2).build("room-ghost-glow-${r.id}"), material("ghost-glow", Palette.amber, BlendingMode.ADD, 0.22f)))
         addChild(ModelEntity(MeshKit().plane(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2, 0f).build("room-ghost-lid-${r.id}"), material("ghost-lid", Palette.amber, BlendingMode.ADD, 0.10f)))
-        root.addChild(this)
+        siteGroup.addChild(this)
         r.ghost = this
     }
+
+    /**
+     * One room's plan on the table, mapped through the paper's [Paper.Window] for the room: the room's walls and each
+     * bay's, low and lit; a fixture on every feature, cloned from the kit once it has loaded; and over each feature an
+     * amber orb that shows while a finding waits on it.
+     */
+    private inner class RoomView(val roomId: String) {
+        val group = Entity().apply { setName("room-$roomId"); components.set(TransformComponent()) }
+        private val win = paper.window(roomId)!!
+        private val plan = site.roomPlan(roomId)!!
+        private val upm = (win.width / span).toFloat()
+        /** A room-plan point on the table. */
+        fun at(u: Double, v: Double, y: Float = 0f) = Vector3(((u - win.left) / upm).toFloat() - span / 2, y, ((v - win.top) / upm).toFloat() - depth / 2)
+        /** The site's scan line never crosses a room's own sheet. */
+        fun x(@Suppress("UNUSED_PARAMETER") u: Double): Float? = null
+        private val tileBox = plan.tiles.associate { it.id to it.box }
+        val orbs = mutableMapOf<String, Entity>()
+        val orbAt = mutableMapOf<String, Vector3>()
+        val fixtures = mutableListOf<Entity>()
+
+        init {
+            val wallH = span * 0.03f
+            val t = span * 0.004f
+            fun walls(b: io.github.xkazm04.dp.contract.bake.RoomBox, inset: Float, h: Float, th: Float, key: String) {
+                val w = (b.w / upm).toFloat() - inset * 2
+                val d = (b.h / upm).toFloat() - inset * 2
+                val e = Entity().apply { components.set(TransformComponent().apply { setPosition(at(b.x + b.w / 2, b.y + b.h / 2)) }) }
+                e.addChild(ModelEntity(MeshKit().ring(w, d, th, 0f, h).build("plan-wall-$key"), material("edge", EDGE)))
+                e.addChild(ModelEntity(MeshKit().ring(w, d, th * 3f, 0f, h * 0.6f).build("plan-wall-glow-$key"), material("edge-glow", GLOW, BlendingMode.ADD, 0.22f)))
+                group.addChild(e)
+            }
+            walls(io.github.xkazm04.dp.contract.bake.RoomBox(-24.0, -24.0, plan.width + 48, plan.height + 48), 0f, wallH, t, roomId)
+            plan.bays.forEach { bay -> walls(bay.box, span * 0.006f, wallH * 0.55f, t * 0.7f, bay.id) }
+            val orbMesh = MeshResource.createSphere(span * 0.0055f).apply { toGlobal() }
+            val haloMesh = MeshResource.createSphere(span * 0.012f).apply { toGlobal() }
+            for (tile in site.tilesInRoom(roomId)) {
+                val p = fixtureAt(tile)
+                val at = Vector3(p.x, span * 0.04f, p.z)
+                val orb = Entity().apply { components.set(TransformComponent().apply { setPosition(at) }) }
+                orb.addChild(ModelEntity(orbMesh, material("orb", ORB)))
+                orb.addChild(ModelEntity(haloMesh, material("pin-halo", Palette.amber, BlendingMode.ADD, 0.22f)))
+                orb.enabled = false
+                group.addChild(orb)
+                orbs[tile.id] = orb
+                orbAt[tile.id] = at
+            }
+            group.enabled = false
+            root.addChild(group)
+        }
+
+        /** The fixtures, at plan scale: each feature's kit piece in the upper part of its footprint, under its orb. */
+        fun furnish() {
+            for (tile in site.tilesInRoom(roomId)) {
+                val kind = site.feature(tile.id)?.fixture ?: continue
+                val f = templates[kind]?.clone(Entity.CloneOptions(true, true)) ?: continue
+                val box = tileBox[tile.id] ?: continue
+                val s = minOf((box.w / upm).toFloat() * 0.45f, (box.h / upm).toFloat() * 0.42f * 2f)
+                f.components[TransformComponent::class.java]?.apply {
+                    setPosition(fixtureAt(tile).let { Vector3(it.x, 0.002f, it.z) })
+                    setScaleVector(Vector3(s))
+                }
+                group.addChild(f)
+                fixtures += f
+            }
+        }
+
+        /**
+         * Where a feature's fixture stands: centred across its footprint, in the upper third of it as the sheet reads
+         * (the name is drawn below it).
+         */
+        private fun fixtureAt(tile: io.github.xkazm04.dp.contract.plan.PlanTile): Vector3 =
+            tileBox[tile.id]?.let { at(it.x + it.w / 2, it.y + it.h * 0.32) } ?: at(0.0, 0.0)
+
+        /** The feature in focus on this plan: Glim looks at it, and the paper marks it. */
+        fun focus(tileId: String?) {
+            focused = tileId?.takeIf { it in orbAt }
+        }
+        private var focused: String? = null
+
+        /** Where Glim looks on this plan: the focused feature, else the room's middle. */
+        fun lookAt(): Vector3 = focused?.let { orbAt[it] } ?: at(plan.width / 2, plan.height / 2)
+    }
+
+    private fun roomView(id: String): RoomView = roomViews.getOrPut(id) { RoomView(id) }
 
     /** A room's height for a trouble count. */
     private fun rise(count: Int) = MIN_RISE + maxRise * count / site.maxTrouble
@@ -396,6 +507,18 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      * the view. The tag stands upright to the viewer above the pin's head; a tag whose pin is down is hidden.
      */
     fun placeTag(featureId: String, panel: Entity) {
+        roomViews[shownRoom]?.let { v ->
+            val at = v.orbAt[featureId]
+            if (tags[featureId] !== panel) { tags[featureId] = panel; root.addChild(panel) }
+            if (at == null) { panel.enabled = false; return }
+            panel.components[TransformComponent::class.java]?.apply {
+                setPosition(Vector3(at.x, at.y + span * 0.03f, at.z))
+                setEulerAngles(EulerAngles(-tilt, 0f, 0f))
+                setScaleVector(Vector3(tagScale))
+            }
+            panel.enabled = v.orbs[featureId]?.enabled == true
+            return
+        }
         val p = pins[featureId] ?: return
         if (tags[featureId] !== panel) {
             tags[featureId] = panel
@@ -466,6 +589,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         /** A pin without a tag, as a share of a tagged one. */
         private const val BARE_PIN = 0.55f
         private val PAPER_BLANK = Color(0xFF0B2A55)
+        private val ORB = Color(0xFFFFE3A6)
     }
 }
 

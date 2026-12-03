@@ -22,6 +22,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
@@ -65,7 +66,8 @@ class Paper(context: Context, private val site: Site) {
      * [revealed] is how far a running scan has read (1 when none runs); a caller that follows the scan should build a new
      * state only when what it reveals changes ([paperKey]), or in coarser steps, never once per frame: a drawing is slow. [since] is
      * the baseline compare's change set (null when compare is off; [at] is then null too, as on the sheet). [preview] is
-     * the approval previewed before its verdict, whose cleared features the paper marks better.
+     * the approval previewed before its verdict, whose cleared features the paper marks better. [room], when set, zooms
+     * the whole sheet to that room's plan ([window]).
      */
     data class State(
         val lens: String,
@@ -76,7 +78,30 @@ class Paper(context: Context, private val site: Site) {
         val revealed: Float = 1f,
         val since: Change? = null,
         val preview: String? = null,
+        val room: String? = null,
     )
+
+    /**
+     * What a zoomed sheet shows, in the room plan's own units ([io.github.xkazm04.dp.model.Site.roomPlan]): [width] by
+     * [height], always the sheet's shape; a plan point (u, v) lands at (u - [left], v - [top]).
+     */
+    data class Window(val left: Double, val top: Double, val width: Double, val height: Double)
+
+    /**
+     * The window on a room's baked plan: the plan across the sheet with a margin, under a 7% margin at the top, and the band
+     * below it for the title block, the breadcrumb and the key plan. Null for a room with no plan.
+     */
+    fun window(roomId: String): Window? {
+        val plan = site.roomPlan(roomId) ?: return null
+        val aspect = layout.width / layout.height
+        var width = plan.width * 1.05
+        var height = width / aspect
+        if (height < plan.height / 0.75) {
+            height = plan.height / 0.75
+            width = height * aspect
+        }
+        return Window(-(width - plan.width) / 2, -height * 0.07, width, height)
+    }
 
     /** Draws the paper for [state] into a new bitmap of [WIDTH] pixels across. */
     fun draw(state: State): Bitmap {
@@ -84,7 +109,9 @@ class Paper(context: Context, private val site: Site) {
         val h = (WIDTH * layout.height / layout.width).toInt()
         val image = ImageBitmap(w, h)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(w.toFloat(), h.toFloat())) {
-            paint(state, (w / layout.width).toFloat())
+            val room = state.room?.let { site.room(it) }
+            val win = room?.let { window(it.id) }
+            if (room != null && win != null) paintRoom(state, room, win) else paint(state, (w / layout.width).toFloat())
         }
         return image.asAndroidBitmap()
     }
@@ -165,6 +192,87 @@ class Paper(context: Context, private val site: Site) {
         if (selected) drawRect(ACCENT, Offset(r.left - 9f, r.top - 9f), Size(r.width + 18f, r.height + 18f), style = Stroke(2.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(12f, 8f))))
     }
 
+    /**
+     * One room's plan across the whole sheet, read from the table's edge: the room's walls, each bay outlined with its
+     * name, and every feature with its name in large type and, when findings wait on it, how many ("2 OPEN"). Below: the
+     * title block (room plan, wing, bays, features and open findings), the breadcrumb and the key plan.
+     */
+    private fun DrawScope.paintRoom(st: State, room: io.github.xkazm04.dp.contract.plan.PlanRoom, win: Window) {
+        val s = (size.width / win.width).toFloat()
+        val plan = site.roomPlan(room.id)!!
+        fun rect(b: io.github.xkazm04.dp.contract.bake.RoomBox) = Rect(((b.x - win.left) * s).toFloat(), ((b.y - win.top) * s).toFloat(), ((b.x + b.w - win.left) * s).toFloat(), ((b.y + b.h - win.top) * s).toFloat())
+        val tileBox = plan.tiles.associate { it.id to it.box }
+
+        drawRect(Brush.radialGradient(listOf(PAPER_HI, PAPER, PAPER_LO), center, size.maxDimension * 0.62f))
+        draftingGrid(0.0, 0.0, win.width, win.height, { (it * s).toFloat() }, { (it * s).toFloat() },
+            fine = LINE.copy(alpha = 0.07f), bold = LINE.copy(alpha = 0.16f), boldWidth = 1.6f)
+        val border = Rect(18f, 18f, size.width - 18f, size.height - 18f)
+        drawRect(LINE.copy(alpha = 0.55f), border.topLeft, border.size, style = Stroke(2.2f))
+
+        // The room's walls round all its bays: a wide glow, a double line.
+        val rr = rect(io.github.xkazm04.dp.contract.bake.RoomBox(-24.0, -24.0, plan.width + 48, plan.height + 48))
+        drawRect(GLOW.copy(alpha = 0.25f), rr.topLeft, rr.size, style = Stroke(18f))
+        drawRect(LINE, rr.topLeft, rr.size, style = Stroke(5f))
+        drawRect(LINE.copy(alpha = 0.4f), Offset(rr.left - 12f, rr.top - 12f), Size(rr.width + 24f, rr.height + 24f), style = Stroke(1.4f))
+
+        val open = site.findingsIn(room.id, st.lens, st.decided).filter { st.at == null && site.swept(it.feature, st.revealed) }.groupingBy { it.feature }.eachCount()
+        val marks = paperMarks(site, st)
+        val bayBox = plan.bays.associate { it.id to it.box }
+        site.bays(room.id).forEach { bay ->
+            val br = rect(bayBox[bay.id] ?: return@forEach).deflate(10f)
+            drawRect(GLOW.copy(alpha = 0.16f), br.topLeft, br.size, style = Stroke(9f))
+            drawRect(LINE.copy(alpha = 0.9f), br.topLeft, br.size, style = Stroke(2.6f))
+            label(bay.name.uppercase(), Offset(br.left + 22f, br.top + 40f), 32f, INK, FontWeight.SemiBold, tracking = 0.12f, maxWidth = br.width - 36f)
+            site.tiles(bay.id).forEach { t ->
+                val tr = rect(tileBox[t.id] ?: return@forEach).deflate(14f)
+                val m = marks.getValue(t.id)
+                if (t.id == st.tileId) {
+                    drawRect(ACCENT.copy(alpha = 0.12f), tr.topLeft, tr.size)
+                    drawRect(ACCENT, tr.topLeft, tr.size, style = Stroke(3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(14f, 9f))))
+                } else {
+                    drawRect(LINE.copy(alpha = 0.22f), tr.topLeft, tr.size, style = Stroke(1.2f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 8f))))
+                }
+                // The feature's stage as a slim bar along the top of its footprint, as the sheet fills it.
+                stageFill(Rect(tr.left + tr.width * 0.2f, tr.top + 10f, tr.right - tr.width * 0.2f, tr.top + 22f), m, base = LINE.copy(alpha = 0.1f), ink = LINE.copy(alpha = STAGE_INK), fine = false)
+                healthMark(Rect(tr.left + tr.width * 0.2f, tr.top + 10f, tr.right - tr.width * 0.2f, tr.top + 22f), m.health, k = MARK_WEIGHT)
+                // The name in the lower half, under the fixture standing on it; the open count under the name.
+                val name = measurer.measure(
+                    t.name, TextStyle(color = INK, fontSize = 30.sp, fontWeight = FontWeight.Medium, fontFamily = Type.sans, textAlign = TextAlign.Center),
+                    overflow = TextOverflow.Ellipsis, maxLines = 2, constraints = Constraints(minWidth = tr.width.toInt().coerceAtLeast(1), maxWidth = tr.width.toInt().coerceAtLeast(1)),
+                )
+                val ny = tr.top + tr.height * 0.56f
+                drawText(name, topLeft = Offset(tr.left, ny))
+                open[t.id]?.let { n -> label("$n OPEN", Offset(tr.center.x, ny + name.size.height + 16f), 22f, AMBER, FontWeight.SemiBold, mono = true, tracking = 0.1f, centred = true) }
+            }
+        }
+
+        // The band below the room: the title block on the left, the breadcrumb, the key plan on the right.
+        val bandTop = rr.bottom + 46f
+        val wing = site.wing(room.parentId)
+        val tb = Rect(60f, bandTop, minOf(size.width * 0.46f, 1180f), bandTop + 150f)
+        drawRect(PAPER_LO.copy(alpha = 0.6f), tb.topLeft, tb.size)
+        drawRect(LINE.copy(alpha = 0.8f), tb.topLeft, tb.size, style = Stroke(1.8f))
+        drawLine(LINE.copy(alpha = 0.5f), Offset(tb.left, tb.top + 70f), Offset(tb.right, tb.top + 70f), 1f)
+        label("ROOM PLAN — ${room.name.uppercase()}", Offset(tb.left + 24f, tb.top + 14f), 40f, INK, FontWeight.SemiBold, tracking = 0.08f, maxWidth = tb.width - 48f)
+        val features = site.tilesInRoom(room.id).size
+        val findings = open.values.sum()
+        label("WING ${wing?.letter ?: ""}  ·  ${site.bays(room.id).size} BAYS  ·  $features FEATURES  ·  $findings OPEN FINDINGS  ·  ${site.lens(st.lens).name.uppercase()} LENS",
+            Offset(tb.left + 24f, tb.top + 92f), 22f, INK2, FontWeight.Medium, mono = true, tracking = 0.1f, maxWidth = tb.width - 48f)
+        wing?.let { label("${it.letter}  ${it.name}   ›   ${room.name}", Offset(tb.right + 60f, tb.top + 48f), 40f, INK, FontWeight.Medium, maxWidth = size.width - tb.right - 520f) }
+        keyPlan(Rect(size.width - 420f, bandTop + 6f, size.width - 60f, bandTop + 150f), room.id)
+    }
+
+    /** The key plan: the whole site in miniature, wings outlined, [roomId] filled, so a zoomed sheet says where it is. */
+    private fun DrawScope.keyPlan(box: Rect, roomId: String) {
+        label("KEY PLAN", Offset(box.left, box.top - 30f), 18f, INK2, FontWeight.Medium, mono = true, tracking = 0.12f)
+        val k = minOf(box.width / site.width.toFloat(), box.height / site.depth.toFloat())
+        val ox = box.left + (box.width - site.width.toFloat() * k) / 2
+        val oy = box.top + (box.height - site.depth.toFloat() * k) / 2
+        fun r(b: io.github.xkazm04.dp.contract.plan.PlanBox) = Rect(ox + b.x.toFloat() * k, oy + b.y.toFloat() * k, ox + (b.x + b.w).toFloat() * k, oy + (b.y + b.h).toFloat() * k)
+        site.rooms.forEach { val rr = r(it.box); drawRect(if (it.id == roomId) ACCENT.copy(alpha = 0.7f) else LINE.copy(alpha = 0.08f), rr.topLeft, rr.size); drawRect(LINE.copy(alpha = 0.5f), rr.topLeft, rr.size, style = Stroke(1f)) }
+        site.wings.forEach { val wr = r(it.box); drawRect(LINE, wr.topLeft, wr.size, style = Stroke(2f)) }
+    }
+
     /** A compass rose: a ring, cardinal ticks and a north needle. */
     private fun DrawScope.compass(c: Offset, r: Float) {
         drawCircle(LINE.copy(alpha = 0.7f), r, c, style = Stroke(1.6f))
@@ -236,6 +344,7 @@ class Paper(context: Context, private val site: Site) {
         val INK = Color(0xFFE9F6FF)
         val INK2 = Color(0xFFA8CDEB)
         val ACCENT = Palette.accent
+        val AMBER = Palette.amber
 
         /** The stage fills' ink on the paper: lighter than on the sheet, as the table's light shines through it. */
         const val STAGE_INK = 0.6f
