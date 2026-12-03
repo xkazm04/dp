@@ -193,7 +193,8 @@
       "type": "object",
       "required": [
         "stage",
-        "sweepAt"
+        "sweepAt",
+        "fixture"
       ],
       "additionalProperties": false,
       "properties": {
@@ -226,6 +227,16 @@
           "minimum": 0,
           "maximum": 1,
           "description": "The scan progress (0 to 1) at which the scan line reaches the feature."
+        },
+        "fixture": {
+          "description": "The furniture the feature stands as on the light table.",
+          "enum": [
+            "desk",
+            "round",
+            "shelf",
+            "sofa",
+            "plant"
+          ]
         }
       }
     },

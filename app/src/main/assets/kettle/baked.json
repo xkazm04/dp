@@ -77,548 +77,681 @@
   "features": {
     "1-1-appointments": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "desk"
     },
     "accounting-sync": {
       "stage": "live",
-      "sweepAt": 0.9538
+      "sweepAt": 0.9538,
+      "fixture": "round"
     },
     "agent-sandbox-guardrails": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "round"
     },
     "attendance-history": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "round"
     },
     "attendance-utilisation-heatmap": {
       "stage": "live",
-      "sweepAt": 0.9538
+      "sweepAt": 0.9538,
+      "fixture": "sofa"
     },
     "audit-log": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "auto-written-class-descriptions": {
       "stage": "flagged",
       "rollout": 25,
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "plant"
     },
     "automated-journeys": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "plant"
     },
     "automation-connector": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "round"
     },
     "background-job-queue": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "desk"
     },
     "bank-debit-sepa": {
       "stage": "in-dev",
       "progress": 80,
-      "sweepAt": 0.5459
+      "sweepAt": 0.5459,
+      "fixture": "desk"
     },
     "book-a-class": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "round"
     },
     "book-for-friends-family": {
       "stage": "in-dev",
       "progress": 83,
-      "sweepAt": 0.3197
+      "sweepAt": 0.3197,
+      "fixture": "desk"
     },
     "branding-theme-editor": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "shelf"
     },
     "buffers-travel-time": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "plant"
     },
     "calendar-availability-sync": {
       "stage": "flagged",
       "rollout": 25,
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "round"
     },
     "calendar-feed-ical": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "plant"
     },
     "cancellation-late-cancel-policy": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "sofa"
     },
     "card-data-tokenization": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "card-payments": {
       "stage": "live",
-      "sweepAt": 0.5013
+      "sweepAt": 0.5013,
+      "fixture": "plant"
     },
     "chat-booking-assistant": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "sofa"
     },
     "churn-outreach-drafts": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "desk"
     },
     "churn-risk-scores": {
       "stage": "live",
-      "sweepAt": 0.9538
+      "sweepAt": 0.9538,
+      "fixture": "shelf"
     },
     "ci-pipeline": {
       "stage": "flagged",
       "rollout": 50,
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "shelf"
     },
     "class-capacity-rules": {
       "stage": "in-review",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "desk"
     },
     "class-packs-credits": {
       "stage": "live",
-      "sweepAt": 0.5013
+      "sweepAt": 0.5013,
+      "fixture": "shelf"
     },
     "class-roster-notes": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "desk"
     },
     "class-types-catalog": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "desk"
     },
     "cloud-cost-monitoring": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "desk"
     },
     "cookie-consent": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "shelf"
     },
     "corporate-memberships": {
       "stage": "live",
-      "sweepAt": 0.5906
+      "sweepAt": 0.5906,
+      "fixture": "round"
     },
     "csv-data-export": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "round"
     },
     "custom-booking-domain": {
       "stage": "live",
-      "sweepAt": 0.3197
+      "sweepAt": 0.3197,
+      "fixture": "shelf"
     },
     "custom-report-builder": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "round"
     },
     "custom-role-builder": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "desk"
     },
     "data-retention-policies": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "sofa"
     },
     "database-backups-point-in-time-restore": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "digital-waiver-signing": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "round"
     },
     "disaster-recovery-plan": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "distributed-tracing": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "sofa"
     },
     "door-access-control": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "desk"
     },
     "drag-and-drop-timetable-editor": {
       "stage": "live",
-      "sweepAt": 0.3197
+      "sweepAt": 0.3197,
+      "fixture": "shelf"
     },
     "email-campaigns": {
       "stage": "live",
-      "sweepAt": 0.7722
+      "sweepAt": 0.7722,
+      "fixture": "desk"
     },
     "email-password-sign-in": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "shelf"
     },
     "embeddable-booking-widget": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "desk"
     },
     "end-to-end-test-suite": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "desk"
     },
     "equipment-resource-booking": {
       "stage": "live",
-      "sweepAt": 0.3197
+      "sweepAt": 0.3197,
+      "fixture": "plant"
     },
     "failed-payment-dunning": {
       "stage": "flagged",
       "rollout": 25,
-      "sweepAt": 0.5459
+      "sweepAt": 0.5459,
+      "fixture": "round"
     },
     "family-plans": {
       "stage": "live",
-      "sweepAt": 0.5906
+      "sweepAt": 0.5906,
+      "fixture": "plant"
     },
     "favourites-follow-instructors": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "desk"
     },
     "feature-flag-service": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "plant"
     },
     "file-storage-cdn": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "freeze-pause-membership": {
       "stage": "live",
-      "sweepAt": 0.5459
+      "sweepAt": 0.5459,
+      "fixture": "round"
     },
     "front-desk-check-in-kiosk": {
       "stage": "flagged",
       "rollout": 75,
-      "sweepAt": 0.3197
+      "sweepAt": 0.3197,
+      "fixture": "sofa"
     },
     "gdpr-export-erasure": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "sofa"
     },
     "gift-cards": {
       "stage": "live",
-      "sweepAt": 0.5906
+      "sweepAt": 0.5906,
+      "fixture": "shelf"
     },
     "instructor-app-mode": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "sofa"
     },
     "instructor-availability": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "sofa"
     },
     "instructor-performance-stats": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "sofa"
     },
     "instructor-reports": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "desk"
     },
     "intro-offers": {
       "stage": "live",
-      "sweepAt": 0.5459
+      "sweepAt": 0.5459,
+      "fixture": "desk"
     },
     "invoice-ocr": {
       "stage": "in-dev",
       "progress": 89,
-      "sweepAt": 0.5459
+      "sweepAt": 0.5459,
+      "fixture": "desk"
     },
     "invoices-receipts": {
       "stage": "live",
-      "sweepAt": 0.5906
+      "sweepAt": 0.5906,
+      "fixture": "round"
     },
     "lead-capture-forms": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "round"
     },
     "legacy-landing-page-builder": {
       "stage": "deprecated",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "shelf"
     },
     "legacy-system-migration": {
       "stage": "deprecated",
-      "sweepAt": 0.3643
+      "sweepAt": 0.3643,
+      "fixture": "plant"
     },
     "locations-rooms": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "sofa"
     },
     "loyalty-points": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "desk"
     },
     "magic-link-login": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "member-import-from-csv": {
       "stage": "live",
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "round"
     },
     "member-mobile-app": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "plant"
     },
     "member-profile": {
       "stage": "live",
-      "sweepAt": 0.7722
+      "sweepAt": 0.7722,
+      "fixture": "round"
     },
     "membership-plans": {
       "stage": "live",
-      "sweepAt": 0.5013
+      "sweepAt": 0.5013,
+      "fixture": "desk"
     },
     "message-template-editor": {
       "stage": "flagged",
       "rollout": 75,
-      "sweepAt": 0.7722
+      "sweepAt": 0.7722,
+      "fixture": "shelf"
     },
     "multi-location-management": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "desk"
     },
     "multi-session-courses": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "sofa"
     },
     "multi-studio-account-switching": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "round"
     },
     "multi-tenant-data-isolation": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "sofa"
     },
     "no-show-tracking-penalties": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "desk"
     },
     "notification-preferences": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "plant"
     },
     "on-call-alerting": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "plant"
     },
     "opening-hours-holidays": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "shelf"
     },
     "operations-anomaly-alerts": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "shelf"
     },
     "pay-rates-payroll-export": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "plant"
     },
     "payment-terminal": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "desk"
     },
     "payout-reconciliation": {
       "stage": "live",
-      "sweepAt": 0.5906
+      "sweepAt": 0.5906,
+      "fixture": "desk"
     },
     "platform-sign-in": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "desk"
     },
     "preview-environments": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "plant"
     },
     "progress-milestones": {
       "stage": "in-dev",
       "progress": 38,
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "desk"
     },
     "promo-codes": {
       "stage": "in-review",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "desk"
     },
     "public-rest-api": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "plant"
     },
     "push-notifications": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "plant"
     },
     "qr-check-in": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "shelf"
     },
     "rate-limiting-abuse-protection": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "plant"
     },
     "recurring-auto-booking": {
       "stage": "flagged",
       "rollout": 50,
-      "sweepAt": 0.3643
+      "sweepAt": 0.3643,
+      "fixture": "sofa"
     },
     "recurring-billing-engine": {
       "stage": "in-review",
-      "sweepAt": 0.5459
+      "sweepAt": 0.5459,
+      "fixture": "desk"
     },
     "recurring-class-schedule": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "round"
     },
     "referral-program": {
       "stage": "live",
-      "sweepAt": 0.7722
+      "sweepAt": 0.7722,
+      "fixture": "plant"
     },
     "refunds-account-credit": {
       "stage": "in-review",
-      "sweepAt": 0.5013
+      "sweepAt": 0.5013,
+      "fixture": "desk"
     },
     "release-train-automation": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "retail-point-of-sale": {
       "stage": "live",
-      "sweepAt": 0.5013
+      "sweepAt": 0.5013,
+      "fixture": "sofa"
     },
     "revenue-reports": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "shelf"
     },
     "reviews-ratings": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "round"
     },
     "schedule-optimizer": {
       "stage": "live",
-      "sweepAt": 0.9538
+      "sweepAt": 0.9538,
+      "fixture": "sofa"
     },
     "schedule-templates": {
       "stage": "live",
-      "sweepAt": 0.3643
+      "sweepAt": 0.3643,
+      "fixture": "round"
     },
     "scheduled-report-emails": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "desk"
     },
     "seo-class-pages": {
       "stage": "live",
-      "sweepAt": 0.7722
+      "sweepAt": 0.7722,
+      "fixture": "sofa"
     },
     "sessions-device-list": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "sofa"
     },
     "small-group-private-sessions": {
       "stage": "live",
-      "sweepAt": 0.3197
+      "sweepAt": 0.3197,
+      "fixture": "sofa"
     },
     "sms-reminders": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "shelf"
     },
     "soc-2-controls": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "plant"
     },
     "social-booking-button": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "desk"
     },
     "social-sign-in": {
       "stage": "in-review",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "desk"
     },
     "spot-selection": {
       "stage": "live",
-      "sweepAt": 0.4089
+      "sweepAt": 0.4089,
+      "fixture": "sofa"
     },
     "staff-roles-permissions": {
       "stage": "live",
-      "sweepAt": 0.0042
+      "sweepAt": 0.0042,
+      "fixture": "round"
     },
     "structured-logging": {
       "stage": "live",
-      "sweepAt": 0.0488
+      "sweepAt": 0.0488,
+      "fixture": "shelf"
     },
     "studio-kpi-dashboard": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "plant"
     },
     "studio-onboarding-wizard": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "desk"
     },
     "sub-request-board": {
       "stage": "live",
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "shelf"
     },
     "substitute-instructor-swap": {
       "stage": "live",
-      "sweepAt": 0.4089
+      "sweepAt": 0.4089,
+      "fixture": "sofa"
     },
     "tax-handling": {
       "stage": "live",
-      "sweepAt": 0.5013
+      "sweepAt": 0.5013,
+      "fixture": "desk"
     },
     "transactional-email": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "shelf"
     },
     "trial-to-member-funnel": {
       "stage": "live",
-      "sweepAt": 0.7276
+      "sweepAt": 0.7276,
+      "fixture": "round"
     },
     "two-factor-auth-for-staff": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "plant"
     },
     "two-way-member-inbox": {
       "stage": "live",
-      "sweepAt": 0.6829
+      "sweepAt": 0.6829,
+      "fixture": "plant"
     },
     "uptime-slo-dashboards": {
       "stage": "live",
-      "sweepAt": 0.0934
+      "sweepAt": 0.0934,
+      "fixture": "plant"
     },
     "virtual-classes": {
       "stage": "live",
-      "sweepAt": 0.1858
+      "sweepAt": 0.1858,
+      "fixture": "round"
     },
     "waitlist-odds-prediction": {
       "stage": "live",
-      "sweepAt": 0.9092
+      "sweepAt": 0.9092,
+      "fixture": "desk"
     },
     "waitlist-with-auto-promote": {
       "stage": "in-dev",
       "progress": 56,
-      "sweepAt": 0.2751
+      "sweepAt": 0.2751,
+      "fixture": "desk"
     },
     "wallet-pass": {
       "stage": "live",
-      "sweepAt": 0.7722
+      "sweepAt": 0.7722,
+      "fixture": "round"
     },
     "wearables-heart-rate": {
       "stage": "live",
-      "sweepAt": 0.8646
+      "sweepAt": 0.8646,
+      "fixture": "round"
     },
     "webhooks": {
       "stage": "live",
-      "sweepAt": 0.9538
+      "sweepAt": 0.9538,
+      "fixture": "desk"
     },
     "workshops-events": {
       "stage": "flagged",
       "rollout": 25,
-      "sweepAt": 0.2304
+      "sweepAt": 0.2304,
+      "fixture": "plant"
     }
   },
   "trouble": {

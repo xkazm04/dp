@@ -91,6 +91,8 @@ data class Feature(
     val rollout: Int? = null,
     /** The scan progress (0 to 1) at which the scan line reaches the feature. */
     val sweepAt: Double,
+    /** The furniture the feature stands as on the light table. */
+    val fixture: FeatureFixture,
 )
 
 /** Where the feature is in its life. */
@@ -103,6 +105,16 @@ enum class FeatureStage {
     @SerialName("flagged") FLAGGED,
     @SerialName("live") LIVE,
     @SerialName("deprecated") DEPRECATED,
+}
+
+/** The furniture the feature stands as on the light table. */
+@Serializable
+enum class FeatureFixture {
+    @SerialName("desk") DESK,
+    @SerialName("round") ROUND,
+    @SerialName("shelf") SHELF,
+    @SerialName("sofa") SOFA,
+    @SerialName("plant") PLANT,
 }
 
 @Serializable

@@ -19,6 +19,8 @@
 //   clears      approving an open (proposed) proposal takes its feature out of trouble under General and under the
 //               proposal's own lens, wherever the feature is in trouble there; declining takes out nothing
 //   sweepAt     the scan line crosses the site left to right, reaching a feature at its left edge's share of the width
+//   fixture     the furniture a feature stands as on the light table: a desk while it is being built or reviewed,
+//               otherwise one of the kit chosen steadily from its id, so the same feature always looks the same
 //   readings    for every feature in trouble under a lens: why (the latest measurement's evidence, else the open
 //               finding's own reading, else the lens's plain sentence; under General, which lenses read bad or watch)
 //               and what clears it (the open proposals on that feature under that lens; under General, under any)
@@ -122,7 +124,7 @@ function bake() {
     if (!STAGES.has(f.stage)) problem(`features.json: ${t.id} has unknown stage ${f.stage}`);
     if ((f.progress != null) !== (f.stage === 'in-dev')) problem(`features.json: ${t.id}: progress belongs to in-dev, and only there`);
     if ((f.rollout != null) !== (f.stage === 'flagged')) problem(`features.json: ${t.id}: rollout belongs to flagged, and only there`);
-    features[t.id] = { stage: f.stage, ...(f.progress != null && { progress: f.progress }), ...(f.rollout != null && { rollout: f.rollout }), sweepAt: round(t.box.x / width) };
+    features[t.id] = { stage: f.stage, ...(f.progress != null && { progress: f.progress }), ...(f.rollout != null && { rollout: f.rollout }), sweepAt: round(t.box.x / width), fixture: fixtureOf(t.id, f.stage) };
   }
   for (const id of Object.keys(src)) if (!tileById.has(id)) problem(`features.json: ${id} is not a tile of plan.json`);
 
@@ -328,6 +330,10 @@ function groupBy(items, key) {
 const sentence = (t) => (t.charAt(0).toUpperCase() + t.slice(1)).replace(/[.\s]+$/, '');
 /** "a", "a and b", "a, b and c". */
 const list = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+
+const FIXTURES = ['desk', 'round', 'shelf', 'sofa', 'plant'];
+const fixtureOf = (id, stage) =>
+  stage === 'in-dev' || stage === 'in-review' ? 'desk' : FIXTURES[crypto.createHash('sha256').update(id).digest()[0] % FIXTURES.length];
 
 const round = (x) => Math.round(x * 10000) / 10000;
 
