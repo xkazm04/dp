@@ -106,18 +106,19 @@ class Paper(context: Context, private val site: Site) {
         drawRect(LINE.copy(alpha = 0.55f), border.topLeft, border.size, style = Stroke(2.2f))
         drawRect(LINE.copy(alpha = 0.25f), Offset(border.left + 9f, border.top + 9f), Size(border.width - 18f, border.height - 18f), style = Stroke(1f))
 
-        // Wings: double walls, a lettered bubble and the name in spaced capitals above.
+        // Wings: double walls, a lettered bubble and the name in spaced capitals below, on the near side: the paper is
+        // read from the table's near edge, and names on the far side hide behind the rooms standing on them.
         site.wings.forEach { wg ->
             val r = rect(wg.box.x, wg.box.y, wg.box.w, wg.box.h)
             drawRect(GLOW.copy(alpha = 0.22f), r.topLeft, r.size, style = Stroke(10f))
             drawRect(LINE, r.topLeft, r.size, style = Stroke(3f))
             drawRect(LINE.copy(alpha = 0.45f), Offset(r.left - 7f, r.top - 7f), Size(r.width + 14f, r.height + 14f), style = Stroke(1.2f))
-            val c = Offset(r.left + 20f, r.top - 44f)
+            val c = Offset(r.left + 20f, r.bottom + 44f)
             drawCircle(PAPER_LO, 17f, c)
             drawCircle(LINE, 17f, c, style = Stroke(2f))
             label(wg.letter, c, 19f, LINE, FontWeight.Medium, mono = true, centred = true)
-            // Large enough to read from the stand-up, a step back from the table.
-            label("WING ${wg.letter} · ${wg.name.uppercase()}", Offset(r.left + 46f, r.top - 66f), 32f, INK, FontWeight.SemiBold, tracking = 0.1f, maxWidth = r.width - 46f)
+            // Large enough to read from the stand-up, a step back from the table; the bubble carries the letter.
+            label(wg.name.uppercase(), Offset(r.left + 46f, r.bottom + 22f), 32f, INK, FontWeight.SemiBold, tracking = 0.1f, maxWidth = r.width - 46f)
         }
 
         // Rooms: outlines, the name, and every feature as a fixture footprint, marked as the sheet marks it.
@@ -213,8 +214,8 @@ class Paper(context: Context, private val site: Site) {
     }
 
     /**
-     * Where the site sits on the paper, in plan units: the site's extent plus margins for the wing names above, the
-     * compass on the left and the title block below.
+     * Where the site sits on the paper, in plan units: the site's extent plus a margin above, the compass on the left,
+     * and the wing names and the title block below. The frame model is cut to this shape (tools/art/light_table.py).
      */
     class Layout(site: Site) {
         val marginX = 180.0

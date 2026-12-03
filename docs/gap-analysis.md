@@ -126,15 +126,15 @@ deck then covers the table's near half, so the forward pose is the one scored.
 |---|---|---|---|---|
 | 1 | Backlit glass table | 1 | **3** | Lit white rim with a glow and a wider bloom, aluminium frame, steel stand, luminous paper, a cool pool of light on the floor |
 | 2 | Blueprint paper | 0 | **3** | Drawn texture: grid, compass, scale bar, title block; follows lens, scan, compare and preview |
-| 3 | Wing names on the table | 0 | 2 | In the paper; small at the stand-up distance |
+| 3 | Wing names on the table | 0 | 3 | In the paper, on each wing's near side so the rooms never hide them; the longest one is cut short |
 | 4 | Translucent rooms, cyan edges | 1 | **3** | Faint glass faces, edge posts and roof rings with glow twins |
 | 5 | Furniture in the rooms | 0 | 2 | Five scripted fixtures, one per feature, chosen by the bake; small at this distance |
-| 6 | Selected room lifted, brighter | 1 | 2 | Accent edges and glass; no lift beyond its height |
+| 6 | Selected room lifted, brighter | 1 | 3 | Floats 2.5% of the span off the paper with accent edges and glass; the lift is small |
 | 7 | Amber pins with paper tags | 1 | **3** | Stem, amber head, halo; tagged pins taller; tags read code and risk (the feature name line is small at 1080p) |
 | 8 | Scan band | 1 | 2 | Gradient light curtain, bright foot, floor glow, motes; the motes are not visible in a 1080p capture |
 | 9 | Glim as a 3D lamp | 0 | **3** | Jointed white lamp; sways, turns its shade to the room it talks about, glows by mood with a warm light |
 | 10 | Paper decision card by the lamp | 1 | **3** | Warm paper, dark ink, amber Approve, Decline free, Defer and Hold |
-| 11 | Packs tray | 0 | 2 | Rings per pack from the bake; floats by the table's left |
+| 11 | Packs tray | 0 | 2 | Rings per pack from the bake, on a slim post by the table's left; still reads as a panel |
 | 12 | Hands | engine | engine | — |
 | 13 | Dark studio | 0 | 3 | Loft with three steel windows, shelving, pinboard, desk, lamp and mug |
 | 14 | Night city | 0 | 3 | Seeded skyline on an arc behind the windows, horizon at eye height |
@@ -142,8 +142,7 @@ deck then covers the table's near half, so the forward pose is the one scored.
 
 **Gate: met in the emulator.** Nothing is below 2, and 1, 2, 4, 7, 9 and 10 are at 3. Two things still need a person:
 - the scan motes, the tag text and the table's hover, tap, drag and pinch need a look in the headset;
-- the 2s that would gain most from more work are 3 (wing names at distance), 6 (lift the focused room) and 11 (stand
-  the tray on something).
+- the 2s left are 5 (fixtures read small), 8 (the motes), 11 (the tray is a panel on a post) and 15 (haze).
 
 The sheet's chrome is built too (F5): the sheet number and title, a level strip, a key plan, wing counts, a scale bar
 and the decision queue beside the plan.
