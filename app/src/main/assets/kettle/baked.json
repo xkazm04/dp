@@ -8552,5 +8552,1569 @@
       "failed": 0,
       "rework": 0
     }
-  ]
+  ],
+  "roomPlans": {
+    "platform": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "platform.infrastructure",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 706.4,
+            "h": 1000
+          }
+        },
+        {
+          "id": "platform.observability",
+          "box": {
+            "x": 766.4,
+            "y": 0,
+            "w": 504.5,
+            "h": 1000
+          }
+        },
+        {
+          "id": "platform.compliance",
+          "box": {
+            "x": 1330.9,
+            "y": 0,
+            "w": 504.5,
+            "h": 1000
+          }
+        },
+        {
+          "id": "platform.delivery",
+          "box": {
+            "x": 1895.4,
+            "y": 0,
+            "w": 504.5,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "file-storage-cdn",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "background-job-queue",
+          "box": {
+            "x": 369.2,
+            "y": 146,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "feature-flag-service",
+          "box": {
+            "x": 16,
+            "y": 363.5,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "database-backups-point-in-time-restore",
+          "box": {
+            "x": 369.2,
+            "y": 363.5,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "multi-tenant-data-isolation",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "rate-limiting-abuse-protection",
+          "box": {
+            "x": 369.2,
+            "y": 581,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "disaster-recovery-plan",
+          "box": {
+            "x": 16,
+            "y": 798.5,
+            "w": 321.2,
+            "h": 185.5
+          }
+        },
+        {
+          "id": "on-call-alerting",
+          "box": {
+            "x": 782.4,
+            "y": 146,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "structured-logging",
+          "box": {
+            "x": 1034.7,
+            "y": 146,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "uptime-slo-dashboards",
+          "box": {
+            "x": 782.4,
+            "y": 436,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "distributed-tracing",
+          "box": {
+            "x": 1034.7,
+            "y": 436,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "cloud-cost-monitoring",
+          "box": {
+            "x": 782.4,
+            "y": 726,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "card-data-tokenization",
+          "box": {
+            "x": 1346.9,
+            "y": 146,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "cookie-consent",
+          "box": {
+            "x": 1599.2,
+            "y": 146,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "data-retention-policies",
+          "box": {
+            "x": 1346.9,
+            "y": 436,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "soc-2-controls",
+          "box": {
+            "x": 1599.2,
+            "y": 436,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "gdpr-export-erasure",
+          "box": {
+            "x": 1346.9,
+            "y": 726,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "preview-environments",
+          "box": {
+            "x": 1911.4,
+            "y": 146,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "ci-pipeline",
+          "box": {
+            "x": 2163.7,
+            "y": 146,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "agent-sandbox-guardrails",
+          "box": {
+            "x": 1911.4,
+            "y": 436,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "release-train-automation",
+          "box": {
+            "x": 2163.7,
+            "y": 436,
+            "w": 220.3,
+            "h": 258
+          }
+        },
+        {
+          "id": "end-to-end-test-suite",
+          "box": {
+            "x": 1911.4,
+            "y": 726,
+            "w": 220.3,
+            "h": 258
+          }
+        }
+      ]
+    },
+    "identity": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "identity.sign-in",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1404,
+            "h": 1000
+          }
+        },
+        {
+          "id": "identity.roles-permissions",
+          "box": {
+            "x": 1464,
+            "y": 0,
+            "w": 936,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "magic-link-login",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "email-password-sign-in",
+          "box": {
+            "x": 484,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "social-sign-in",
+          "box": {
+            "x": 952,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "platform-sign-in",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "sessions-device-list",
+          "box": {
+            "x": 484,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "two-factor-auth-for-staff",
+          "box": {
+            "x": 952,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "staff-roles-permissions",
+          "box": {
+            "x": 1480,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "custom-role-builder",
+          "box": {
+            "x": 1948,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "multi-studio-account-switching",
+          "box": {
+            "x": 1480,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "audit-log",
+          "box": {
+            "x": 1948,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "scheduling": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "scheduling.timetable",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1052.3,
+            "h": 1000
+          }
+        },
+        {
+          "id": "scheduling.appointments",
+          "box": {
+            "x": 1112.3,
+            "y": 0,
+            "w": 701.5,
+            "h": 1000
+          }
+        },
+        {
+          "id": "scheduling.events-courses",
+          "box": {
+            "x": 1873.8,
+            "y": 0,
+            "w": 526.2,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "class-capacity-rules",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "class-types-catalog",
+          "box": {
+            "x": 542.2,
+            "y": 146,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "recurring-class-schedule",
+          "box": {
+            "x": 16,
+            "y": 436,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "drag-and-drop-timetable-editor",
+          "box": {
+            "x": 542.2,
+            "y": 436,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "schedule-templates",
+          "box": {
+            "x": 16,
+            "y": 726,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "substitute-instructor-swap",
+          "box": {
+            "x": 542.2,
+            "y": 726,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "1-1-appointments",
+          "box": {
+            "x": 1128.3,
+            "y": 146,
+            "w": 318.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "buffers-travel-time",
+          "box": {
+            "x": 1479.1,
+            "y": 146,
+            "w": 318.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "instructor-availability",
+          "box": {
+            "x": 1128.3,
+            "y": 581,
+            "w": 318.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "small-group-private-sessions",
+          "box": {
+            "x": 1479.1,
+            "y": 581,
+            "w": 318.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "virtual-classes",
+          "box": {
+            "x": 1889.8,
+            "y": 146,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "workshops-events",
+          "box": {
+            "x": 1889.8,
+            "y": 436,
+            "w": 494.2,
+            "h": 258
+          }
+        },
+        {
+          "id": "multi-session-courses",
+          "box": {
+            "x": 1889.8,
+            "y": 726,
+            "w": 494.2,
+            "h": 258
+          }
+        }
+      ]
+    },
+    "booking": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "booking.booking",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1404,
+            "h": 1000
+          }
+        },
+        {
+          "id": "booking.check-in",
+          "box": {
+            "x": 1464,
+            "y": 0,
+            "w": 936,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "cancellation-late-cancel-policy",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "book-a-class",
+          "box": {
+            "x": 484,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "waitlist-with-auto-promote",
+          "box": {
+            "x": 952,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "book-for-friends-family",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "recurring-auto-booking",
+          "box": {
+            "x": 484,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "spot-selection",
+          "box": {
+            "x": 952,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "qr-check-in",
+          "box": {
+            "x": 1480,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "attendance-history",
+          "box": {
+            "x": 1948,
+            "y": 146,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "no-show-tracking-penalties",
+          "box": {
+            "x": 1480,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        },
+        {
+          "id": "front-desk-check-in-kiosk",
+          "box": {
+            "x": 1948,
+            "y": 581,
+            "w": 436,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "studio-setup": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "studio-setup.onboarding",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1300,
+            "h": 1000
+          }
+        },
+        {
+          "id": "studio-setup.locations-rooms",
+          "box": {
+            "x": 1360,
+            "y": 0,
+            "w": 1040,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "studio-onboarding-wizard",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 618,
+            "h": 258
+          }
+        },
+        {
+          "id": "member-import-from-csv",
+          "box": {
+            "x": 666,
+            "y": 146,
+            "w": 618,
+            "h": 258
+          }
+        },
+        {
+          "id": "branding-theme-editor",
+          "box": {
+            "x": 16,
+            "y": 436,
+            "w": 618,
+            "h": 258
+          }
+        },
+        {
+          "id": "custom-booking-domain",
+          "box": {
+            "x": 666,
+            "y": 436,
+            "w": 618,
+            "h": 258
+          }
+        },
+        {
+          "id": "legacy-system-migration",
+          "box": {
+            "x": 16,
+            "y": 726,
+            "w": 618,
+            "h": 258
+          }
+        },
+        {
+          "id": "opening-hours-holidays",
+          "box": {
+            "x": 1376,
+            "y": 146,
+            "w": 488,
+            "h": 403
+          }
+        },
+        {
+          "id": "locations-rooms",
+          "box": {
+            "x": 1896,
+            "y": 146,
+            "w": 488,
+            "h": 403
+          }
+        },
+        {
+          "id": "multi-location-management",
+          "box": {
+            "x": 1376,
+            "y": 581,
+            "w": 488,
+            "h": 403
+          }
+        },
+        {
+          "id": "equipment-resource-booking",
+          "box": {
+            "x": 1896,
+            "y": 581,
+            "w": 488,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "instructor-tools": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "instructor-tools.teaching",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1170,
+            "h": 1000
+          }
+        },
+        {
+          "id": "instructor-tools.pay-performance",
+          "box": {
+            "x": 1230,
+            "y": 0,
+            "w": 1170,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "instructor-app-mode",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "class-roster-notes",
+          "box": {
+            "x": 601,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "sub-request-board",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "calendar-availability-sync",
+          "box": {
+            "x": 1246,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "instructor-performance-stats",
+          "box": {
+            "x": 1831,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "pay-rates-payroll-export",
+          "box": {
+            "x": 1246,
+            "y": 581,
+            "w": 553,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "payments": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "payments.plans-products",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 825.9,
+            "h": 1000
+          }
+        },
+        {
+          "id": "payments.billing",
+          "box": {
+            "x": 885.9,
+            "y": 0,
+            "w": 1514.1,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "membership-plans",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 381,
+            "h": 258
+          }
+        },
+        {
+          "id": "intro-offers",
+          "box": {
+            "x": 429,
+            "y": 146,
+            "w": 381,
+            "h": 258
+          }
+        },
+        {
+          "id": "corporate-memberships",
+          "box": {
+            "x": 16,
+            "y": 436,
+            "w": 381,
+            "h": 258
+          }
+        },
+        {
+          "id": "class-packs-credits",
+          "box": {
+            "x": 429,
+            "y": 436,
+            "w": 381,
+            "h": 258
+          }
+        },
+        {
+          "id": "freeze-pause-membership",
+          "box": {
+            "x": 16,
+            "y": 726,
+            "w": 381,
+            "h": 258
+          }
+        },
+        {
+          "id": "family-plans",
+          "box": {
+            "x": 429,
+            "y": 726,
+            "w": 381,
+            "h": 258
+          }
+        },
+        {
+          "id": "card-payments",
+          "box": {
+            "x": 901.9,
+            "y": 146,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "recurring-billing-engine",
+          "box": {
+            "x": 1280.4,
+            "y": 146,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "invoices-receipts",
+          "box": {
+            "x": 1659,
+            "y": 146,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "refunds-account-credit",
+          "box": {
+            "x": 2037.5,
+            "y": 146,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "failed-payment-dunning",
+          "box": {
+            "x": 901.9,
+            "y": 436,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "gift-cards",
+          "box": {
+            "x": 1280.4,
+            "y": 436,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "tax-handling",
+          "box": {
+            "x": 1659,
+            "y": 436,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "bank-debit-sepa",
+          "box": {
+            "x": 2037.5,
+            "y": 436,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "payout-reconciliation",
+          "box": {
+            "x": 901.9,
+            "y": 726,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "retail-point-of-sale",
+          "box": {
+            "x": 1280.4,
+            "y": 726,
+            "w": 346.5,
+            "h": 258
+          }
+        },
+        {
+          "id": "invoice-ocr",
+          "box": {
+            "x": 1659,
+            "y": 726,
+            "w": 346.5,
+            "h": 258
+          }
+        }
+      ]
+    },
+    "member-experience": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "member-experience.member-app",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1638,
+            "h": 1000
+          }
+        },
+        {
+          "id": "member-experience.public-booking-page",
+          "box": {
+            "x": 1698,
+            "y": 0,
+            "w": 702,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "member-mobile-app",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "push-notifications",
+          "box": {
+            "x": 562,
+            "y": 146,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "member-profile",
+          "box": {
+            "x": 1108,
+            "y": 146,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "digital-waiver-signing",
+          "box": {
+            "x": 16,
+            "y": 436,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "progress-milestones",
+          "box": {
+            "x": 562,
+            "y": 436,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "wallet-pass",
+          "box": {
+            "x": 1108,
+            "y": 436,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "favourites-follow-instructors",
+          "box": {
+            "x": 16,
+            "y": 726,
+            "w": 514,
+            "h": 258
+          }
+        },
+        {
+          "id": "embeddable-booking-widget",
+          "box": {
+            "x": 1714,
+            "y": 146,
+            "w": 670,
+            "h": 258
+          }
+        },
+        {
+          "id": "reviews-ratings",
+          "box": {
+            "x": 1714,
+            "y": 436,
+            "w": 670,
+            "h": 258
+          }
+        },
+        {
+          "id": "seo-class-pages",
+          "box": {
+            "x": 1714,
+            "y": 726,
+            "w": 670,
+            "h": 258
+          }
+        }
+      ]
+    },
+    "communications": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "communications.messaging",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1337.1,
+            "h": 1000
+          }
+        },
+        {
+          "id": "communications.campaigns",
+          "box": {
+            "x": 1397.1,
+            "y": 0,
+            "w": 1002.9,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "sms-reminders",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 636.6,
+            "h": 403
+          }
+        },
+        {
+          "id": "notification-preferences",
+          "box": {
+            "x": 684.6,
+            "y": 146,
+            "w": 636.6,
+            "h": 403
+          }
+        },
+        {
+          "id": "message-template-editor",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 636.6,
+            "h": 403
+          }
+        },
+        {
+          "id": "transactional-email",
+          "box": {
+            "x": 684.6,
+            "y": 581,
+            "w": 636.6,
+            "h": 403
+          }
+        },
+        {
+          "id": "two-way-member-inbox",
+          "box": {
+            "x": 1413.1,
+            "y": 146,
+            "w": 469.5,
+            "h": 403
+          }
+        },
+        {
+          "id": "automated-journeys",
+          "box": {
+            "x": 1914.6,
+            "y": 146,
+            "w": 469.5,
+            "h": 403
+          }
+        },
+        {
+          "id": "email-campaigns",
+          "box": {
+            "x": 1413.1,
+            "y": 581,
+            "w": 469.5,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "growth": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "growth.acquisition",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1671.4,
+            "h": 1000
+          }
+        },
+        {
+          "id": "growth.retention",
+          "box": {
+            "x": 1731.4,
+            "y": 0,
+            "w": 668.6,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "social-booking-button",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 525.1,
+            "h": 403
+          }
+        },
+        {
+          "id": "trial-to-member-funnel",
+          "box": {
+            "x": 573.1,
+            "y": 146,
+            "w": 525.1,
+            "h": 403
+          }
+        },
+        {
+          "id": "referral-program",
+          "box": {
+            "x": 1130.3,
+            "y": 146,
+            "w": 525.1,
+            "h": 403
+          }
+        },
+        {
+          "id": "promo-codes",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 525.1,
+            "h": 403
+          }
+        },
+        {
+          "id": "lead-capture-forms",
+          "box": {
+            "x": 573.1,
+            "y": 581,
+            "w": 525.1,
+            "h": 403
+          }
+        },
+        {
+          "id": "legacy-landing-page-builder",
+          "box": {
+            "x": 1747.4,
+            "y": 146,
+            "w": 636.6,
+            "h": 403
+          }
+        },
+        {
+          "id": "loyalty-points",
+          "box": {
+            "x": 1747.4,
+            "y": 581,
+            "w": 636.6,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "analytics": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "analytics.dashboards",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1170,
+            "h": 1000
+          }
+        },
+        {
+          "id": "analytics.insight",
+          "box": {
+            "x": 1230,
+            "y": 0,
+            "w": 1170,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "revenue-reports",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "studio-kpi-dashboard",
+          "box": {
+            "x": 601,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "attendance-utilisation-heatmap",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "instructor-reports",
+          "box": {
+            "x": 601,
+            "y": 581,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "csv-data-export",
+          "box": {
+            "x": 1246,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "custom-report-builder",
+          "box": {
+            "x": 1831,
+            "y": 146,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "churn-risk-scores",
+          "box": {
+            "x": 1246,
+            "y": 581,
+            "w": 553,
+            "h": 403
+          }
+        },
+        {
+          "id": "scheduled-report-emails",
+          "box": {
+            "x": 1831,
+            "y": 581,
+            "w": 553,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "integrations": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "integrations.developer-platform",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 877.5,
+            "h": 1000
+          }
+        },
+        {
+          "id": "integrations.connected-systems",
+          "box": {
+            "x": 937.5,
+            "y": 0,
+            "w": 1462.5,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "public-rest-api",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 406.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "automation-connector",
+          "box": {
+            "x": 454.8,
+            "y": 146,
+            "w": 406.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "webhooks",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 406.8,
+            "h": 403
+          }
+        },
+        {
+          "id": "wearables-heart-rate",
+          "box": {
+            "x": 953.5,
+            "y": 146,
+            "w": 455.5,
+            "h": 403
+          }
+        },
+        {
+          "id": "calendar-feed-ical",
+          "box": {
+            "x": 1441,
+            "y": 146,
+            "w": 455.5,
+            "h": 403
+          }
+        },
+        {
+          "id": "accounting-sync",
+          "box": {
+            "x": 1928.5,
+            "y": 146,
+            "w": 455.5,
+            "h": 403
+          }
+        },
+        {
+          "id": "door-access-control",
+          "box": {
+            "x": 953.5,
+            "y": 581,
+            "w": 455.5,
+            "h": 403
+          }
+        },
+        {
+          "id": "payment-terminal",
+          "box": {
+            "x": 1441,
+            "y": 581,
+            "w": 455.5,
+            "h": 403
+          }
+        }
+      ]
+    },
+    "assistant": {
+      "width": 2400,
+      "height": 1000,
+      "bays": [
+        {
+          "id": "assistant.for-studios",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1560,
+            "h": 1000
+          }
+        },
+        {
+          "id": "assistant.for-members",
+          "box": {
+            "x": 1620,
+            "y": 0,
+            "w": 780,
+            "h": 1000
+          }
+        }
+      ],
+      "tiles": [
+        {
+          "id": "auto-written-class-descriptions",
+          "box": {
+            "x": 16,
+            "y": 146,
+            "w": 748,
+            "h": 403
+          }
+        },
+        {
+          "id": "operations-anomaly-alerts",
+          "box": {
+            "x": 796,
+            "y": 146,
+            "w": 748,
+            "h": 403
+          }
+        },
+        {
+          "id": "schedule-optimizer",
+          "box": {
+            "x": 16,
+            "y": 581,
+            "w": 748,
+            "h": 403
+          }
+        },
+        {
+          "id": "churn-outreach-drafts",
+          "box": {
+            "x": 796,
+            "y": 581,
+            "w": 748,
+            "h": 403
+          }
+        },
+        {
+          "id": "chat-booking-assistant",
+          "box": {
+            "x": 1636,
+            "y": 146,
+            "w": 748,
+            "h": 403
+          }
+        },
+        {
+          "id": "waitlist-odds-prediction",
+          "box": {
+            "x": 1636,
+            "y": 581,
+            "w": 748,
+            "h": 403
+          }
+        }
+      ]
+    }
+  }
 }

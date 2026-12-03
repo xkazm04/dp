@@ -20,7 +20,8 @@
     "history",
     "night",
     "ledger",
-    "packs"
+    "packs",
+    "roomPlans"
   ],
   "additionalProperties": false,
   "properties": {
@@ -138,6 +139,13 @@
         "$ref": "#/$defs/pack"
       },
       "description": "The night's packs, oldest first."
+    },
+    "roomPlans": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/roomPlan"
+      },
+      "description": "Each room drawn on its own sheet for the table's room view, by room id."
     }
   },
   "$defs": {
@@ -717,6 +725,83 @@
           "type": "integer",
           "minimum": 0,
           "description": "Of those, sent back for rework."
+        }
+      }
+    },
+    "roomBox": {
+      "type": "object",
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number",
+          "minimum": 1
+        },
+        "h": {
+          "type": "number",
+          "minimum": 1
+        }
+      },
+      "description": "A rectangle on a room plan, in its own units."
+    },
+    "roomPlace": {
+      "type": "object",
+      "required": [
+        "id",
+        "box"
+      ],
+      "additionalProperties": false,
+      "description": "A bay or feature and where it sits on the room plan.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "box": {
+          "$ref": "#/$defs/roomBox"
+        }
+      }
+    },
+    "roomPlan": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "bays",
+        "tiles"
+      ],
+      "additionalProperties": false,
+      "description": "One room on its own sheet: bays side by side, features in a grid in each.",
+      "properties": {
+        "width": {
+          "type": "number",
+          "minimum": 1
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1
+        },
+        "bays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/roomPlace"
+          }
+        },
+        "tiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/roomPlace"
+          }
         }
       }
     }

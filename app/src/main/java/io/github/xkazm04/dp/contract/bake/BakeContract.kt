@@ -40,6 +40,8 @@ data class Bake(
     val ledger: List<LedgerEntry>,
     /** The night's packs, oldest first. */
     val packs: List<Pack>,
+    /** Each room drawn on its own sheet for the table's room view, by room id. */
+    val roomPlans: Map<String, RoomPlan>,
 )
 
 @Serializable
@@ -326,3 +328,28 @@ enum class PackStatus {
     @SerialName("triaged") TRIAGED,
     @SerialName("closed") CLOSED,
 }
+
+/** One room on its own sheet: bays side by side, features in a grid in each. */
+@Serializable
+data class RoomPlan(
+    val width: Double,
+    val height: Double,
+    val bays: List<RoomPlace>,
+    val tiles: List<RoomPlace>,
+)
+
+/** A bay or feature and where it sits on the room plan. */
+@Serializable
+data class RoomPlace(
+    val id: String,
+    val box: RoomBox,
+)
+
+/** A rectangle on a room plan, in its own units. */
+@Serializable
+data class RoomBox(
+    val x: Double,
+    val y: Double,
+    val w: Double,
+    val h: Double,
+)

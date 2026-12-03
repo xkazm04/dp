@@ -34,6 +34,10 @@
 //   night       the swarm's night from scan.json (runs, builds, commits, failed checks, measurements) in time order,
 //               each tied to its feature where one is named, with Glim's line
 //   ledger      every proposal, open ones first, then by how far it got, each with what it says it moves
+//   roomPlans   each room drawn on its own, as the stand-up's table zooms to it: its bays side by side across a
+//               ROOM_W by ROOM_H sheet, each as wide as its share of the room's features, with a header for its name;
+//               the features in a grid in each bay, the column count chosen so a cell is nearest 1.5 times as wide as
+//               it is tall
 //   packs       the night's packs, oldest first: the lens, and of the proposals built on the pack how many are done,
 //               failed or sent back for rework; a pack's ring is its done share
 //
@@ -314,6 +318,40 @@ function bake() {
     .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id))
     .map((p) => ({ id: p.id, title: p.title, feature: p.feature, lens: p.lens, status: p.status, size: p.size, risk: p.risk, raised: p.created_at.slice(0, 10), impact: sentence(section(p.body, 'Impact') ?? '') }));
 
+  // Room plans: one sheet per room for the table's room view.
+  const roomPlans = {};
+  for (const r of rooms) {
+    const bays = (baysOf.get(r.id) ?? []).sort(byOrder);
+    const counts = bays.map((bay) => Math.max((tilesOf.get(bay.id) ?? []).length, 1));
+    const total = counts.reduce((a, c) => a + c, 0);
+    const free = ROOM_W - ROOM_GAP * (bays.length - 1);
+    let x = 0;
+    const outBays = [];
+    const outTiles = [];
+    bays.forEach((bay, i) => {
+      const w = round1((free * counts[i]) / total);
+      outBays.push({ id: bay.id, box: { x: round1(x), y: 0, w, h: ROOM_H } });
+      const tiles = (tilesOf.get(bay.id) ?? []).sort(byOrder);
+      const n = tiles.length;
+      const gh = ROOM_H - BAY_HEADER;
+      let cols = 1;
+      for (let c = 1; c <= n; c++) {
+        const ratio = (w / c) / (gh / Math.ceil(n / c));
+        if (Math.abs(Math.log(ratio / CELL_ASPECT)) < Math.abs(Math.log(((w / cols) / (gh / Math.ceil(n / cols))) / CELL_ASPECT))) cols = c;
+      }
+      const rows = Math.max(Math.ceil(n / cols), 1);
+      const cw = w / cols;
+      const ch = gh / rows;
+      tiles.forEach((t, k) => {
+        const cx = x + (k % cols) * cw;
+        const cy = BAY_HEADER + Math.floor(k / cols) * ch;
+        outTiles.push({ id: t.id, box: { x: round1(cx + CELL_PAD), y: round1(cy + CELL_PAD), w: round1(cw - CELL_PAD * 2), h: round1(ch - CELL_PAD * 2) } });
+      });
+      x += w + ROOM_GAP;
+    });
+    roomPlans[r.id] = { width: ROOM_W, height: ROOM_H, bays: outBays, tiles: outTiles };
+  }
+
   // The packs: what the swarm built on each branch overnight.
   const packs = [...scan.packs].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)).map((k) => {
     if (!planLenses.has(k.lens)) problem(`scan.json: pack ${k.id} names unknown lens ${k.lens}`);
@@ -328,7 +366,7 @@ function bake() {
   return {
     rev,
     lenses: lenses.map(({ reads, ...l }) => l),
-    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger, packs,
+    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger, packs, roomPlans,
   };
 }
 
@@ -348,6 +386,15 @@ const fixtureOf = (id, stage) =>
   stage === 'in-dev' || stage === 'in-review' ? 'desk' : FIXTURES[crypto.createHash('sha256').update(id).digest()[0] % FIXTURES.length];
 
 const round = (x) => Math.round(x * 10000) / 10000;
+const round1 = (x) => Math.round(x * 10) / 10;
+
+/** The room view's sheet, in its own units: wide, as the table is; bays split it side by side. */
+const ROOM_W = 2400;
+const ROOM_H = 1000;
+const ROOM_GAP = 60;
+const BAY_HEADER = 130;
+const CELL_PAD = 16;
+const CELL_ASPECT = 1.5;
 
 const check = process.argv.includes('--check');
 const text = JSON.stringify(bake(), null, 2) + '\n';
