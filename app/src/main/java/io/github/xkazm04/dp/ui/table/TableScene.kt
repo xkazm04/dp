@@ -53,12 +53,13 @@ import kotlinx.coroutines.withContext
 /**
  * The light table as entities. A backlit sheet of blueprint paper (the site drawn as a texture by [Paper]) inside a lit
  * white rim; on it, each room stands as a paper-thin volume with glowing edges, rising with its trouble under the lens.
- * [span] is the paper's width in metres, so the same scene serves the volume window and the stand-up stage.
+ * [span] is the paper's width in metres, so the same scene serves the volume window and the stand-up stage; [rise] is
+ * how tall the tallest room stands, as a share of the span.
  *
  * There is no bloom on the headset, so every bright edge carries a wider, faint additive twin: the glow is drawn, not
  * post-processed.
  */
-class TableScene(context: Context, private val site: Site, private val span: Float) {
+class TableScene(context: Context, private val site: Site, private val span: Float, rise: Float = 0.20f) {
     val root = Entity().apply { setName("table") }
     private val paper = Paper(context, site)
     private val layout = paper.layout
@@ -72,7 +73,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     private val pins = mutableMapOf<String, Pin>()
     private val tags = mutableMapOf<String, Entity>()
     private val pinTop get() = maxRise + span * 0.05f
-    private val maxRise = span * 0.20f
+    /** The tallest room, as a share of the span: [rise]. Lower where the table is read up close. */
+    private val maxRise = span * rise
     private val paperMesh: MeshResource
     private val paperEntity: ModelEntity
     private var paperTexture: TextureResource? = null
