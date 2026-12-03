@@ -296,14 +296,17 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown, paperRevealed, since, look.preview)
         if (state != paperState) {
             paperState = state
-            // Drawing a sheet takes seconds on a slow device, so it is drawn off the main thread, one drawing at a time;
-            // a drawing that a newer state overtook is dropped. Only the texture is made on the main thread.
             drawing.launch {
-                val bitmap = paperLock.withLock { if (paperState == state) withContext(Dispatchers.Default) { paper.draw(state) } else null }
-                if (bitmap == null || paperState != state) return@launch
+                // Drawing the sheet and making its texture both take long (the texture measured 2.6–3.3 s in the
+                // emulator; on the main thread it stalled the scan), so both happen off the main thread, one sheet at a
+                // time, and a sheet a newer state has overtaken is dropped before its texture is made.
+                val next = paperLock.withLock {
+                    if (paperState != state) return@withLock null
+                    val bitmap = withContext(Dispatchers.Default) { paper.draw(state) }
+                    if (paperState != state) null else withContext(Dispatchers.Default) { TextureResource.create(bitmap) }
+                } ?: return@launch
                 // A texture set on a material already in use does not reach the renderer, so each drawing gets its own
                 // material, set before the material is attached. Swapping the component closes the old material.
-                val next = TextureResource.create(bitmap)
                 val drawn = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
                     setBaseColor(Color.White.toColor4())
                     setBaseColorTexture(next)
