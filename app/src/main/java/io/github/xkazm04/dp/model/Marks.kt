@@ -95,3 +95,12 @@ class Look(
  * changes (once per crossed feature, never once per frame).
  */
 fun paperKey(site: Site, revealed: Float): Int = site.plan.tiles.count { site.swept(it.id, revealed) }
+
+/**
+ * Where the table caps a room under a previewed approval: its trouble after the approval, when that is lower than
+ * today's; null when nothing is previewed or the approval leaves the room as it is.
+ */
+fun Look.ghostCap(roomId: String): Int? {
+    val before = troubleBefore(roomId) ?: return null
+    return trouble(roomId).takeIf { it < before }
+}

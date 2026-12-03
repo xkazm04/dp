@@ -35,3 +35,18 @@ scan band with particles. Then check it in the emulator and commit.
 - The light-table window still opens far to the right of the sheet (open item 2 in `docs/plan.md`).
 - Agent note: `interact query` sees only the focused window. Relaunch the app to give the sheet focus before acting
   on its buttons.
+
+## Then: the two follow-ups the 2026-12-01 challenge left
+
+**What changed.**
+- **The table reads as the sheet reads.** `TableScene.apply` builds one `Look` from the lens, time, scan, compare
+  and preview. The paper is passed `revealed`, now redrawn once per crossed feature (`paperKey`), not once per frame.
+  It is also passed `since` and the previewed approval, so it marks compare chevrons and what Approve would clear.
+- **Ghost caps.** When "Show on plan" previews an approval, every room it would lower keeps today's height. It gets
+  an amber ring and lid at its after-height (`Look.ghostCap`), on the light table and in the stand-up.
+- Two acceptance cases in `MarksTest`, written first and watched fail: the paper marks a previewed approval's feature
+  better, and only the room the preview lowers gets a cap, at its after-height.
+- The challenge backlog is closed in `.claude/scan-history/open-backlogs.jsonl`.
+
+**What the checks said.** All five checks pass (`MarksTest` 13 of 13). In the emulator, previewing KF-053 caps
+Memberships & Payments one step under its roof (`docs/gap/f2-preview-ghost-cap.jpg`).

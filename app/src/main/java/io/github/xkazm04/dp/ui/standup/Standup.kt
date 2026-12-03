@@ -80,6 +80,7 @@ fun Standup() {
     val scan by BlueprintStore.scan.collectAsState()
     val atId by BlueprintStore.at.collectAsState()
     val compare by BlueprintStore.compare.collectAsState()
+    val preview by BlueprintStore.preview.collectAsState()
     val s = site ?: return
     val cards = s.bundle.morning.cards
     val card = cards.getOrNull(index) ?: return
@@ -134,7 +135,7 @@ fun Standup() {
         },
         update = { _, attachments ->
             scene?.let { sc ->
-                sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId))
+                sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId), if (compare) site?.snapshot(atId)?.since?.get(lens) else null, preview)
                 tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
                 sc.keepTags(tags.map { it.featureId }.toSet())
             }

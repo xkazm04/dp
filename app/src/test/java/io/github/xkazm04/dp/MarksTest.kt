@@ -6,11 +6,13 @@ import io.github.xkazm04.dp.data.KettleBundle
 import io.github.xkazm04.dp.model.Fill
 import io.github.xkazm04.dp.model.Look
 import io.github.xkazm04.dp.model.Site
+import io.github.xkazm04.dp.model.ghostCap
 import io.github.xkazm04.dp.model.paperKey
 import io.github.xkazm04.dp.ui.table.Paper
 import io.github.xkazm04.dp.ui.table.paperMarks
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -134,5 +136,22 @@ class MarksTest {
         since.worse.forEach { assertEquals(it, -1, compared.getValue(it).change) }
         val defaults = paperMarks(site, Paper.State("security", null, null, emptyMap(), null))
         tiles.forEach { t -> assertEquals("by default the paper reads today, whole", site.health(t, "security", null), defaults.getValue(t.id).health) }
+    }
+
+    @Test
+    fun thePaperMarksWhatAPreviewedApprovalClears() {
+        val feature = site.ledger.first { it.id == "kf-053" }.feature
+        val plain = paperMarks(site, Paper.State("security", null, null, emptyMap(), null))
+        val previewed = paperMarks(site, Paper.State("security", null, null, emptyMap(), null, preview = "kf-053"))
+        assertEquals("no preview, no change", 0, plain.getValue(feature).change)
+        assertEquals("the previewed approval marks its feature better", 1, previewed.getValue(feature).change)
+    }
+
+    @Test
+    fun theTableCapsOnlyTheRoomAPreviewLowers() {
+        val look = Look(site, "security", null, 1f, null, emptyMap(), "kf-053")
+        assertEquals("the cap stands at the after height", look.troubleBefore("payments")!! - 1, look.ghostCap("payments"))
+        site.rooms.filter { it.id != "payments" }.forEach { assertNull("${it.id} keeps its height", look.ghostCap(it.id)) }
+        assertNull("no preview, no cap", today("security").ghostCap("payments"))
     }
 }

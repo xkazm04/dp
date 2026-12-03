@@ -31,7 +31,11 @@ import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.Vector3
+import io.github.xkazm04.dp.contract.bake.Change
 import io.github.xkazm04.dp.contract.bake.Snapshot
+import io.github.xkazm04.dp.model.Look
+import io.github.xkazm04.dp.model.ghostCap
+import io.github.xkazm04.dp.model.paperKey
 import io.github.xkazm04.dp.model.Site
 import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.state.Focus
@@ -66,8 +70,9 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     private val paperEntity: ModelEntity
     private var paperTexture: TextureResource? = null
     private var paperState: Paper.State? = null
+    private var paperRevealed = 1f
 
-    private class RoomEntity(val faces: Entity, val ring: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, var focused: Boolean? = null) {
+    private class RoomEntity(val faces: Entity, val ring: Entity, val ghost: Entity, val faceMesh: MeshResource, val edgeMesh: MeshResource, val ringMesh: MeshResource, var focused: Boolean? = null) {
         lateinit var edges: Entity
         lateinit var ringLines: Entity
     }
@@ -125,10 +130,19 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             ring.addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0f).build("room-roof-${room.id}"), material("roof", GLOW, BlendingMode.ADD, 0.06f)))
             ring.components[TransformComponent::class.java]?.setPosition(Vector3(cx, MIN_RISE, cz))
 
+            // The ghost cap: where the room would stand if the previewed approval were made, an amber ring and a faint
+            // amber lid inside the glass. Shown only while a preview lowers the room.
+            val ghost = Entity().apply { components.set(TransformComponent()) }
+            ghost.addChild(ModelEntity(MeshKit().ring(w * 0.98f, d * 0.98f, e * 1.4f, -e / 2, e / 2).build("room-ghost-${room.id}"), material("ghost", Palette.amber)))
+            ghost.addChild(ModelEntity(MeshKit().ring(w * 0.98f, d * 0.98f, e * 6f, -e / 2, e / 2).build("room-ghost-glow-${room.id}"), material("ghost-glow", Palette.amber, BlendingMode.ADD, 0.22f)))
+            ghost.addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0f).build("room-ghost-lid-${room.id}"), material("ghost-lid", Palette.amber, BlendingMode.ADD, 0.10f)))
+            ghost.enabled = false
+
             faces.components.set(RiseComponent(cx, cz, target = MIN_RISE, current = MIN_RISE, pin = null, pinGap = 0f, cap = ring))
             root.addChild(faces)
             root.addChild(ring)
-            rooms[room.id] = RoomEntity(faces, ring, faceMesh, edgeMesh, ringMesh).also { it.edges = edges; it.ringLines = ringLines }
+            root.addChild(ghost)
+            rooms[room.id] = RoomEntity(faces, ring, ghost, faceMesh, edgeMesh, ringMesh).also { it.edges = edges; it.ringLines = ringLines }
             byUuid[faces.getUUID()] = room.id
         }
 
@@ -256,11 +270,16 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     fun roomOf(entity: Entity?): String? = entity?.let { byUuid[it.getUUID()] }
 
     /**
-     * Applies the shared state: the paper as drawn for the lens, place, decisions and time; heights under the lens (as
-     * of [shown] when a past snapshot is on); the focused room's light; pins behind the scan line.
+     * Applies the shared state, read as the sheet reads it ([Look]): the paper as drawn for the lens, place, decisions,
+     * time, scan, compare ([since]) and preview; heights under the lens (as of [shown] when a past snapshot is on); the
+     * focused room's light; a ghost cap where a [preview]ed approval would lower a room; pins behind the scan line.
      */
-    fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback, shown: Snapshot? = null) {
-        val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown)
+    fun apply(lens: String, focus: Focus?, decided: Map<String, Verdict>, scan: ScanPlayback, shown: Snapshot? = null, since: Change? = null, preview: String? = null) {
+        // The paper follows the scan once per crossed feature, not once per frame.
+        val revealed = scan.revealed(lens)
+        if (paperKey(site, revealed) != paperKey(site, paperRevealed)) paperRevealed = revealed
+        val look = Look(site, lens, shown, revealed, since, decided, preview)
+        val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown, paperRevealed, since, look.preview)
         if (state != paperState) {
             paperState = state
             // A texture set on a material already in use does not reach the renderer, so each drawing gets its own
@@ -277,8 +296,12 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         }
         for (room in site.rooms) {
             val e = rooms[room.id] ?: continue
-            val count = site.trouble(room.id, lens, decided, scan.revealed(lens), shown)
-            e.faces.components[RiseComponent::class.java]?.target = MIN_RISE + maxRise * count / site.maxTrouble
+            // The room stands at today's trouble; a preview shows its after-height as a ghost cap, not by moving it.
+            val height = e.faces.components[RiseComponent::class.java] ?: continue
+            height.target = rise(look.troubleBefore(room.id) ?: look.trouble(room.id))
+            val after = look.ghostCap(room.id)
+            e.ghost.enabled = after != null
+            if (after != null) e.ghost.components[TransformComponent::class.java]?.setPosition(Vector3(height.x, rise(after), height.z))
             // Height carries the trouble; light marks the focused room.
             val focused = focus?.roomId == room.id
             if (e.focused != focused) {
@@ -297,6 +320,9 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scan.progress * span - span / 2, 0f, 0f))
         }
     }
+
+    /** A room's height for a trouble count. */
+    private fun rise(count: Int) = MIN_RISE + maxRise * count / site.maxTrouble
 
     /**
      * Hangs a paper tag on a feature's pin: [panel] is the tag's attachment entity, drawn by the composable that owns

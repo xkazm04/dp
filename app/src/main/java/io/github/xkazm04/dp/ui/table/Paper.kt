@@ -63,7 +63,8 @@ class Paper(context: Context, private val site: Site) {
      *
      * [revealed] is how far a running scan has read (1 when none runs); a caller that follows the scan should build a new
      * state only when [paperKey] changes, so the paper redraws once per crossed feature, not once per frame. [since] is
-     * the baseline compare's change set (null when compare is off; [at] is then null too, as on the sheet).
+     * the baseline compare's change set (null when compare is off; [at] is then null too, as on the sheet). [preview] is
+     * the approval previewed before its verdict, whose cleared features the paper marks better.
      */
     data class State(
         val lens: String,
@@ -73,6 +74,7 @@ class Paper(context: Context, private val site: Site) {
         val at: Snapshot?,
         val revealed: Float = 1f,
         val since: Change? = null,
+        val preview: String? = null,
     )
 
     /** Draws the paper for [state] into a new bitmap of [WIDTH] pixels across. */
@@ -244,6 +246,6 @@ class Paper(context: Context, private val site: Site) {
  * and the sheet agree on stage fills, scan gating, compare and lens fades. Pure: no Context, no drawing.
  */
 fun paperMarks(site: Site, st: Paper.State): Map<String, FeatureMark> {
-    val look = Look(site, st.lens, st.at, st.revealed, st.since)
+    val look = Look(site, st.lens, st.at, st.revealed, st.since, st.decided, st.preview)
     return site.plan.tiles.associate { it.id to look.mark(it) }
 }
