@@ -30,12 +30,20 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 ## What to try
 
-1. Launch. The **site sheet** opens on Kettle.
-2. Switch lens in the tab bar on the sheet's left edge (General, Security, Development, Design). The sheet's marks change.
-3. Press **Light table**. Drag to rotate, pinch to scale, tap the tallest room. The sheet zooms to that room.
-4. Press **Run scan**. A scan line sweeps the sheet and the table, and pins rise over findings.
-5. Press **Decisions**. Glim's card shows the one decision it needs. Approve it: the pin drops and the room lowers.
-6. Press **Stand-up**. The room goes dark, the table grows to room scale, and Glim walks the morning deck. **Exit to desk** returns you to the same windows.
+1. Launch. The **site sheet** opens on Kettle as sheet G-001, the general arrangement, with the decisions waiting in a
+   column beside the plan.
+2. Switch lens in the lens row under the title (General, Business, Design, Development, Operations, Security, Quality,
+   Performance, Cost). The marks, the wing counts and every room's trouble change.
+3. Press **Table**. The light table opens beside the sheet: glass rooms on a backlit blueprint, a fixture on every
+   feature, and Glim, a small lamp on the paper, looking at the room you focus. Drag to rotate, pinch to scale, tap a
+   room: the sheet zooms to it.
+4. Press **Scan**. A curtain of light sweeps the sheet and the table, and survey pins rise behind it; the decisions
+   waiting carry paper tags.
+5. Press **Decisions** and **Show on plan**: the sheet draws the after-state and the table caps the room at its
+   after-height, before anything is decided. Approve: the room lowers.
+6. Press **Stand-up**. The windows step aside for a dark drafting studio with the night city through its windows. The
+   table stands at room scale, Glim leans over it from its plinth, the night's packs ring on a tray, and each decision
+   is answered on Glim's paper card. **Exit to desk** returns you to the same windows.
 
 ## How it is built
 
@@ -51,10 +59,12 @@ app/src/main/java/.../
   data/     KettleBundle: reads the assets through the generated contract
   model/    Site: indexes and counts over the bundle; the app evaluates no health or layout rule
   state/    BlueprintStore: one focus, one lens, one decision queue, one playback clock, shared by every container
-  ui/sheet  Site sheet: planar window, Compose canvas, two zoom levels, all the text
-  ui/table  Light table: volumetric window, one ECS box per room, a RiseSystem easing heights, pins, the scan line
-  ui/card   Decision card: planar window, Glim, Approve / Decline, the queue behind it
-  ui/standup Stand-up: Full Space stage, the table at room scale, the morning deck card by card
+  ui/sheet  Site sheet: planar window headed as a drawing-set sheet, the plan canvas at four levels, all the text
+  ui/table  Light table: the drawn paper, glass rooms eased by a RiseSystem, fixtures, pins with paper tags, the scan
+            curtain, ghost caps; shared by the volumetric window and the stage
+  ui/card   Decision card: planar window, Glim, Approve / Decline / Defer / Hold, the queue behind it
+  ui/standup Stand-up: Full Space stage in a studio, Glim as a lamp (GlimRig), its paper card, the packs tray
+tools/art/                      Blender and Pillow scripts that build every model and texture in app/src/main/assets/art
 ```
 
 Design rules: selecting a room anywhere selects it everywhere. One lens drives every container. Text stays in
