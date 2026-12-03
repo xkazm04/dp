@@ -1,7 +1,7 @@
 """The fixture kit: the tiny furniture that stands on each feature's footprint on the light table.
 
 Five kinds, each made for a unit footprint (1.0 wide, 0.5 deep, centred on the origin) and up to about 0.32 high; the
-app scales each to its feature's footprint. White, with a faint cool glow, so they read as a lit architectural model.
+app scales each to its feature's footprint. White and self-lit with a cool glow, so they read as a lit architectural model over the backlit paper.
 The kind a feature gets is decided by the bake.
 
     fixture_desk.glb    a bench of desks with screens and chairs
@@ -19,7 +19,7 @@ import bpy  # noqa: E402
 
 
 def white():
-    return material("model_white", (0.92, 0.96, 1.0), metallic=0.0, roughness=0.55, emission=(0.55, 0.8, 1.0), strength=0.25)
+    return material("model_white", (0.92, 0.96, 1.0), metallic=0.0, roughness=0.55, emission=(0.8, 0.9, 1.0), strength=3.2)
 
 
 def chair(x, y, facing, m):
