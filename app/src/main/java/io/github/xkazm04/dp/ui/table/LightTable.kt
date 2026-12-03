@@ -35,10 +35,13 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
 import io.github.xkazm04.dp.state.BlueprintStore
 import io.github.xkazm04.dp.ui.common.Palette
+import io.github.xkazm04.dp.ui.standup.GlimRig
+import io.github.xkazm04.dp.ui.standup.GlimSystem
 
 /**
- * The light table: the same plan as the sheet, in the volumetric window. Shape, height and colour only; the one label is
- * the focused room's name. Drag to rotate, pinch to scale, tap a room to focus it everywhere.
+ * The light table: the same plan as the sheet, in the volumetric window, with the stand-up's table at desk scale: the
+ * drawn paper, fixtures, pins with tags, the scan curtain, and Glim on open paper looking at the focused room. The
+ * one label is the focused room's name. Drag to rotate, pinch to scale, tap a room to focus it everywhere.
  */
 @Composable
 fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: Boolean = true) {
@@ -53,6 +56,8 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
     val context = LocalContext.current
     val s = site ?: return
     var scene by remember { mutableStateOf<TableScene?>(null) }
+    var glimRig by remember { mutableStateOf<GlimRig?>(null) }
+    val glim by BlueprintStore.glim.collectAsState()
     val deferred by BlueprintStore.deferred.collectAsState()
     val tags = tagsFor(s, s.queue(decided, deferred).map { it.decision!!.proposal }, focus?.tileId, lens)
     var yaw by remember { mutableFloatStateOf(-20f) }
@@ -61,7 +66,11 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
 
     DisposableEffect(Unit) {
         registerSystem<RiseSystem>()
-        onDispose { unregisterSystem<RiseSystem>() }
+        registerSystem<GlimSystem>()
+        onDispose {
+            unregisterSystem<RiseSystem>()
+            unregisterSystem<GlimSystem>()
+        }
     }
 
     Box(modifier) {
@@ -91,6 +100,12 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 built.furnish()
                 built.tilt = TILT
                 built.tagScale = 0.55f
+                // Glim at desk scale, standing on open paper under the shortest wing and leaning in. It stays well
+                // inside the table: the window clips anything outside its volume, and the table nearly fills it. A
+                // child of the table, so it turns and scales with it; its aim is in the table's own space.
+                val rig = GlimRig.build(built.openGround(), Vector3(0f, 0f, -built.depth * 0.3f), span * 0.5f)
+                built.root.addChild(rig.root)
+                glimRig = rig
                 attachments.entity(LABEL_ID)?.let { label ->
                     label.components[TransformComponent::class.java]?.setPosition(Vector3(0f, span * 0.42f, 0f))
                     built.root.addChild(label)
@@ -102,6 +117,10 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                     sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId), if (compare) site?.snapshot(atId)?.since?.get(lens) else null, preview)
                     tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
                     sc.keepTags(tags.map { it.featureId }.toSet())
+                    glimRig?.let { rig ->
+                        rig.aim(sc.placeTop(focus?.roomId))
+                        rig.mood(glim.mood)
+                    }
                     sc.root.components[TransformComponent::class.java]?.apply {
                         setEulerAngles(EulerAngles(TILT, yaw, 0f))
                         setScaleVector(Vector3(scale))

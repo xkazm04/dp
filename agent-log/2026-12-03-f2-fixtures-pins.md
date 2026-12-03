@@ -127,3 +127,18 @@ before the commit.
 **What the checks said.** All five checks pass (`SheetTest`, 3 cases). In the emulator the site and feature sheets
 read as `docs/gap/f5-sheet-site.jpg` and `f5-sheet-feature.jpg`. The first version put the number last, and a
 zoomed header with Up cut it off; it now leads.
+
+## Then: F6, the light table window at desk scale
+
+**What changed.**
+- **Glim on the window's table.** The light-table window already carries the paper, fixtures, pins with tags, the
+  scan curtain and the ghost caps (F1, F2 and the follow-ups). F6 adds Glim at desk scale, on open paper under the
+  shortest wing (`TableScene.openGround`). It is a child of the table, so it turns and scales with it, and it looks at
+  the focused room.
+- **Stouter rods.** The lamp's arm rods are thicker (8.5 mm), so the arm reads at desk scale too.
+
+**Learned.** A volumetric window clips what leaves its volume. With Glim at the table's far right corner, then its
+near left corner, the foot and arm were cut away and only the leaning head showed. Standing on the paper keeps all of
+it in view.
+
+**What the checks said.** All five checks pass. Emulator: `docs/gap/f6-light-table.jpg`.

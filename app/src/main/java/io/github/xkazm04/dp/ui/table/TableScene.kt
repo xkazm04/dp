@@ -330,6 +330,16 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         return Vector3(h.x, h.current, h.z)
     }
 
+    /**
+     * Open paper for something to stand on, in the table's own space: under the wing that leaves the most of the site's
+     * depth free below it, in the middle of that gap.
+     */
+    fun openGround(): Vector3 {
+        val wing = site.wings.maxBy { site.depth - (it.box.y + it.box.h) }
+        val bottom = wing.box.y + wing.box.h
+        return Vector3(mx(wing.box.x + wing.box.w / 2), 0f, mz(bottom + (site.depth - bottom) * 0.55))
+    }
+
     /** A room's height for a trouble count. */
     private fun rise(count: Int) = MIN_RISE + maxRise * count / site.maxTrouble
 

@@ -49,13 +49,14 @@ cylinder("collar", 0.016, SHOULDER - 0.04, (0, 0, 0.04 + (SHOULDER - 0.04) / 2),
 knuckle("shoulder", SHOULDER, s)
 export("glim_base")
 
-# One arm segment: two parallel rods either side of the arm's plane, a spring beside them and the far knuckle.
+# One arm segment: two parallel rods either side of the arm's plane, a spring beside them and the far knuckle. The
+# rods are a little stouter than a real lamp's, so the arm still reads at desk scale in the light-table window.
 reset()
 e, s = enamel(), steel()
 for y in (-0.016, 0.016):
-    rod = cylinder(f"rod_{y}", 0.0055, ARM, (0, y, ARM / 2), e, vertices=14)
+    rod = cylinder(f"rod_{y}", 0.0085, ARM, (0, y, ARM / 2), e, vertices=14)
     smooth(rod)
-cylinder("spring", 0.004, ARM * 0.62, (0.016, 0, ARM * 0.45), s, vertices=10)
+cylinder("spring", 0.0055, ARM * 0.62, (0.016, 0, ARM * 0.45), s, vertices=10)
 box("spring_tab_lo", (-0.004, -0.018, ARM * 0.12), (0.02, 0.018, ARM * 0.14), s)
 box("spring_tab_hi", (-0.004, -0.018, ARM * 0.76), (0.02, 0.018, ARM * 0.78), s)
 knuckle("elbow", ARM, s)
