@@ -5,6 +5,7 @@ import io.github.xkazm04.dp.contract.bake.Feature
 import io.github.xkazm04.dp.contract.bake.Reading
 import io.github.xkazm04.dp.contract.bake.TourStep
 import io.github.xkazm04.dp.contract.bake.LedgerEntry
+import io.github.xkazm04.dp.contract.bake.Pack
 import io.github.xkazm04.dp.contract.bake.Lens
 import io.github.xkazm04.dp.contract.bake.NightEvent
 import io.github.xkazm04.dp.contract.bake.Snapshot
@@ -80,6 +81,9 @@ class Site(val bundle: KettleBundle) {
     /** The swarm's night, in time order, and every proposal for the ledger. */
     val night: List<NightEvent> = baked.night
     val ledger: List<LedgerEntry> = baked.ledger
+
+    /** The night's packs, oldest first, as baked: each lens's fixes on one branch and how its items came out. */
+    val packs: List<Pack> = baked.packs
 
     /** A feature's stage and scan position, as baked. */
     fun feature(id: String): Feature? = baked.features[id]

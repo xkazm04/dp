@@ -8523,5 +8523,34 @@
       "raised": "2026-10-06",
       "impact": "Moves Member import from CSV toward good under Business"
     }
+  ],
+  "packs": [
+    {
+      "id": "k-des-1",
+      "lens": "design",
+      "status": "open",
+      "items": 5,
+      "done": 3,
+      "failed": 1,
+      "rework": 1
+    },
+    {
+      "id": "k-des-2",
+      "lens": "design",
+      "status": "open",
+      "items": 1,
+      "done": 1,
+      "failed": 0,
+      "rework": 0
+    },
+    {
+      "id": "k-perf-1",
+      "lens": "performance",
+      "status": "open",
+      "items": 2,
+      "done": 2,
+      "failed": 0,
+      "rework": 0
+    }
   ]
 }

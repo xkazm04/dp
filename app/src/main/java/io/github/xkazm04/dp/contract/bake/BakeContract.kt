@@ -38,6 +38,8 @@ data class Bake(
     val night: List<NightEvent>,
     /** Every proposal: open ones first, then by how far it got, newest first within each. */
     val ledger: List<LedgerEntry>,
+    /** The night's packs, oldest first. */
+    val packs: List<Pack>,
 )
 
 @Serializable
@@ -300,4 +302,27 @@ enum class LedgerEntryStatus {
     @SerialName("failed") FAILED,
     @SerialName("done") DONE,
     @SerialName("declined") DECLINED,
+}
+
+/** One pack: a lens's fixes built on one branch overnight, and how its items came out. */
+@Serializable
+data class Pack(
+    val id: String,
+    val lens: String,
+    val status: PackStatus,
+    /** The proposals built on the pack. */
+    val items: Int,
+    /** Of those, built and passing. */
+    val done: Int,
+    /** Of those, failed a check. */
+    val failed: Int,
+    /** Of those, sent back for rework. */
+    val rework: Int,
+)
+
+@Serializable
+enum class PackStatus {
+    @SerialName("open") OPEN,
+    @SerialName("triaged") TRIAGED,
+    @SerialName("closed") CLOSED,
 }

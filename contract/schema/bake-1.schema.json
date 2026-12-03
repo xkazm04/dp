@@ -19,7 +19,8 @@
     "tour",
     "history",
     "night",
-    "ledger"
+    "ledger",
+    "packs"
   ],
   "additionalProperties": false,
   "properties": {
@@ -130,6 +131,13 @@
         "$ref": "#/$defs/ledgerEntry"
       },
       "description": "Every proposal: open ones first, then by how far it got, newest first within each."
+    },
+    "packs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pack"
+      },
+      "description": "The night's packs, oldest first."
     }
   },
   "$defs": {
@@ -660,6 +668,55 @@
         "impact": {
           "type": "string",
           "description": "What it says it moves."
+        }
+      }
+    },
+    "pack": {
+      "type": "object",
+      "required": [
+        "id",
+        "lens",
+        "status",
+        "items",
+        "done",
+        "failed",
+        "rework"
+      ],
+      "additionalProperties": false,
+      "description": "One pack: a lens's fixes built on one branch overnight, and how its items came out.",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "lens": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "triaged",
+            "closed"
+          ]
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The proposals built on the pack."
+        },
+        "done": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Of those, built and passing."
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Of those, failed a check."
+        },
+        "rework": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Of those, sent back for rework."
         }
       }
     }

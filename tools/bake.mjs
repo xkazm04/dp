@@ -34,6 +34,8 @@
 //   night       the swarm's night from scan.json (runs, builds, commits, failed checks, measurements) in time order,
 //               each tied to its feature where one is named, with Glim's line
 //   ledger      every proposal, open ones first, then by how far it got, each with what it says it moves
+//   packs       the night's packs, oldest first: the lens, and of the proposals built on the pack how many are done,
+//               failed or sent back for rework; a pack's ring is its done share
 //
 // Exit 0 ok, 1 stale (--check) or a source that breaks a rule.
 import crypto from 'node:crypto';
@@ -312,11 +314,21 @@ function bake() {
     .sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || b.created_at.localeCompare(a.created_at) || a.id.localeCompare(b.id))
     .map((p) => ({ id: p.id, title: p.title, feature: p.feature, lens: p.lens, status: p.status, size: p.size, risk: p.risk, raised: p.created_at.slice(0, 10), impact: sentence(section(p.body, 'Impact') ?? '') }));
 
+  // The packs: what the swarm built on each branch overnight.
+  const packs = [...scan.packs].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id)).map((k) => {
+    if (!planLenses.has(k.lens)) problem(`scan.json: pack ${k.id} names unknown lens ${k.lens}`);
+    const items = scan.proposals.filter((p) => p.pack_id === k.id);
+    if (!items.length) problem(`scan.json: pack ${k.id} holds no proposal`);
+    const n = (s) => items.filter((p) => p.status === s).length;
+    return { id: k.id, lens: k.lens, status: k.status, items: items.length, done: n('done'), failed: n('failed'), rework: n('rework') };
+  });
+  for (const p of scan.proposals) if (p.pack_id && !scan.packs.some((k) => k.id === p.pack_id)) problem(`scan.json: proposal ${p.id} names unknown pack ${p.pack_id}`);
+
   const rev = crypto.createHash('sha256').update(texts.join('\u0000')).digest('hex').slice(0, 16);
   return {
     rev,
     lenses: lenses.map(({ reads, ...l }) => l),
-    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger,
+    features, trouble, maxTrouble, clears, readings, depends: sortedDepends, walk, replay, glim, tour, history, night, ledger, packs,
   };
 }
 
