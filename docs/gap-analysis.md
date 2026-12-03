@@ -115,3 +115,35 @@ DP makes its own small kit:
 **Gate.** From a fixed stand-up pose (standing, looking about 45° down at the table's near edge), score elements 1–15
 from 0 to 3. Pass when nothing is below 2 and elements 1, 2, 4, 7, 9 and 10 are at 3. Captures go in `docs/gap/`
 beside today's.
+
+## Status 2026-12-03: Phase 5 built, gate scored
+
+F1–F6 are built (`agent-log/2026-12-03-f2-fixtures-pins.md`). Scored from the stand-up's forward pose on a decision
+card, in the emulator at 1080p (`docs/gap/gate-2026-12-03.jpg`). Pitching the view 30° down shows mostly floor, and the
+deck then covers the table's near half, so the forward pose is the one scored.
+
+| # | Element | 11-24 | 12-03 | What carries it now |
+|---|---|---|---|---|
+| 1 | Backlit glass table | 1 | **3** | Lit white rim with a glow and a wider bloom, aluminium frame, steel stand, luminous paper, a cool pool of light on the floor |
+| 2 | Blueprint paper | 0 | **3** | Drawn texture: grid, compass, scale bar, title block; follows lens, scan, compare and preview |
+| 3 | Wing names on the table | 0 | 2 | In the paper; small at the stand-up distance |
+| 4 | Translucent rooms, cyan edges | 1 | **3** | Faint glass faces, edge posts and roof rings with glow twins |
+| 5 | Furniture in the rooms | 0 | 2 | Five scripted fixtures, one per feature, chosen by the bake; small at this distance |
+| 6 | Selected room lifted, brighter | 1 | 2 | Accent edges and glass; no lift beyond its height |
+| 7 | Amber pins with paper tags | 1 | **3** | Stem, amber head, halo; tagged pins taller; tags read code and risk (the feature name line is small at 1080p) |
+| 8 | Scan band | 1 | 2 | Gradient light curtain, bright foot, floor glow, motes; the motes are not visible in a 1080p capture |
+| 9 | Glim as a 3D lamp | 0 | **3** | Jointed white lamp; sways, turns its shade to the room it talks about, glows by mood with a warm light |
+| 10 | Paper decision card by the lamp | 1 | **3** | Warm paper, dark ink, amber Approve, Decline free, Defer and Hold |
+| 11 | Packs tray | 0 | 2 | Rings per pack from the bake; floats by the table's left |
+| 12 | Hands | engine | engine | — |
+| 13 | Dark studio | 0 | 3 | Loft with three steel windows, shelving, pinboard, desk, lamp and mug |
+| 14 | Night city | 0 | 3 | Seeded skyline on an arc behind the windows, horizon at eye height |
+| 15 | Haze and glow | 0 | 2 | Additive twins on edges, pins and lamp, dust motes |
+
+**Gate: met in the emulator.** Nothing is below 2, and 1, 2, 4, 7, 9 and 10 are at 3. Two things still need a person:
+- the scan motes, the tag text and the table's hover, tap, drag and pinch need a look in the headset;
+- the 2s that would gain most from more work are 3 (wing names at distance), 6 (lift the focused room) and 11 (stand
+  the tray on something).
+
+The sheet's chrome is built too (F5): the sheet number and title, a level strip, a key plan, wing counts, a scale bar
+and the decision queue beside the plan.

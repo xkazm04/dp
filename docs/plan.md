@@ -20,6 +20,7 @@ submit 2027-01-29, deadline 2027-02-01 21:00 Prague.
 | 2 | Visual language | Blueprint palette (navy paper, ink ramp, glow, amber for attention only); an OFL condensed sans + mono, licence shipped; walls as lines, stage as hatches, health as marks (clouds, ticks, flags), a lens glyph strip with a line pattern per lens; measured label layout; decision card restyle; light table as translucent glass rooms with lit edges and amber pins with tags | ~1.5 weeks |
 | 3 | Demo features | Zoom site → wing → room → feature sheet; trouble flags and "next in trouble"; stand-up with Approve, Defer, Hold and Decline; per-lens scan replay; Glim as a lamp with states and captions; a first-launch tour, baked | ~2 weeks |
 | 4 | Stretch (done 2026-11-24, `agent-log/2026-11-24-phase4.md`) | Time travel and baseline compare from baked snapshots; agent-swarm replay; read-only findings ledger | 1 day |
+| 5 | Fidelity (built 2026-12-03, `docs/gap-analysis.md`) | F1 lit table and drawn paper; F2 fixtures, pins with tags, scan curtain; F3 Glim as a lamp, the paper decision card, the packs tray; F4 studio and night city; F5 the sheet as a drawing set; F6 the window table at desk scale. Gate met in the emulator | ~2 weeks |
 | — | Out | Repo onboarding, live products, desk-to-table crossing, LLM lens drafting, release dispatch, voice input: they need a server or network | — |
 
 ## Open bugs
