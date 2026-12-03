@@ -146,3 +146,26 @@ deck then covers the table's near half, so the forward pose is the one scored.
 
 The sheet's chrome is built too (F5): the sheet number and title, a level strip, a key plan, wing counts, a scale bar
 and the decision queue beside the plan.
+
+## Phase 6, 2026-12-03: close to the concept
+
+After the Phase 5 gate the owner judged the stand-up still far from the concept: you looked at a small table across a
+room. Phase 6 changed four things (`agent-log/2026-12-03-phase6.md`):
+
+1. **You stand at the table.** It is 1.8 m wide at waist height, its near edge 0.65 m ahead. The deck's controls and
+   the packs lie on the near frame.
+2. **The paper zooms with the conversation.** A card that names a room turns the table into that room's plan, from a
+   baked layout with the bays side by side: feature names in large type, "N OPEN" counts, low lit walls, fixtures, amber
+   orbs, the title block, the breadcrumb and the key plan.
+3. **Glim floats above the far edge** beside its dark-glass card. It is a helmet-headed lamp creature with a glowing
+   face that looks and points at what it talks about.
+4. **The studio is lit** by a pendant over a bookcase and a desk lamp, with their bounce painted in.
+
+Captures from the stand-up's lowered pose: `docs/gap/p6-1-at-the-table.jpg`, `p6-2-room-plan.jpg`,
+`p6-3-glim-floats.jpg`, `p6-4-lit-studio.jpg`.
+
+Still short of the concept:
+- there is no bloom, so the glow is painted;
+- the hands are the system's;
+- the city through the windows stays flat;
+- the card's text is small at 1080p.
