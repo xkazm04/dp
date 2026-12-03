@@ -2,10 +2,8 @@ package io.github.xkazm04.dp.ui.table
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,6 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
@@ -38,20 +40,41 @@ fun tagsFor(site: Site, queueProposals: List<String>, focusTile: String?, lens: 
     }
 }
 
-/** The tag itself: warm drafting paper, dark ink, an amber band along the top. */
+/**
+ * The tag itself: a white card of drafting paper hung at the top of the pin's stem, read from the table's edge: the
+ * finding's code over its risk, the risk in red from [URGENT_RISK] up.
+ */
 @Composable
 fun PaperTag(tag: TagInfo) {
     Column(
-        Modifier.width(280.dp).clip(RoundedCornerShape(4.dp)).background(PAPER)
-            .border(1.dp, Color(0xFFB9A57E), RoundedCornerShape(4.dp))
+        Modifier.clip(RoundedCornerShape(3.dp)).background(PAPER)
+            .border(1.dp, Color(0xFFB9A57E), RoundedCornerShape(3.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
-        Box(Modifier.fillMaxWidth().height(5.dp).background(Palette.amber))
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text("${tag.code}  ·  RISK ${tag.risk}", fontSize = 18.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, letterSpacing = 0.06.em, color = INK, maxLines = 1, softWrap = false)
-            Text(tag.feature, fontSize = 15.sp, fontFamily = Type.sans, fontWeight = FontWeight.Medium, color = INK.copy(alpha = 0.75f), maxLines = 1)
-        }
+        Text(tag.code, fontSize = 30.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, letterSpacing = 0.04.em, color = INK, maxLines = 1, softWrap = false)
+        Text("RISK ${tag.risk}", fontSize = 28.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, letterSpacing = 0.04.em, color = if (tag.risk >= URGENT_RISK) RISK_RED else INK, maxLines = 1, softWrap = false)
     }
 }
 
-private val PAPER = Color(0xFFF3E9D2)
+/**
+ * A wing's name standing over the far edge of its wing, as lettering on the table's light: "WING B" small and spaced,
+ * the name large below it. No panel behind it: it is light, not a sign. Tapped, it brings the wing into focus.
+ */
+@Composable
+fun WingLabel(letter: String, name: String, onClick: () -> Unit) {
+    val said = "Wing $letter, $name"
+    Column(
+        Modifier.width(440.dp).clickable(role = Role.Button, onClickLabel = said, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = said; role = Role.Button }
+    ) {
+        Text("WING $letter", fontSize = 26.sp, fontFamily = Type.mono, fontWeight = FontWeight.Medium, letterSpacing = 0.16.em, color = Palette.ink2, maxLines = 1)
+        Text(name.uppercase(), fontSize = 40.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, letterSpacing = 0.06.em, color = Palette.inkHi, maxLines = 2)
+    }
+}
+
+/** From this risk up a tag prints it in red. */
+const val URGENT_RISK = 7
+
+private val PAPER = Color(0xFFF6F1E4)
 private val INK = Color(0xFF2B2417)
+private val RISK_RED = Color(0xFFC8321F)

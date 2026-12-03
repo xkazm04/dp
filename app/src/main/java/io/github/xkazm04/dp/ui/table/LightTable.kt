@@ -65,10 +65,8 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
     var scaling by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
-        registerSystem<RiseSystem>()
         registerSystem<GlimSystem>()
         onDispose {
-            unregisterSystem<RiseSystem>()
             unregisterSystem<GlimSystem>()
             scene?.close()
         }
@@ -101,6 +99,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 built.furnish()
                 built.tilt = TILT
                 built.tagScale = 0.55f
+                built.labelScale = 0.42f
                 // Glim at desk scale, floating over the table's far left. It stays inside the table's footprint: the
                 // window clips anything outside its volume. A child of the table, so it turns and scales with it; its
                 // aim is in the table's own space.
@@ -118,6 +117,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                     sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId), if (compare) site?.snapshot(atId)?.since?.get(lens) else null, preview)
                     tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
                     sc.keepTags(tags.map { it.featureId }.toSet())
+                    s.wings.forEach { w -> attachments.entity("wing-${w.id}")?.let { sc.placeWingLabel(w.id, it) } }
                     glimRig?.let { rig ->
                         rig.aim(sc.placeTop(focus?.roomId))
                         rig.mood(glim.mood)
@@ -133,6 +133,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
             },
             attachments = {
                 tags.forEach { t -> AttachmentPanel(id = "tag-${t.featureId}") { PaperTag(t) } }
+                s.wings.forEach { w -> AttachmentPanel(id = "wing-${w.id}") { WingLabel(w.letter, w.name) { BlueprintStore.focusWing(w.id) } } }
                 AttachmentPanel(id = LABEL_ID) {
                     val roomId = focus?.roomId
                     val name = roomId?.let { s.room(it)?.name }

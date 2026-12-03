@@ -48,7 +48,7 @@ import kotlin.math.sin
 
 /**
  * The blueprint paper that lies on the light table: the site drawn in luminous linework, as a texture. Wings as double
- * walls with their names, rooms as outlines, every feature as a small fixture footprint carrying its stage and its
+ * walls, rooms as outlines, every feature as a small fixture footprint carrying its stage and its
  * health mark, a drafting grid, a compass rose, a scale bar and a title block. The volumes standing on it carry the
  * trouble; the paper carries the detail.
  *
@@ -133,19 +133,12 @@ class Paper(context: Context, private val site: Site) {
         drawRect(LINE.copy(alpha = 0.55f), border.topLeft, border.size, style = Stroke(2.2f))
         drawRect(LINE.copy(alpha = 0.25f), Offset(border.left + 9f, border.top + 9f), Size(border.width - 18f, border.height - 18f), style = Stroke(1f))
 
-        // Wings: double walls, a lettered bubble and the name in spaced capitals below, on the near side: the paper is
-        // read from the table's near edge, and names on the far side hide behind the rooms standing on them.
+        // Wings: double walls. Their names stand upright over their far edges, off the paper (TableScene).
         site.wings.forEach { wg ->
             val r = rect(wg.box.x, wg.box.y, wg.box.w, wg.box.h)
             drawRect(GLOW.copy(alpha = 0.22f), r.topLeft, r.size, style = Stroke(10f))
             drawRect(LINE, r.topLeft, r.size, style = Stroke(3f))
             drawRect(LINE.copy(alpha = 0.45f), Offset(r.left - 7f, r.top - 7f), Size(r.width + 14f, r.height + 14f), style = Stroke(1.2f))
-            val c = Offset(r.left + 20f, r.bottom + 44f)
-            drawCircle(PAPER_LO, 17f, c)
-            drawCircle(LINE, 17f, c, style = Stroke(2f))
-            label(wg.letter, c, 19f, LINE, FontWeight.Medium, mono = true, centred = true)
-            // Large enough to read from the stand-up, a step back from the table; the bubble carries the letter.
-            label(wg.name.uppercase(), Offset(r.left + 46f, r.bottom + 22f), 32f, INK, FontWeight.SemiBold, tracking = 0.1f, maxWidth = r.width - 46f)
         }
 
         // Rooms: outlines, the name, and every feature as a fixture footprint, marked as the sheet marks it.
@@ -155,7 +148,7 @@ class Paper(context: Context, private val site: Site) {
             val focused = room.id == st.roomId
             drawRect(if (focused) ACCENT.copy(alpha = 0.10f) else LINE.copy(alpha = 0.035f), r.topLeft, r.size)
             drawRect(if (focused) ACCENT else LINE.copy(alpha = 0.8f), r.topLeft, r.size, style = Stroke(if (focused) 3f else 1.6f))
-            label(room.name.uppercase(), Offset(r.left + 10f, r.top + 8f), 15f, if (focused) ACCENT else INK, FontWeight.SemiBold, tracking = 0.08f, maxWidth = r.width - 20f)
+            label(room.name.uppercase(), Offset(r.left + 10f, r.top + 6f), 22f, if (focused) ACCENT else INK, FontWeight.SemiBold, tracking = 0.06f, maxWidth = r.width - 20f)
             site.bays(room.id).forEach { bay ->
                 val br = rect(bay.box.x, bay.box.y, bay.box.w, bay.box.h)
                 drawRect(LINE.copy(alpha = 0.35f), br.topLeft, br.size, style = Stroke(1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f, 6f))))
@@ -195,7 +188,7 @@ class Paper(context: Context, private val site: Site) {
     /**
      * One room's plan across the whole sheet, read from the table's edge: the room's walls, each bay outlined with its
      * name, and every feature with its name in large type and, when findings wait on it, how many ("2 OPEN"). Below: the
-     * title block (room plan, wing, bays, features and open findings), the breadcrumb and the key plan.
+     * title block (room plan, wing, bays, features and open findings); the breadcrumb and the key plan are [TableNav].
      */
     private fun DrawScope.paintRoom(st: State, room: io.github.xkazm04.dp.contract.plan.PlanRoom, win: Window) {
         val s = (size.width / win.width).toFloat()
@@ -258,19 +251,7 @@ class Paper(context: Context, private val site: Site) {
         val findings = open.values.sum()
         label("WING ${wing?.letter ?: ""}  ·  ${site.bays(room.id).size} BAYS  ·  $features FEATURES  ·  $findings OPEN FINDINGS  ·  ${site.lens(st.lens).name.uppercase()} LENS",
             Offset(tb.left + 24f, tb.top + 92f), 22f, INK2, FontWeight.Medium, mono = true, tracking = 0.1f, maxWidth = tb.width - 48f)
-        wing?.let { label("${it.letter}  ${it.name}   ›   ${room.name}", Offset(tb.right + 60f, tb.top + 48f), 40f, INK, FontWeight.Medium, maxWidth = size.width - tb.right - 520f) }
-        keyPlan(Rect(size.width - 420f, bandTop + 6f, size.width - 60f, bandTop + 150f), room.id)
-    }
-
-    /** The key plan: the whole site in miniature, wings outlined, [roomId] filled, so a zoomed sheet says where it is. */
-    private fun DrawScope.keyPlan(box: Rect, roomId: String) {
-        label("KEY PLAN", Offset(box.left, box.top - 30f), 18f, INK2, FontWeight.Medium, mono = true, tracking = 0.12f)
-        val k = minOf(box.width / site.width.toFloat(), box.height / site.depth.toFloat())
-        val ox = box.left + (box.width - site.width.toFloat() * k) / 2
-        val oy = box.top + (box.height - site.depth.toFloat() * k) / 2
-        fun r(b: io.github.xkazm04.dp.contract.plan.PlanBox) = Rect(ox + b.x.toFloat() * k, oy + b.y.toFloat() * k, ox + (b.x + b.w).toFloat() * k, oy + (b.y + b.h).toFloat() * k)
-        site.rooms.forEach { val rr = r(it.box); drawRect(if (it.id == roomId) ACCENT.copy(alpha = 0.7f) else LINE.copy(alpha = 0.08f), rr.topLeft, rr.size); drawRect(LINE.copy(alpha = 0.5f), rr.topLeft, rr.size, style = Stroke(1f)) }
-        site.wings.forEach { val wr = r(it.box); drawRect(LINE, wr.topLeft, wr.size, style = Stroke(2f)) }
+        // The breadcrumb and the key plan are the table's own panel (TableNav), where they answer a tap.
     }
 
     /** A compass rose: a ring, cardinal ticks and a north needle. */

@@ -14,7 +14,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import com.pico.spatial.ui.foundation.gesture.TargetEntity
+import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
@@ -26,9 +29,10 @@ import com.pico.spatial.ui.platform.containers.SpatialNavigator
 import io.github.xkazm04.dp.SHEET_ID
 import io.github.xkazm04.dp.app.LaunchActivity
 import io.github.xkazm04.dp.state.BlueprintStore
-import io.github.xkazm04.dp.ui.table.RiseSystem
 import io.github.xkazm04.dp.ui.table.PaperTag
+import io.github.xkazm04.dp.ui.table.TableNav
 import io.github.xkazm04.dp.ui.table.TableScene
+import io.github.xkazm04.dp.ui.table.WingLabel
 import io.github.xkazm04.dp.ui.table.tagsFor
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
@@ -73,10 +77,8 @@ fun Standup() {
     val scope = rememberCoroutineScope()
 
     DisposableEffect(Unit) {
-        registerSystem<RiseSystem>()
         registerSystem<GlimSystem>()
         onDispose {
-            unregisterSystem<RiseSystem>()
             unregisterSystem<GlimSystem>()
             scene?.close()
             BlueprintStore.setStageOpen(false)
@@ -87,11 +89,21 @@ fun Standup() {
     }
 
     SpatialView(
-        modifier = Modifier.fillMaxSize(),
+        // A room tapped on the table comes into focus, and the table opens its plan; a feature tapped on a room's plan
+        // comes into focus there.
+        modifier = Modifier.fillMaxSize().pointerInput(scene) {
+            detectSpatialPointerEvent(context = context, targetedToEntity = TargetEntity.any(), onEvent = { events ->
+                events.filter { it.isUpEvent() }.forEach { e ->
+                    val sc = scene ?: return@forEach
+                    sc.tileOf(e.targetedEntity)?.let { BlueprintStore.focusTile(it) } ?: sc.roomOf(e.targetedEntity)?.let { BlueprintStore.focusRoom(it) }
+                }
+                true
+            })
+        },
         initial = { content, attachments ->
             // What you read and answer comes first: the table's paper and rooms, the deck, Glim's card and the tray,
             // so the stage is usable at once. The models load after.
-            val built = TableScene(context, s, TABLE_SPAN, TABLE_RISE, zooms = true)
+            val built = TableScene(context, s, TABLE_SPAN, TABLE_WALL, zooms = true)
             breathe()
             built.root.components[TransformComponent::class.java]?.apply {
                 setPosition(TABLE_AT)
@@ -99,10 +111,12 @@ fun Standup() {
             }
             built.tilt = TABLE_TILT
             built.tagScale = TAG_SCALE
+            built.labelScale = LABEL_SCALE
             content.addEntity(built.root)
             scene = built
             place(attachments.entity(CARD_ID), CARD_AT, EulerAngles(CARD_TILT, CARD_YAW, 0f), CARD_SCALE)?.let { content.addEntity(it) }
             place(attachments.entity(STRIP_ID), STRIP_AT, EulerAngles(STRIP_TILT, 0f, 0f), STRIP_SCALE)?.let { content.addEntity(it) }
+            place(attachments.entity(NAV_ID), NAV_AT, EulerAngles(NAV_TILT, NAV_YAW, 0f), NAV_SCALE)?.let { content.addEntity(it) }
             place(attachments.entity(PACKS_ID), PACKS_AT, EulerAngles(PACKS_TILT, PACKS_YAW, 0f), PACKS_SCALE)?.let { content.addEntity(it) }
             content.addEntity(StageSet.lights(TABLE_AT))
             // The place: the city through the windows, the table's light on the floor and dust in it.
@@ -128,6 +142,7 @@ fun Standup() {
                 sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId), if (compare) site?.snapshot(atId)?.since?.get(lens) else null, preview)
                 tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
                 sc.keepTags(tags.map { it.featureId }.toSet())
+                s.wings.forEach { w -> attachments.entity("wing-${w.id}")?.let { sc.placeWingLabel(w.id, it) } }
                 // Glim looks at the place on the table it is talking about, else the table's middle.
                 glimRig?.let { rig ->
                     rig.aim(onTable(sc.placeTop(focus?.roomId)))
@@ -137,8 +152,10 @@ fun Standup() {
         },
         attachments = {
             tags.forEach { t -> AttachmentPanel(id = "tag-${t.featureId}") { PaperTag(t) } }
+            s.wings.forEach { w -> AttachmentPanel(id = "wing-${w.id}") { WingLabel(w.letter, w.name) { BlueprintStore.focusWing(w.id) } } }
             AttachmentPanel(id = PACKS_ID) { PacksTray(s) }
             AttachmentPanel(id = CARD_ID) { GlimCard(s, card, index, cards.size, decided, onDecided = { BlueprintStore.standupStep(1, cards.size) }) }
+            AttachmentPanel(id = NAV_ID) { TableNav(s, focus) }
             AttachmentPanel(id = STRIP_ID) { DeckStrip(index, cards.size, onExit = { scope.launch { leave(navigator, context, closing = true) } }) }
         },
     )
@@ -168,6 +185,7 @@ private suspend fun breathe() = delay(50)
 private const val CARD_ID = "standup_card"
 private const val STRIP_ID = "standup_strip"
 private const val PACKS_ID = "standup_packs"
+private const val NAV_ID = "standup_nav"
 
 /** Sets an attachment's place, turn and size, and hands it back to be added; null when it is not there. */
 private fun place(e: com.pico.spatial.core.ecs.Entity?, at: Vector3, turn: EulerAngles, scale: Float) = e?.apply {
@@ -194,12 +212,12 @@ private fun onTable(p: Vector3): Vector3 {
 
 /**
  * The table: 1.8 m wide at waist height, its near edge 0.65 m ahead so it stays in view, tipped up 8° at the far edge
- * like a drafting table. Read from this close, the rooms stand lower than in the window: the tallest about 16 cm.
+ * like a drafting table. Read from this close, the rooms' glass walls stand about 6 cm.
  */
 private const val TABLE_SPAN = 1.8f
 private val TABLE_AT = Vector3(0f, 0.98f, -1.11f)
 private const val TABLE_TILT = 8f
-private const val TABLE_RISE = 0.09f
+private const val TABLE_WALL = 0.032f
 
 /** Glim's card: above the far edge, right of centre, at eye height, turned a little toward you and tipped back. */
 private val CARD_AT = Vector3(0.38f, 1.64f, -1.85f)
@@ -212,6 +230,12 @@ private val STRIP_AT = Vector3(0f, 0.99f, -0.6f)
 private const val STRIP_TILT = -62f
 private const val STRIP_SCALE = 0.95f
 
+/** The way round the product: on the near frame right of the deck's controls, tipped up toward the eye as they are. */
+private val NAV_AT = Vector3(0.5f, 0.995f, -0.6f)
+private const val NAV_YAW = 0f
+private const val NAV_TILT = -62f
+private const val NAV_SCALE = 0.6f
+
 /** The packs: on the near frame at the left, like a panel at the wrist. */
 private val PACKS_AT = Vector3(-0.74f, 0.99f, -0.56f)
 private const val PACKS_TILT = -55f
@@ -219,8 +243,9 @@ private const val PACKS_YAW = 18f
 private const val PACKS_SCALE = 0.75f
 
 /** Glim's head: floating above the table's far edge, left of its card, a little below eye height. */
-private val GLIM_AT = Vector3(-0.42f, 1.58f, -1.95f)
+private val GLIM_AT = Vector3(-0.42f, 1.74f, -2.0f)
 private const val GLIM_SCALE = 1.6f
 
-/** Paper tags at about 15 cm across: the table is at arm's length now. */
+/** Paper tags at about 8 cm across, the wing names over the far edge about a wing wide: the table is at arm's length. */
 private const val TAG_SCALE = 0.6f
+private const val LABEL_SCALE = 0.85f

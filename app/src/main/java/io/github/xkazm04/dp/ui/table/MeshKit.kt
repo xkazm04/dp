@@ -19,6 +19,17 @@ class MeshKit {
     private val indices = mutableListOf<Int>()
     private var lo = Vector3(Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE)
     private var hi = Vector3(-Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE)
+    private var ox = 0f
+    private var oz = 0f
+
+    /** Moves what is added next to ([x], [z]) on the floor plane: many outlines merged into one mesh. */
+    fun at(x: Float, z: Float): MeshKit {
+        ox = x; oz = z
+        return this
+    }
+
+    /** Whether nothing has been added. */
+    val isEmpty get() = positions.isEmpty()
 
     /** A box from [a] to [b] (any two opposite corners). */
     fun box(a: Vector3, b: Vector3): MeshKit {
@@ -95,7 +106,8 @@ class MeshKit {
 
     private fun face(n: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3, flipV: Boolean = false, u0: Float = 0f, u1: Float = 1f) {
         val base = positions.size
-        listOf(a, b, c, d).forEach { p ->
+        listOf(a, b, c, d).forEach { q ->
+            val p = Vector3(q.x + ox, q.y, q.z + oz)
             positions += p; normals += n
             lo = Vector3(minOf(lo.x, p.x), minOf(lo.y, p.y), minOf(lo.z, p.z))
             hi = Vector3(maxOf(hi.x, p.x), maxOf(hi.y, p.y), maxOf(hi.z, p.z))
@@ -107,9 +119,12 @@ class MeshKit {
         indices += listOf(base, base + 1, base + 2, base, base + 2, base + 3)
     }
 
-    /** The merged mesh, global so swapping a component never closes it while it is still shared. */
-    fun build(name: String): MeshResource {
+    /**
+     * The merged mesh, global by default so swapping a component never closes it while it is still shared. A mesh
+     * rebuilt as the state changes is not [global]: swapping it out lets it go.
+     */
+    fun build(name: String, global: Boolean = true): MeshResource {
         val model = MeshModel(positions, indices, normals, tangents, uvs, uvs)
-        return MeshResource.createWithMeshModel(model, BoundingBox(lo, hi), name).apply { toGlobal() }
+        return MeshResource.createWithMeshModel(model, BoundingBox(lo, hi), name).apply { if (global) toGlobal() }
     }
 }
