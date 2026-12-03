@@ -8,6 +8,17 @@ import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import io.github.xkazm04.dp.ui.table.MeshKit
+import android.content.Context
+import android.graphics.BitmapFactory
+import com.pico.spatial.core.ecs.ParticleComponent
+import com.pico.spatial.core.ecs.particle.ParticleBlendingMode
+import com.pico.spatial.core.ecs.particle.ParticleColorVaryingProperty
+import com.pico.spatial.core.ecs.particle.ParticleEmissionLocation
+import com.pico.spatial.core.ecs.particle.ParticleEmitterShape
+import com.pico.spatial.core.ecs.particle.ParticleEmitterShapeType
+import com.pico.spatial.core.ecs.particle.ParticleVaryingPropertyType
+import com.pico.spatial.core.ecs.resource.MaterialCullingMode
+import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
@@ -43,6 +54,55 @@ object StageSet {
         return rig
     }
 
+    /**
+     * The studio round the stage (tools/art/studio.py): a dark loft with three tall windows in the back wall, shelving,
+     * a pinboard and a desk, modelled in stage space, so it is placed as it is.
+     */
+    suspend fun studio(): Entity = Entity.loadSuspend("asset://art/studio.glb")
+
+    /**
+     * The night city through the windows: an arc 11 m out round the room, wrapped in the skyline drawn by
+     * tools/art/skyline.py. Its horizon (78% down the image) sits at standing eye height, as it would seen from a high
+     * floor. Unlit, so the city keeps its own light; the texture is set before the material is used.
+     */
+    fun skyline(context: Context): Entity {
+        val bitmap = context.assets.open("art/skyline_night.jpg").use { BitmapFactory.decodeStream(it) }
+        val tex = TextureResource.create(bitmap)
+        val material = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
+            setBaseColor(Color.White.toColor4())
+            setBaseColorTexture(tex)
+            setCullingMode(MaterialCullingMode.NONE)
+            setApplyToneMapping(false)
+        }
+        val height = 10f
+        // The horizon is 78% down the image, so 22% up from the arc's foot.
+        val bottom = EYE - 0.22f * height
+        val mesh = MeshKit().arc(0f, -0.5f, 11f, -80f, 80f, bottom, bottom + height, 48).build("skyline")
+        return ModelEntity(mesh, material)
+    }
+
+    /**
+     * Dust in the table's light: a few hundred faint motes drifting slowly in a box over the table, the haze the lamp
+     * and the paper would light in a real room.
+     */
+    fun dust(table: Vector3): Entity = Entity().apply {
+        components.set(TransformComponent().apply { setPosition(Vector3(table.x, table.y + 0.45f, table.z)) })
+        components.set(ParticleComponent().apply {
+            emitterShape = ParticleEmitterShape(ParticleEmitterShapeType.BOX, Vector3(2.2f, 1.1f, 1.4f), ParticleEmissionLocation.VOLUME, 0f, 0f)
+            blendingMode = ParticleBlendingMode.ADDITIVE
+            maxParticleCount = 260
+            birthRate = 28f
+            lifetime = 9f
+            startSize = 0.0035f
+            startSpeed = 0.012f
+            emitSpreadingAngle = 180f
+            startColor = ParticleColorVaryingProperty(ParticleVaryingPropertyType.RANDOM, Color(0xFF3A4A5E).toColor4(), Color(0xFF6A5A44).toColor4())
+            isLoop = true
+            isEmitting = true
+            warmupDuration = 6f
+        })
+    }
+
     /** Glim's plinth: a slim dark column from the floor to [top], the point its foot stands on. */
     fun plinth(top: Vector3): Entity {
         val r = 0.11f
@@ -56,6 +116,9 @@ object StageSet {
             addChild(ModelEntity(lip, l))
         }
     }
+
+    /** A standing eye's height, which the stage is laid out for. */
+    private const val EYE = 1.7f
 
     /** The stand model's depth for a width of 1.0 (tools/art/light_table.py). */
     private const val STAND_DEPTH = 0.5103f

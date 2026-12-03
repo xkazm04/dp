@@ -128,6 +128,10 @@ fun Standup() {
             // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
             content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - built.depth / 2 * 0.342f - 0.08f))
             content.addEntity(StageSet.lights(TABLE_AT))
+            // The place: the studio, the city through its windows, and dust in the table's light.
+            content.addEntity(StageSet.skyline(context))
+            content.addEntity(StageSet.studio())
+            content.addEntity(StageSet.dust(TABLE_AT))
             // Glim stands on a plinth by the table's right edge and leans over it.
             content.addEntity(StageSet.plinth(GLIM_AT))
             val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)

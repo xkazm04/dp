@@ -52,6 +52,26 @@ class MeshKit {
     }
 
     /**
+     * An upright arc facing its centre ([cx], [cz]): [radius] out, from angle [a0] to [a1] in degrees (0 straight ahead
+     * along -Z, positive toward +X), from height [y0] to [y1], in [segments] flat strips. U runs 0 to 1 from [a0] to [a1],
+     * V from the bottom to the top (the image's top at the arc's top).
+     */
+    fun arc(cx: Float, cz: Float, radius: Float, a0: Float, a1: Float, y0: Float, y1: Float, segments: Int): MeshKit {
+        fun at(a: Float, y: Float): Vector3 {
+            val r = Math.toRadians(a.toDouble())
+            return Vector3(cx + radius * kotlin.math.sin(r).toFloat(), y, cz - radius * kotlin.math.cos(r).toFloat())
+        }
+        for (i in 0 until segments) {
+            val t0 = i / segments.toFloat(); val t1 = (i + 1) / segments.toFloat()
+            val b0 = a0 + (a1 - a0) * t0; val b1 = a0 + (a1 - a0) * t1
+            val mid = Math.toRadians(((b0 + b1) / 2).toDouble())
+            val n = Vector3(-kotlin.math.sin(mid).toFloat(), 0f, kotlin.math.cos(mid).toFloat())
+            face(n, at(b0, y0), at(b1, y0), at(b1, y1), at(b0, y1), u0 = t0, u1 = t1)
+        }
+        return this
+    }
+
+    /**
      * The rectangle outline of a w by d footprint as four bars of [t] thick, from height [y0] to [y1]: a ring when the
      * heights are close, a frame of walls when they are apart.
      */
@@ -73,7 +93,7 @@ class MeshKit {
         return this
     }
 
-    private fun face(n: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3, flipV: Boolean = false) {
+    private fun face(n: Vector3, a: Vector3, b: Vector3, c: Vector3, d: Vector3, flipV: Boolean = false, u0: Float = 0f, u1: Float = 1f) {
         val base = positions.size
         listOf(a, b, c, d).forEach { p ->
             positions += p; normals += n
@@ -83,7 +103,7 @@ class MeshKit {
         val t = if (n.y != 0f) Vector4(1f, 0f, 0f, 1f) else Vector4(n.z, 0f, -n.x, 1f)
         repeat(4) { tangents += t }
         uvs += if (flipV) listOf(Vector2(0f, 1f), Vector2(1f, 1f), Vector2(1f, 0f), Vector2(0f, 0f))
-        else listOf(Vector2(0f, 0f), Vector2(1f, 0f), Vector2(1f, 1f), Vector2(0f, 1f))
+        else listOf(Vector2(u0, 0f), Vector2(u1, 0f), Vector2(u1, 1f), Vector2(u0, 1f))
         indices += listOf(base, base + 1, base + 2, base, base + 2, base + 3)
     }
 

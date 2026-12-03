@@ -84,3 +84,26 @@ Memberships & Payments one step under its roof (`docs/gap/f2-preview-ghost-cap.j
   only over-turned; flipping the sign made it edge-on.
 - An attachment panel placed close beside the table frame (x -0.84, z -1.72) does not draw at all. The same panel at
   x -0.95, z -1.6 does. The cause is unknown.
+
+## Then: F4, the place
+
+**What changed.**
+- **The studio** (`tools/art/studio.py`, modelled in stage space). A dim loft:
+  - a back wall 4.2 m ahead with three tall steel-framed windows and deep sills;
+  - side walls and a ceiling;
+  - shelving on the left with binders, drawing tubes and rolled drawings in a bin;
+  - a pinboard on the right with pinned drawings;
+  - a desk at the back right with its own small lamp, a mug and paper.
+  Everything is near-black, so the table stays the one lit object.
+- **The night city** (`tools/art/skyline.py`, Pillow and numpy).
+  - A seeded 4096×1024 panorama: a navy sky with stars, three hazy bands of towers with lit windows, red aviation
+    lights and a street glow.
+  - The app wraps it on an inward arc 11 m out (`MeshKit.arc`), its horizon at standing eye height, so it shows
+    through the windows.
+  - The SDK has no skybox, so the city is geometry.
+- **Dust.** Faint motes drift slowly in a box over the table.
+
+**What the checks said.** All five checks pass. Emulator: the city shows through all three windows behind the table,
+and Glim, the desk and the tray sit in the room (`docs/gap/f4-studio.jpg`). The stage takes about 10 s to load all
+models on the emulator. A first build had the horizon inverted (78% down the image is 22% up the arc); it was fixed
+before the commit.
