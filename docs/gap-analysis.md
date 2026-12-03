@@ -118,7 +118,7 @@ beside today's.
 
 ## Status 2026-12-03: Phase 5 built, gate scored
 
-F1–F6 are built (`agent-log/2026-12-03-f2-fixtures-pins.md`). Scored from the stand-up's forward pose on a decision
+F1–F6 are built (`agent-log/2026-12-03-phase5.md`). Scored from the stand-up's forward pose on a decision
 card, in the emulator at 1080p (`docs/gap/gate-2026-12-03.jpg`). Pitching the view 30° down shows mostly floor, and the
 deck then covers the table's near half, so the forward pose is the one scored.
 
