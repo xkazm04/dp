@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import com.pico.spatial.core.ecs.DirectionalLightComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
+import com.pico.spatial.core.ecs.PointLightComponent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.ecs.resource.BlendingMode
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
@@ -49,10 +50,52 @@ object StageSet {
         val rig = Entity().apply { components.set(TransformComponent()) }
         rig.addChild(Entity().apply {
             components.set(TransformComponent().apply { setEulerAngles(EulerAngles(-55f, 25f, 0f)) })
-            components.set(DirectionalLightComponent(Color(0xFFBFD8FF).toColor4(), 1.6f))
+            components.set(DirectionalLightComponent(Color(0xFFBFD8FF).toColor4(), 0.9f))
         })
+        // The room's practical lights (tools/art/studio.py): the pendant over the bookcase and the lamp on the desk.
+        rig.addChild(point(PENDANT, Color(0xFFFFB866), 16f, 3.2f))
+        rig.addChild(point(DESK_LAMP, Color(0xFFFFC27A), 7f, 2.2f))
+        // What they would bounce, painted on: a warm wash over the bookcase's books, and pools on the floor.
+        rig.addChild(glow(Vector3(PENDANT.x, 1.25f, -2.58f), 2.2f, 2.6f, Color(0xFFFFA64D), 0.8f, upright = true))
+        rig.addChild(glow(Vector3(PENDANT.x, 0.006f, -2.2f), 2.4f, 1.6f, Color(0xFFFFA64D), 0.45f, upright = false))
+        rig.addChild(glow(Vector3(DESK_LAMP.x - 0.1f, 0.76f, DESK_LAMP.z + 0.1f), 1.1f, 0.6f, Color(0xFFFFB866), 0.6f, upright = false))
+        rig.addChild(glow(Vector3(DESK_LAMP.x, 1.3f, -4.03f), 1.6f, 1.5f, Color(0xFFFFA64D), 0.35f, upright = true))
         return rig
     }
+
+    private fun point(at: Vector3, c: Color, intensity: Float, radius: Float) = Entity().apply {
+        components.set(TransformComponent().apply { setPosition(at) })
+        components.set(PointLightComponent(c.toColor4(), intensity, radius))
+    }
+
+    /**
+     * A painted pool of light: a soft radial glow, additive, [w] by [h] metres round [at], standing facing the viewer
+     * ([upright]) or lying on the floor or a desk. There is no bounce light on the headset, so a lamp's light on the
+     * things round it is drawn in.
+     */
+    fun glow(at: Vector3, w: Float, h: Float, c: Color, opacity: Float, upright: Boolean): Entity {
+        val tex = glowTexture ?: glowGradient().also { glowTexture = it }
+        val m = UnlitMaterial.create(BlendingMode.ADD).apply {
+            setBaseColor(c.toColor4())
+            setBaseColorTexture(tex)
+            setOpacity(opacity)
+            setApplyToneMapping(false)
+            setDepthWrite(false)
+            setCullingMode(MaterialCullingMode.NONE)
+        }
+        val mesh = if (upright) MeshKit().wall(-w / 2, w / 2, -h / 2, h / 2, 0f).build("glow-wall") else MeshKit().plane(-w / 2, -h / 2, w / 2, h / 2, 0f).build("glow-floor")
+        return ModelEntity(mesh, m).apply {
+            components[TransformComponent::class.java]?.apply {
+                setPosition(at)
+                // A wall quad is built facing +X; turned a quarter it faces the viewer (+Z).
+                if (upright) setEulerAngles(EulerAngles(0f, -90f, 0f))
+            }
+        }
+    }
+
+    /** The pendant's bulb and the desk lamp's, in stage space (tools/art/studio.py). */
+    private val PENDANT = Vector3(-2.0f, 2.25f, -2.3f)
+    private val DESK_LAMP = Vector3(3.55f, 1.12f, -3.55f)
 
     /**
      * The studio round the stage (tools/art/studio.py): a dark loft with three tall windows in the back wall, shelving,
@@ -126,6 +169,20 @@ object StageSet {
 
     private var skylineTexture: TextureResource? = null
     private var spillTexture: TextureResource? = null
+    private var glowTexture: TextureResource? = null
+
+    /** A white radial falloff for the painted pools; the pool's colour tints it. Made once. */
+    private fun glowGradient(): TextureResource {
+        val n = 128
+        val px = IntArray(n * n)
+        for (y in 0 until n) for (x in 0 until n) {
+            val dx = (x - n / 2f) / (n / 2f)
+            val dy = (y - n / 2f) / (n / 2f)
+            val v = (255 * (1f - kotlin.math.sqrt(dx * dx + dy * dy)).coerceIn(0f, 1f).let { it * it }).toInt()
+            px[y * n + x] = android.graphics.Color.argb(255, v, v, v)
+        }
+        return TextureResource.create(android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888)).apply { toGlobal() }
+    }
 
     /** A soft cool radial pool, bright in the middle, black at the rim; made once. */
     private fun spillGradient(): TextureResource {

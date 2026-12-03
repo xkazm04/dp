@@ -17,8 +17,8 @@ from common import reset, material, box, cylinder, export, smooth, join_by_mater
 import bpy  # noqa: E402
 
 reset()
-floor_m = material("studio_floor", (0.035, 0.04, 0.05), roughness=0.45)
-wall_m = material("studio_wall", (0.05, 0.06, 0.08), roughness=0.9)
+floor_m = material("studio_floor", (0.06, 0.05, 0.045), roughness=0.4)
+wall_m = material("studio_wall", (0.085, 0.085, 0.095), roughness=0.9)
 steel = material("studio_steel", (0.05, 0.055, 0.06), metallic=0.8, roughness=0.4)
 wood = material("studio_wood", (0.09, 0.06, 0.04), roughness=0.6)
 board = material("studio_cork", (0.11, 0.08, 0.05), roughness=0.95)
@@ -104,6 +104,41 @@ bpy.ops.mesh.primitive_torus_add(major_radius=0.028, minor_radius=0.008, locatio
 h = bpy.context.active_object; h.name = "mug_handle"; h.data.materials.append(ceramic)
 for k in range(5):
     box(f"paper_{k}", (DX0 + 0.6 + k * 0.004, DY0 + 0.12 - k * 0.006, DZ + k * 0.003), (DX0 + 0.9 + k * 0.004, DY0 + 0.54 - k * 0.006, DZ + k * 0.003 + 0.002), paper)
+
+# A bookcase standing behind the table's left, full of books and drawings, under a warm pendant lamp: the room's
+# practical light, as a drafting studio at night has. Books are a few muted cloth colours, chosen from a fixed seed.
+import random
+rnd = random.Random(20261204)
+cloth = [material(f"studio_book_{k}", c, roughness=0.8) for k, c in enumerate([
+    (0.32, 0.10, 0.08), (0.10, 0.16, 0.26), (0.30, 0.24, 0.12), (0.14, 0.20, 0.14), (0.42, 0.38, 0.30)])]
+BX0, BX1, BY0, BY1, BH = -2.7, -1.3, 2.62, 2.95, 2.1
+box("bookcase_back", (BX0, BY1 - 0.02, 0), (BX1, BY1, BH), wood)
+for x in (BX0, BX1 - 0.03):
+    box(f"bookcase_side_{x}", (x, BY0, 0), (x + 0.03, BY1, BH), wood)
+box("bookcase_top", (BX0, BY0, BH - 0.03), (BX1, BY1, BH), wood)
+for k, z in enumerate([0.08, 0.5, 0.92, 1.34, 1.72]):
+    box(f"bookcase_shelf_{k}", (BX0, BY0, z), (BX1, BY1, z + 0.025), wood)
+    x = BX0 + 0.05
+    while x < BX1 - 0.12:
+        if rnd.random() < 0.12:  # a gap, or a few rolled drawings lying down
+            if rnd.random() < 0.5:
+                o = cylinder(f"roll_{k}_{x:.2f}", 0.035, 0.3, (x + 0.15, (BY0 + BY1) / 2, z + 0.06), paper, rotation=(0, math.pi / 2, 0), vertices=12)
+                smooth(o)
+                x += 0.32
+            else:
+                x += 0.1
+            continue
+        w = rnd.uniform(0.025, 0.06)
+        h = rnd.uniform(0.22, 0.36)
+        lean = 0.0
+        box(f"book_{k}_{x:.3f}", (x, BY0 + 0.03 + rnd.uniform(0, 0.04), z + 0.025), (x + w, BY1 - 0.04, z + 0.025 + h), rnd.choice(cloth))
+        x += w + 0.004
+# The pendant lamp over the bookcase: a cord, a dark cone shade and its warm opening.
+cylinder("pendant_cord", 0.004, 0.9, (-2.0, 2.3, TOP - 0.45), steel, vertices=8)
+bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=0.16, radius2=0.04, depth=0.18, end_fill_type="NOTHING", location=(-2.0, 2.3, TOP - 0.99))
+shade = bpy.context.active_object; shade.name = "pendant_shade"; shade.data.materials.append(steel)
+smooth(shade)
+o = cylinder("pendant_glow", 0.15, 0.005, (-2.0, 2.3, TOP - 1.075), warm, vertices=32)
 
 join_by_material()
 export("studio")
