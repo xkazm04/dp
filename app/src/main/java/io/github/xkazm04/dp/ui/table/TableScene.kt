@@ -355,7 +355,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     fun roomOf(entity: Entity?): String? = entity?.let { byUuid[it.getUUID()] }
 
     /** The feature a tapped entity stands for on the room's plan in view, if any. */
-    fun tileOf(entity: Entity?): String? = entity?.let { e -> roomViews[shownRoom]?.tileByUuid?.get(e.getUUID()) }
+    fun tileOf(entity: Entity?): String? = entity?.let { e -> roomViews[standing]?.tileByUuid?.get(e.getUUID()) }
 
     /**
      * Applies the shared state, read as the sheet reads it ([Look]): the paper as drawn for the lens, place, decisions,
@@ -369,14 +369,20 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         if (revealStep(revealed) != revealStep(paperRevealed)) paperRevealed = revealed
         val look = Look(site, lens, shown, revealed, since, decided, preview)
         // A table that zooms shows the focused room's plan; otherwise, and with no room in focus, the whole site.
-        val zoom = if (zooms) focus?.roomId?.takeIf { site.roomPlan(it) != null } else null
-        if (zoom != shownRoom) {
-            shownRoom = zoom
-            siteGroup.enabled = zoom == null
-            wingLabels.values.forEach { it.enabled = zoom == null }
-            roomViews.forEach { (id, v) -> v.group.enabled = id == zoom }
-            zoom?.let { roomView(it).group.enabled = true }
+        last = { apply(lens, focus, decided, scan, shown, since, preview) }
+        val wanted = if (zooms) focus?.roomId?.takeIf { site.roomPlan(it) != null } else null
+        // Into a room from the whole site, the room first rises as its lit column and holds a moment, so you see which
+        // room the table goes into; then the paper becomes its plan. Between rooms, and back out, it changes at once.
+        if (wanted != requested) {
+            requested = wanted
+            if (wanted != null && shownRoom == null) {
+                drawing.launch {
+                    kotlinx.coroutines.delay(LIFT_HOLD_MS)
+                    if (requested == wanted) { show(wanted); last?.invoke() }
+                }
+            } else show(wanted)
         }
+        val zoom = shownRoom
         val state = Paper.State(lens, focus?.roomId, focus?.tileId, decided, shown, paperRevealed, since, look.preview, room = zoom)
         if (state != paperState) {
             paperState = state
@@ -399,6 +405,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 paperEntity.components.set(ModelComponent(paperMesh, drawn))
                 paperTexture?.close()
                 paperTexture = next
+                reveal(state.room)
             }
         }
         if (zoom == null) {
@@ -416,6 +423,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val open = if (shown != null) emptySet() else site.rooms.flatMap { site.findingsIn(it.id, lens, decided) }.map { it.feature }
             .filter { !scan.running || site.swept(it, scan.progress) }.toSet()
         pins.forEach { (id, p) -> p.entity.enabled = id in open }
+        openPins = open
         // The scan line crosses the site; on a room's plan it shows only while it crosses that room.
         val view = zoom?.let { roomView(it) }
         view?.let { v ->
@@ -428,6 +436,34 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         if (scanLine.enabled) {
             scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scanX!!, 0f, 0f))
         }
+    }
+
+    /** The room the table has been asked to show, which [shownRoom] follows after the lift. */
+    private var requested: String? = null
+    /** The last [apply], run again when a delayed change lands. */
+    private var last: (() -> Unit)? = null
+
+    /**
+     * Shows [room]'s plan across the table, or the whole site for null: the paper is redrawn for it at once, and what
+     * stands on the paper follows when that drawing lands ([reveal]), so a room's walls never stand on the site's paper.
+     */
+    private fun show(room: String?) {
+        if (room == shownRoom) return
+        shownRoom = room
+    }
+
+    /** What stands on the paper, for the drawing that has just landed: [room]'s plan, or the whole site. */
+    private var standing: String? = null
+    private fun reveal(room: String?) {
+        if (room == standing) return
+        standing = room
+        wingLabels.values.forEach { it.enabled = room == null }
+        siteGroup.enabled = room == null
+        roomViews.forEach { (id, v) -> v.group.enabled = id == room }
+        room?.let { roomView(it).group.enabled = true }
+        // The tags hang over what stands: placed again for it, as their owner placed them last.
+        tags.toList().forEach { (id, panel) -> placeTag(id, panel) }
+        keepTags(kept)
     }
 
     /**
@@ -514,7 +550,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      * focused feature on a room's plan, or the paper's centre when no room is named.
      */
     fun placeTop(roomId: String?): Vector3 {
-        roomViews[shownRoom]?.let { return it.lookAt() }
+        roomViews[standing]?.let { return it.lookAt() }
         val room = roomId?.let { site.room(it) } ?: return Vector3(0f, 0f, 0f)
         val r = rect(room.box)
         return Vector3(r.x, wallH * COLUMN, r.z)
@@ -625,7 +661,35 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
 
         /** The feature in focus on this plan: Glim looks at it, and the paper marks it. */
         fun focus(tileId: String?) {
-            focused = tileId?.takeIf { it in orbAt }
+            val next = tileId?.takeIf { it in orbAt }
+            if (next == focused) return
+            focused?.let { lit[it]?.enabled = false }
+            next?.let { litCell(it).enabled = true }
+            focused = next
+        }
+
+        /** The lit cells of focused features, built the first time each is focused. */
+        private val lit = mutableMapOf<String, Entity>()
+
+        /**
+         * The focused feature's footprint as a lit glass cell: accent walls a little higher than the fixture's foot, a
+         * bright rail along their top, their glow and a wash on the paper, so the feature Glim talks about stands out.
+         */
+        private fun litCell(tileId: String): Entity = lit.getOrPut(tileId) {
+            val b = tileBox.getValue(tileId)
+            val c = at(b.x + b.w / 2, b.y + b.h / 2)
+            val w = (b.w / upm).toFloat()
+            val d = (b.h / upm).toFloat()
+            val ch = span * 0.012f
+            val t = span * 0.0016f
+            Entity().apply {
+                components.set(TransformComponent().apply { setPosition(Vector3(c.x, 0f, c.z)) })
+                addChild(ModelEntity(MeshKit().ring(w, d, t, ch - t, ch).posts(w, d, t, 0f, ch).build("lit-rail-$tileId"), material("column-edge", Palette.accent)))
+                addChild(ModelEntity(MeshKit().ring(w, d, t * 4f, ch - t, ch).build("lit-glow-$tileId"), material("column-glow", Palette.accent, BlendingMode.ADD, 0.24f)))
+                addChild(ModelEntity(MeshKit().ring(w, d, t * 0.3f, 0f, ch).build("lit-glass-$tileId"), material("column-glass", Palette.accent, BlendingMode.TRANSPARENT, 0.12f)))
+                addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0.0012f).build("lit-wash-$tileId"), material("lit-wash", Palette.accent, BlendingMode.ADD, 0.10f)))
+                group.addChild(this)
+            }
         }
         private var focused: String? = null
 
@@ -641,8 +705,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      */
     fun placeTag(featureId: String, panel: Entity) {
         if (tags[featureId] !== panel) { tags[featureId] = panel; root.addChild(panel) }
-        val (at, up) = roomViews[shownRoom]?.let { v -> v.orbAt[featureId]?.let { it to (v.orbs[featureId]?.enabled == true) } }
-            ?: pins[featureId]?.let { Vector3(it.x, tagY, it.z) to it.entity.enabled }
+        val (at, up) = roomViews[standing]?.let { v -> v.orbAt[featureId]?.let { it to (v.orbs[featureId]?.enabled == true) } }
+            ?: pins[featureId]?.let { Vector3(it.x, tagY, it.z) to (standing == null && featureId in openPins) }
             ?: (null to false)
         if (at == null) { panel.enabled = false; return }
         panel.components[TransformComponent::class.java]?.apply {
@@ -653,8 +717,13 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         panel.enabled = up
     }
 
+    private var kept: Set<String> = emptySet()
+    /** The features whose pins stand, as [apply] last decided: an entity under a hidden group reads as disabled. */
+    private var openPins: Set<String> = emptySet()
+
     /** Hides every tag but those of [ids]; the pins that carry one stand their stem up to it. */
     fun keepTags(ids: Set<String>) {
+        kept = ids
         tags.forEach { (id, e) -> if (id !in ids) e.enabled = false }
         pins.forEach { (id, p) -> p.stem.enabled = id in ids }
     }
@@ -672,7 +741,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             setEulerAngles(EulerAngles(-tilt, 0f, 0f))
             setScaleVector(Vector3(labelScale))
         }
-        panel.enabled = shownRoom == null
+        panel.enabled = standing == null
     }
 
     /** The tilt the table's owner gives it, so tags can stand upright against it. */
@@ -699,6 +768,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         }
 
     companion object {
+        /** How long a room stands lifted as its column before the table opens its plan. */
+        private const val LIFT_HOLD_MS = 700L
         /** How many times the paper is redrawn across one scan. */
         private const val PAPER_STEPS = 12
         /** The bays' partitions and the features' cells, as shares of the rooms' walls. */
