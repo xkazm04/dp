@@ -115,7 +115,8 @@ class Paper(context: Context, private val site: Site) {
             drawCircle(PAPER_LO, 17f, c)
             drawCircle(LINE, 17f, c, style = Stroke(2f))
             label(wg.letter, c, 19f, LINE, FontWeight.Medium, mono = true, centred = true)
-            label("WING ${wg.letter} · ${wg.name.uppercase()}", Offset(r.left + 46f, r.top - 58f), 24f, INK, FontWeight.SemiBold, tracking = 0.12f, maxWidth = r.width - 46f)
+            // Large enough to read from the stand-up, a step back from the table.
+            label("WING ${wg.letter} · ${wg.name.uppercase()}", Offset(r.left + 46f, r.top - 66f), 32f, INK, FontWeight.SemiBold, tracking = 0.1f, maxWidth = r.width - 46f)
         }
 
         // Rooms: outlines, the name, and every feature as a fixture footprint, marked as the sheet marks it.

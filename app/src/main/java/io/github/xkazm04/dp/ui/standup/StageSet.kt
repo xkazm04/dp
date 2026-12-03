@@ -128,6 +128,19 @@ object StageSet {
         return ModelEntity(MeshKit().plane(table.x - w / 2, table.z - d / 2, table.x + w / 2, table.z + d / 2, 0.004f).build("table-spill"), material)
     }
 
+    /** A slim lectern post from the floor up to [top]: a dark column on a square foot, for the packs tray to rest on. */
+    fun post(top: Vector3): Entity {
+        val m = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF0B1220).toColor4()); toGlobal() }
+        val edge = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF2A3A55).toColor4()); toGlobal() }
+        val r = 0.018f
+        return Entity().apply {
+            components.set(TransformComponent().apply { setPosition(Vector3(top.x, 0f, top.z)) })
+            addChild(ModelEntity(MeshKit().box(Vector3(-r, 0f, -r), Vector3(r, top.y, r)).build("tray-post"), m))
+            addChild(ModelEntity(MeshKit().box(Vector3(-0.12f, 0f, -0.09f), Vector3(0.12f, 0.02f, 0.09f)).build("tray-foot"), m))
+            addChild(ModelEntity(MeshKit().box(Vector3(-0.1f, top.y - 0.012f, -0.02f), Vector3(0.1f, top.y, 0.02f)).build("tray-bracket"), edge))
+        }
+    }
+
     /** Glim's plinth: a slim dark column from the floor to [top], the point its foot stands on. */
     fun plinth(top: Vector3): Entity {
         val r = 0.11f

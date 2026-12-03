@@ -138,6 +138,8 @@ fun Standup() {
             val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)
             content.addEntity(rig.root)
             glimRig = rig
+            // The tray rests on a post just under its lower edge.
+            content.addEntity(StageSet.post(Vector3(PACKS_AT.x, PACKS_AT.y - 0.085f, PACKS_AT.z + 0.04f)))
             attachments.entity(PACKS_ID)?.let { tray ->
                 tray.components[TransformComponent::class.java]?.apply {
                     setPosition(PACKS_AT)
@@ -263,7 +265,7 @@ private const val DECK_ID = "standup_deck"
 private const val PAPER_ID = "standup_paper"
 private const val PACKS_ID = "standup_packs"
 
-/** The packs tray: by the table's left edge, opposite Glim, tipped back like a tray on a stand and turned to the viewer. */
+/** The packs tray: by the table's left edge, opposite Glim, tipped back on its post and turned to the viewer. */
 private val PACKS_AT = Vector3(-0.95f, 1.24f, -1.6f)
 private const val PACKS_TILT = -30f
 private const val PACKS_YAW = 24f

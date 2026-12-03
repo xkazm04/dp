@@ -301,9 +301,11 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             // The room stands at today's trouble; a preview shows its after-height as a ghost cap, not by moving it.
             val height = e.faces.components[RiseComponent::class.java] ?: continue
             height.target = rise(look.troubleBefore(room.id) ?: look.trouble(room.id))
+            // The focused room floats a little off the paper, as if lifted to look at; its height still says trouble.
+            height.liftTarget = if (focus?.roomId == room.id) span * LIFT else 0f
             val after = look.ghostCap(room.id)
             e.ghost.enabled = after != null
-            if (after != null) e.ghost.components[TransformComponent::class.java]?.setPosition(Vector3(height.x, rise(after), height.z))
+            if (after != null) e.ghost.components[TransformComponent::class.java]?.setPosition(Vector3(height.x, height.liftTarget + rise(after), height.z))
             // Height carries the trouble; light marks the focused room.
             val focused = focus?.roomId == room.id
             if (e.focused != focused) {
@@ -329,7 +331,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      */
     fun placeTop(roomId: String?): Vector3 {
         val h = roomId?.let { rooms[it]?.faces?.components?.get(RiseComponent::class.java) } ?: return Vector3(0f, 0f, 0f)
-        return Vector3(h.x, h.current, h.z)
+        return Vector3(h.x, h.lift + h.current, h.z)
     }
 
     /**
@@ -405,6 +407,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
 
     companion object {
         const val MIN_RISE = 0.008f
+        /** How far the focused room floats off the paper, as a share of the span. */
+        private const val LIFT = 0.025f
         /** The frame model's sheet depth for a width of 1.0 (tools/art/light_table.py). */
         private const val FRAME_DEPTH = 0.5103f
         private val BODY = Color(0xFF050B18)
@@ -419,7 +423,10 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     }
 }
 
-/** A room's height, eased toward its target each frame by [RiseSystem]; its pin rides on top. */
+/**
+ * A room's height, eased toward its target each frame by [RiseSystem], and how far it floats off the paper ([lift]),
+ * eased the same way; its pin and cap ride on top.
+ */
 class RiseComponent(
     val x: Float,
     val z: Float,
@@ -428,22 +435,25 @@ class RiseComponent(
     val pin: Entity?,
     val pinGap: Float,
     val cap: Entity? = null,
+    var liftTarget: Float = 0f,
+    var lift: Float = 0f,
 ) : Component() {
-    override fun clone(): RiseComponent = RiseComponent(x, z, target, current, pin, pinGap, cap)
+    override fun clone(): RiseComponent = RiseComponent(x, z, target, current, pin, pinGap, cap, liftTarget, lift)
 }
 
 class RiseSystem : System() {
     override fun update(context: SceneUpdateContext) {
         context.scene.queryEntity(EntityQueryCondition.hasComponent(RiseComponent::class.java)).forEach { e ->
             val rise = e.components[RiseComponent::class.java] ?: return@forEach
-            if (kotlin.math.abs(rise.target - rise.current) < 0.0002f) return@forEach
+            if (kotlin.math.abs(rise.target - rise.current) < 0.0002f && kotlin.math.abs(rise.liftTarget - rise.lift) < 0.0002f) return@forEach
             rise.current += (rise.target - rise.current) * 0.12f
+            rise.lift += (rise.liftTarget - rise.lift) * 0.12f
             e.components[TransformComponent::class.java]?.apply {
                 setScaleVector(Vector3(1f, rise.current, 1f))
-                setPosition(Vector3(rise.x, rise.current / 2, rise.z))
+                setPosition(Vector3(rise.x, rise.lift + rise.current / 2, rise.z))
             }
-            rise.pin?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(rise.x, rise.current + rise.pinGap, rise.z))
-            rise.cap?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(rise.x, rise.current, rise.z))
+            rise.pin?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(rise.x, rise.lift + rise.current + rise.pinGap, rise.z))
+            rise.cap?.components?.get(TransformComponent::class.java)?.setPosition(Vector3(rise.x, rise.lift + rise.current, rise.z))
         }
     }
 }
