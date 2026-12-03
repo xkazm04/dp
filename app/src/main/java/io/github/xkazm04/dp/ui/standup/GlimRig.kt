@@ -21,20 +21,19 @@ import io.github.xkazm04.dp.state.Mood
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
 import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * Glim as a lamp standing beside the table: a weighted foot, two arm segments and a shade, from the models in
- * tools/art/glim_lamp.py, posed joint by joint. The arm leans over toward the table and sways a little; the shade turns
- * to the place Glim is talking about; the bulb, its halo and a warm point light glow by Glim's mood.
+ * Glim floating over the table: a helmet head with a glowing face, a tapering body and two thin arms, from the models
+ * in tools/art/glim_float.py. It bobs where it floats; its head turns to look at the place it talks about, and while it
+ * talks its right arm points there; its face's halo and a warm light breathe, and pulse red when it warns.
  *
  * Only the pose and the glow move, by [GlimSystem]; what to look at and the mood are set through [aim] and [mood].
  */
 class GlimRig private constructor(val root: Entity, private val state: GlimComponent) {
 
-    /** Turns the shade toward [world], a point in the same space as the rig's root position. */
+    /** Turns the head toward [world], a point in the same space as the rig's root position. */
     fun aim(world: Vector3) {
         state.target = state.local(world)
     }
@@ -43,80 +42,65 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
     fun mood(mood: Mood) {
         if (state.mood == mood) return
         state.mood = mood
-        state.bulb.components.set(ModelComponent(state.bulbMesh, bulbMaterial(mood)))
         state.halo.components.set(ModelComponent(state.haloMesh, haloMaterial(mood)))
         state.light.components[PointLightComponent::class.java]?.color = lightColour(mood).toColor4()
     }
 
     companion object {
         /**
-         * The joints' rest pose, in degrees about Z (positive leans back, away from the table): the lower segment leans
-         * back a little, the upper reaches forward over the table.
-         */
-        const val LOWER_REST = 12f
-        const val UPPER_REST = -80f
-
-        /**
-         * Builds the lamp with its foot on [at], [scale] times its real size, its arm's plane turned toward [toward] (a
-         * point in the same space). Add [GlimRig.root] to the scene and register [GlimSystem].
+         * Builds Glim with its head's centre at [at], [scale] times its real size, first looking toward [toward] (a point
+         * in the same space). Add [GlimRig.root] to the scene and register [GlimSystem].
          */
         suspend fun build(at: Vector3, toward: Vector3, scale: Float = 1f): GlimRig {
             val root = Entity().apply {
                 setName("glim")
                 components.set(TransformComponent().apply { setPosition(at); setScaleVector(Vector3(scale)) })
             }
-            root.addChild(Entity.loadSuspend("asset://art/glim_base.glb"))
-
-            // The arm's plane faces the table: its local +X points there.
-            val chainYaw = Math.toDegrees(atan2(-(toward.z - at.z).toDouble(), (toward.x - at.x).toDouble())).toFloat()
-            val chain = Entity().apply { components.set(TransformComponent().apply { setEulerAngles(yaw(chainYaw)) }) }
-            root.addChild(chain)
-            val shoulder = joint(Vector3(0f, SHOULDER, 0f))
-            chain.addChild(shoulder)
-            // One arm model, loaded once; the upper segment is a clone sharing its meshes and materials.
+            // The body hangs under the head; it turns a little with the head, never fully.
+            val body = joint(Vector3(0f, -NECK, 0f))
+            root.addChild(body)
+            body.addChild(Entity.loadSuspend("asset://art/glim_body.glb"))
             val arm = Entity.loadSuspend("asset://art/glim_arm.glb")
-            shoulder.addChild(arm)
-            val elbow = joint(Vector3(0f, ARM, 0f))
-            shoulder.addChild(elbow)
-            elbow.addChild(arm.clone(Entity.CloneOptions(true, true)) ?: Entity.loadSuspend("asset://art/glim_arm.glb"))
+            val left = joint(Vector3(-SHOULDER_X, -SHOULDER_Y, 0f))
+            left.addChild(arm)
+            val right = joint(Vector3(SHOULDER_X, -SHOULDER_Y, 0f))
+            // The right arm is the same model turned round, so its fingers face the same way.
+            right.addChild(Entity().apply {
+                components.set(TransformComponent().apply { setEulerAngles(EulerAngles(0f, 180f, 0f)) })
+                addChild(arm.clone(Entity.CloneOptions(true, true)) ?: Entity())
+            })
+            body.addChild(left)
+            body.addChild(right)
 
-            // The head hangs from the wrist but is placed in the root's space each frame, so it can turn freely: a yaw
-            // joint, then a pitch joint, then the shade with its mouth along -Y.
+            // The head: a yaw joint, then a pitch joint, the face looking along +Z.
             val headYaw = joint(Vector3(0f, 0f, 0f))
             root.addChild(headYaw)
             val headPitch = joint(Vector3(0f, 0f, 0f))
             headYaw.addChild(headPitch)
             headPitch.addChild(Entity.loadSuspend("asset://art/glim_head.glb"))
-
-            val bulbAt = Vector3(SHADE_OFFSET, -0.055f, 0f)
-            val bulbMesh = MeshResource.createSphere(0.022f).apply { toGlobal() }
-            val haloMesh = MeshResource.createSphere(0.05f).apply { toGlobal() }
-            val bulb = ModelEntity(bulbMesh, bulbMaterial(Mood.IDLE)).apply { components[TransformComponent::class.java]?.setPosition(bulbAt) }
-            val halo = ModelEntity(haloMesh, haloMaterial(Mood.IDLE)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(SHADE_OFFSET, -0.1f, 0f)) }
-            val light = Entity().apply {
-                components.set(TransformComponent().apply { setPosition(Vector3(SHADE_OFFSET, -0.12f, 0f)) })
-                components.set(PointLightComponent(lightColour(Mood.IDLE).toColor4(), LIGHT, 1.6f))
-            }
-            headPitch.addChild(bulb)
+            val haloMesh = MeshResource.createSphere(0.11f).apply { toGlobal() }
+            val halo = ModelEntity(haloMesh, haloMaterial(Mood.IDLE)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, 0f, 0.07f)) }
             headPitch.addChild(halo)
+            val light = Entity().apply {
+                components.set(TransformComponent().apply { setPosition(Vector3(0f, 0f, 0.2f)) })
+                components.set(PointLightComponent(lightColour(Mood.IDLE).toColor4(), LIGHT, 2.2f))
+            }
             headPitch.addChild(light)
 
-            val state = GlimComponent(at, scale, chainYaw, shoulder, elbow, headYaw, headPitch, bulb, bulbMesh, halo, haloMesh, light)
+            val state = GlimComponent(at, scale, body, left, right, headYaw, headPitch, halo, haloMesh, light)
             state.target = state.local(toward)
             root.components.set(state)
             return GlimRig(root, state)
         }
 
-        /** A turn about +Y by [degrees], counter-clockwise seen from above (+X toward -Z), as [EulerAngles] takes it. */
-        internal fun yaw(degrees: Float) = EulerAngles(0f, degrees, 0f)
-
         private fun joint(at: Vector3) = Entity().apply { components.set(TransformComponent().apply { setPosition(at) }) }
 
         private val materials = mutableMapOf<String, Material>()
-        private fun unlit(key: String, c: Color, blend: BlendingMode, opacity: Float) = materials.getOrPut(key) {
-            UnlitMaterial.create(blend).apply {
+        private fun unlit(key: String, c: Color, opacity: Float) = materials.getOrPut(key) {
+            UnlitMaterial.create(BlendingMode.ADD).apply {
                 setBaseColor(c.toColor4())
-                if (blend != BlendingMode.OPAQUE) { setOpacity(opacity); setDepthWrite(false) }
+                setOpacity(opacity)
+                setDepthWrite(false)
                 setCullingMode(MaterialCullingMode.NONE)
                 setApplyToneMapping(false)
                 toGlobal()
@@ -126,48 +110,46 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
         private fun lightColour(mood: Mood) = when (mood) {
             Mood.ALERT -> Palette.red
             Mood.SCANNING -> Color(0xFFD9F4FF)
-            else -> Color(0xFFFFC27A)
+            else -> Color(0xFFFFB45A)
         }
 
-        private fun bulbMaterial(mood: Mood) = unlit("bulb-$mood", if (mood == Mood.ALERT) Color(0xFFFFB3A6) else Color(0xFFFFF4DC), BlendingMode.OPAQUE, 1f)
-        private fun haloMaterial(mood: Mood) = unlit("halo-$mood", lightColour(mood), BlendingMode.ADD, 0.28f)
+        private fun haloMaterial(mood: Mood) = unlit("glim-halo-$mood", lightColour(mood), 0.11f)
 
-        internal const val SHOULDER = 0.075f
-        internal const val ARM = 0.30f
-        internal const val SHADE_OFFSET = 0.045f
-        internal const val LIGHT = 14f
+        internal const val NECK = 0.11f
+        internal const val SHOULDER_X = 0.078f
+        internal const val SHOULDER_Y = 0.18f
+        internal const val LIGHT = 10f
     }
 }
 
-/** The lamp's pose and glow, eased each frame by [GlimSystem]. Angles in degrees. */
+/** Glim's pose and glow, eased each frame by [GlimSystem]. Angles in degrees. */
 class GlimComponent(
     val at: Vector3,
     val scale: Float,
-    val chainYaw: Float,
-    val shoulder: Entity,
-    val elbow: Entity,
+    val body: Entity,
+    val left: Entity,
+    val right: Entity,
     val headYaw: Entity,
     val headPitch: Entity,
-    val bulb: Entity,
-    val bulbMesh: MeshResource,
     val halo: Entity,
     val haloMesh: MeshResource,
     val light: Entity,
 ) : Component() {
-    var target = Vector3(0.5f, 0f, 0f)
+    var target = Vector3(0f, -0.5f, 0.5f)
     var mood = Mood.IDLE
     var time = 0f
     var yaw = Float.NaN
     var pitch = Float.NaN
+    var point = 0f
     override fun clone(): GlimComponent = this
 
-    /** A point of the scene in the lamp's own space. */
+    /** A point of the scene in Glim's own space, its head's centre at the origin. */
     fun local(world: Vector3) = Vector3((world.x - at.x) / scale, (world.y - at.y) / scale, (world.z - at.z) / scale)
 }
 
 /**
- * Moves Glim: the arm sways slowly about its rest pose, the shade eases toward its target, and the halo and the light
- * breathe while Glim talks and pulse when it warns.
+ * Moves Glim: it bobs where it floats, its head eases toward its target, its right arm rises to point there while it
+ * talks, and the halo and the light breathe while it talks and pulse when it warns.
  */
 class GlimSystem : System() {
     override fun update(context: SceneUpdateContext) {
@@ -175,31 +157,27 @@ class GlimSystem : System() {
             val g = e.components[GlimComponent::class.java] ?: return@forEach
             g.time += context.deltaTime
             val t = g.time
-            val lower = GlimRig.LOWER_REST + 2.2f * sin(t * 0.55f)
-            val upper = GlimRig.UPPER_REST + 1.6f * sin(t * 0.55f + 1.3f)
-            g.shoulder.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(0f, 0f, lower))
-            g.elbow.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(0f, 0f, upper))
+            val bob = 0.012f * sin(t * 1.3f)
+            e.components[TransformComponent::class.java]?.setPosition(Vector3(g.at.x, g.at.y + bob * g.scale, g.at.z))
 
-            // The wrist, in the root's space: up the two segments in the arm's plane, then turned with the plane.
-            val a1 = Math.toRadians(lower.toDouble())
-            val a2 = Math.toRadians((lower + upper).toDouble())
-            val px = (-GlimRig.ARM * sin(a1) - GlimRig.ARM * sin(a2)).toFloat()
-            val py = (GlimRig.SHOULDER + GlimRig.ARM * cos(a1) + GlimRig.ARM * cos(a2)).toFloat()
-            val cy = Math.toRadians(g.chainYaw.toDouble())
-            val wrist = Vector3((px * cos(cy)).toFloat(), py, (-px * sin(cy)).toFloat())
-            g.headYaw.components[TransformComponent::class.java]?.setPosition(wrist)
-
-            // The shade's mouth (-Y) toward the target: a yaw about Y, then a pitch about the turned Z.
-            val dx = g.target.x - wrist.x
-            val dy = g.target.y - wrist.y
-            val dz = g.target.z - wrist.z
-            val h = sqrt(dx * dx + dz * dz)
-            val wantYaw = Math.toDegrees(atan2(-dz.toDouble(), dx.toDouble())).toFloat()
-            val wantPitch = Math.toDegrees(atan2(h.toDouble(), -dy.toDouble())).toFloat() + 1.5f * sin(t * 0.9f)
+            // The head looks at the target: a turn about Y, then a nod about X (the face is +Z).
+            val d = g.target
+            val h = sqrt(d.x * d.x + d.z * d.z)
+            val wantYaw = Math.toDegrees(atan2(d.x.toDouble(), d.z.toDouble())).toFloat() + 3f * sin(t * 0.7f)
+            val wantPitch = Math.toDegrees(atan2(-d.y.toDouble(), h.toDouble())).toFloat().coerceIn(-20f, 55f)
             g.yaw = if (g.yaw.isNaN()) wantYaw else g.yaw + wrap(wantYaw - g.yaw) * EASE
             g.pitch = if (g.pitch.isNaN()) wantPitch else g.pitch + (wantPitch - g.pitch) * EASE
-            g.headYaw.components[TransformComponent::class.java]?.setEulerAngles(GlimRig.yaw(g.yaw))
-            g.headPitch.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(0f, 0f, g.pitch))
+            g.headYaw.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(0f, g.yaw, 0f))
+            g.headPitch.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(g.pitch, 0f, 0f))
+            // The body follows the head's turn by a third, and leans a touch into the bob.
+            g.body.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(4f * sin(t * 1.3f + 0.6f), g.yaw * 0.33f, 0f))
+
+            // Arms: a slow idle swing; while Glim talks, the right arm rises toward what it looks at.
+            val talking = g.mood == Mood.SPEAKING || g.mood == Mood.ALERT
+            g.point += ((if (talking) 1f else 0f) - g.point) * 0.04f
+            val swing = 6f * sin(t * 0.9f)
+            g.left.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(-8f + swing, 0f, -12f))
+            g.right.components[TransformComponent::class.java]?.setEulerAngles(EulerAngles(-8f - swing - 62f * g.point, 0f, 12f + 10f * g.point))
 
             val glow = when (g.mood) {
                 Mood.IDLE -> 1f

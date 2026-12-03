@@ -36,8 +36,8 @@ import kotlinx.coroutines.launch
 
 /**
  * The stand-up stage: a dark drafting studio at night, and you standing at the near edge of a large light table.
- * Glim, a lamp past the far corner, walks the morning deck card by card on its card floating above the far edge, its
- * shade turned to the place it talks about; decisions are answered on that card. Back, next and exit lie on the near
+ * Glim floats above the far edge and walks the morning deck card by card on its card beside it, looking (and, while it
+ * talks, pointing) at the place it talks about; decisions are answered on that card. Back, next and exit lie on the near
  * frame; exit returns to the same windows.
  *
  * Stage space is metres with the origin on the floor under the viewer and +Z toward the viewer, so everything sits at
@@ -105,11 +105,10 @@ fun Standup() {
             place(attachments.entity(STRIP_ID), STRIP_AT, EulerAngles(STRIP_TILT, 0f, 0f), STRIP_SCALE)?.let { content.addEntity(it) }
             place(attachments.entity(PACKS_ID), PACKS_AT, EulerAngles(PACKS_TILT, PACKS_YAW, 0f), PACKS_SCALE)?.let { content.addEntity(it) }
             content.addEntity(StageSet.lights(TABLE_AT))
-            // The place: the city through the windows, the table's light on the floor, dust in it, and Glim's plinth.
+            // The place: the city through the windows, the table's light on the floor and dust in it.
             content.addEntity(StageSet.skyline(context)); breathe()
             content.addEntity(StageSet.spill(TABLE_AT, TABLE_SPAN))
             content.addEntity(StageSet.dust(TABLE_AT))
-            content.addEntity(StageSet.plinth(GLIM_AT))
             // One model at a time, with a breath between them: loading parses on the main thread, and back to back
             // the loads starve input long enough for the system to call the app unresponsive.
             built.dress(); breathe()
@@ -117,7 +116,7 @@ fun Standup() {
             // The stand reaches the underside of the tipped table's near edge; the top hinges up from there.
             val tilt = Math.toRadians(TABLE_TILT.toDouble())
             content.addEntity(StageSet.stand(TABLE_AT, TABLE_SPAN * 0.92f, built.depth * 0.85f, TABLE_AT.y - (built.depth / 2 * kotlin.math.sin(tilt)).toFloat() - 0.08f)); breathe()
-            // Glim stands on its plinth past the table's far left corner and leans over it.
+            // Glim floats above the table's far edge, left of its card, looking down at the table.
             val rig = GlimRig.build(GLIM_AT, TABLE_AT, GLIM_SCALE)
             content.addEntity(rig.root)
             glimRig = rig
@@ -219,9 +218,9 @@ private const val PACKS_TILT = -55f
 private const val PACKS_YAW = 18f
 private const val PACKS_SCALE = 0.75f
 
-/** Glim's foot: on a plinth past the far left corner, its arm reaching in over the paper. */
-private val GLIM_AT = Vector3(-1.08f, 1.0f, -1.8f)
-private const val GLIM_SCALE = 1.5f
+/** Glim's head: floating above the table's far edge, left of its card, a little below eye height. */
+private val GLIM_AT = Vector3(-0.42f, 1.58f, -1.95f)
+private const val GLIM_SCALE = 1.6f
 
 /** Paper tags at about 15 cm across: the table is at arm's length now. */
 private const val TAG_SCALE = 0.6f

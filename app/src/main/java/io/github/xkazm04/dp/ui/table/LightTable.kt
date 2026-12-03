@@ -101,10 +101,10 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 built.furnish()
                 built.tilt = TILT
                 built.tagScale = 0.55f
-                // Glim at desk scale, standing on open paper under the shortest wing and leaning in. It stays well
-                // inside the table: the window clips anything outside its volume, and the table nearly fills it. A
-                // child of the table, so it turns and scales with it; its aim is in the table's own space.
-                val rig = GlimRig.build(built.openGround(), Vector3(0f, 0f, -built.depth * 0.3f), span * 0.5f)
+                // Glim at desk scale, floating over the table's far left. It stays inside the table's footprint: the
+                // window clips anything outside its volume. A child of the table, so it turns and scales with it; its
+                // aim is in the table's own space.
+                val rig = GlimRig.build(Vector3(-span * 0.32f, span * 0.24f, -built.depth * 0.3f), Vector3(0f, 0f, 0f), span * 0.5f)
                 built.root.addChild(rig.root)
                 glimRig = rig
                 attachments.entity(LABEL_ID)?.let { label ->

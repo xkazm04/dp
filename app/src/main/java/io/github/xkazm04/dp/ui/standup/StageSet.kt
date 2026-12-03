@@ -153,20 +153,6 @@ object StageSet {
         }
     }
 
-    /** Glim's plinth: a slim dark column from the floor to [top], the point its foot stands on. */
-    fun plinth(top: Vector3): Entity {
-        val r = 0.11f
-        val mesh = MeshKit().box(Vector3(-r, 0f, -r), Vector3(r, top.y, r)).build("glim-plinth")
-        val m = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF0B1220).toColor4()); toGlobal() }
-        val lip = MeshKit().ring(r * 2, r * 2, 0.004f, top.y - 0.004f, top.y).build("glim-plinth-lip")
-        val l = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF2A3A55).toColor4()); toGlobal() }
-        return Entity().apply {
-            components.set(TransformComponent().apply { setPosition(Vector3(top.x, 0f, top.z)) })
-            addChild(ModelEntity(mesh, m))
-            addChild(ModelEntity(lip, l))
-        }
-    }
-
     /** A standing eye's height, which the stage is laid out for. */
     private const val EYE = 1.7f
 

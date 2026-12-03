@@ -380,16 +380,6 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     }
 
     /**
-     * Open paper for something to stand on, in the table's own space: under the wing that leaves the most of the site's
-     * depth free below it, in the middle of that gap.
-     */
-    fun openGround(): Vector3 {
-        val wing = site.wings.maxBy { site.depth - (it.box.y + it.box.h) }
-        val bottom = wing.box.y + wing.box.h
-        return Vector3(mx(wing.box.x + wing.box.w / 2), 0f, mz(bottom + (site.depth - bottom) * 0.55))
-    }
-
-    /**
      * The scan's progress in the steps the paper is redrawn at: twelve across the sweep, and a last one when it is
      * done. Drawing the paper is slow (a whole sheet of text), so it follows the line in steps, not per feature.
      */
