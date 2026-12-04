@@ -41,7 +41,7 @@ import io.github.xkazm04.dp.ui.common.LensGlyphIcon
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
 
-/** The panel beside the plan: a dark plate with a lit edge. */
+/** The panel beside the plan: a plate of the paper's deepest tone, with a thin edge. */
 @Composable
 fun SidePanel(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Box(

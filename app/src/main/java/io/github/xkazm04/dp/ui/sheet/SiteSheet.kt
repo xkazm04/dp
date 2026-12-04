@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.pico.spatial.ui.design.Button
+import com.pico.spatial.ui.design.ButtonDefaults
 import com.pico.spatial.ui.design.Text
 import com.pico.spatial.ui.design.ToggleButton
 import com.pico.spatial.ui.platform.containers.LocalSpatialNavigator
@@ -49,6 +50,7 @@ import io.github.xkazm04.dp.state.Mode
 import io.github.xkazm04.dp.ui.common.GlimCaption
 import io.github.xkazm04.dp.ui.common.LensGlyphIcon
 import io.github.xkazm04.dp.ui.common.Palette
+import io.github.xkazm04.dp.ui.common.Theme
 import io.github.xkazm04.dp.ui.common.Type
 import kotlinx.coroutines.launch
 
@@ -127,6 +129,12 @@ fun SiteSheet(modifier: Modifier = Modifier) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 LevelStrip(sheet, focus)
                 Spacer(Modifier.weight(1f))
+                Button(
+                    size = ButtonDefaults.Small,
+                    onClick = { Palette.choose(context, Theme.entries[(Palette.theme.ordinal + 1) % Theme.entries.size]) },
+                    modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Change theme, now ${Palette.theme.label}" },
+                ) { Text(Palette.theme.label) }
+                Spacer(Modifier.width(20.dp))
                 KeyPlan(s, focus)
             }
             Spacer(Modifier.height(8.dp))

@@ -147,7 +147,7 @@ fun PlanCanvas(
 
         draftingGrid(
             -40.0, -40.0, site.width + 40.0, site.depth + 40.0, { v.screenX(it.toFloat()) }, { v.screenY(it.toFloat()) },
-            fine = Palette.grid.copy(alpha = 0.06f), bold = Palette.glassEdge.copy(alpha = 0.11f), boldWidth = 1.2f,
+            fine = Palette.gridFine, bold = Palette.gridBold, boldWidth = 1.2f,
         )
 
         site.wings.forEach { w ->
@@ -452,7 +452,7 @@ private fun DrawScope.bayTag(pen: Pen, name: String, r: Rect) {
 
 /** Findings the scan has reached: an amber flag with their count. */
 private fun DrawScope.findingFlag(pen: Pen, at: Offset, n: Int) {
-    val l = pen.m.measure("$n", pen.style(11f, Palette.paper, FontWeight.Medium, mono = true, tracking = 0f))
+    val l = pen.m.measure("$n", pen.style(11f, Palette.onAmber, FontWeight.Medium, mono = true, tracking = 0f))
     val w = maxOf(22f, l.size.width + 12f)
     val box = Rect(at.x - w, at.y, at.x, at.y + 20f)
     drawRoundRect(Palette.paper, box.grow(2.5f).topLeft, box.grow(2.5f).size, androidx.compose.ui.geometry.CornerRadius(6f))
