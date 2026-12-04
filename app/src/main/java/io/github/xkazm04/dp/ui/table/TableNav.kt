@@ -45,7 +45,7 @@ import io.github.xkazm04.dp.ui.common.Type
 fun TableNav(site: Site, focus: Focus?) {
     val shape = RoundedCornerShape(14.dp)
     Row(
-        Modifier.clip(shape).background(GLASS).border(1.dp, Palette.glassEdge.copy(alpha = 0.6f), shape).padding(horizontal = 18.dp, vertical = 14.dp),
+        Modifier.clip(shape).background(Palette.panel).border(1.dp, Palette.glassEdge.copy(alpha = 0.6f), shape).padding(horizontal = 18.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(22.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -142,5 +142,3 @@ private fun KeyPlan(site: Site, focus: Focus?) {
         }
     }
 }
-
-private val GLASS = Color(0xE6081A38)

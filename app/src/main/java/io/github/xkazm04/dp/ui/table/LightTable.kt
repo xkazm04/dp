@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import com.pico.spatial.ui.foundation.gesture.detectSpatialDragGesture
 import com.pico.spatial.ui.foundation.gesture.detectSpatialPointerEvent
 import com.pico.spatial.ui.foundation.gesture.detectSpatialScaleGesture
 import io.github.xkazm04.dp.state.BlueprintStore
+import io.github.xkazm04.dp.ui.common.Fixed
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.standup.GlimRig
 import io.github.xkazm04.dp.ui.standup.GlimSystem
@@ -55,8 +57,10 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
     val preview by BlueprintStore.preview.collectAsState()
     val context = LocalContext.current
     val s = site ?: return
-    var scene by remember { mutableStateOf<TableScene?>(null) }
-    var glimRig by remember { mutableStateOf<GlimRig?>(null) }
+    // The scene keeps the colours it was built with, so each theme gets its own. How the table is turned and scaled stays.
+    val theme = Palette.theme
+    var scene by remember(theme) { mutableStateOf<TableScene?>(null) }
+    var glimRig by remember(theme) { mutableStateOf<GlimRig?>(null) }
     val glim by BlueprintStore.glim.collectAsState()
     val deferred by BlueprintStore.deferred.collectAsState()
     val tags = tagsFor(s, s.queue(decided, deferred).map { it.decision!!.proposal }, focus?.tileId, lens)
@@ -66,13 +70,11 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
 
     DisposableEffect(Unit) {
         registerSystem<GlimSystem>()
-        onDispose {
-            unregisterSystem<GlimSystem>()
-            scene?.close()
-        }
+        onDispose { unregisterSystem<GlimSystem>() }
     }
+    DisposableEffect(theme) { onDispose { scene?.close() } }
 
-    Box(modifier) {
+    Box(modifier) { key(theme) {
         SpatialView(
             modifier = if (!interactive) Modifier else Modifier
                 .pointerInput(scene) {
@@ -96,22 +98,21 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 val built = TableScene(context, s, span)
                 content.addEntity(built.root)
                 built.publish(content, onRoom = { BlueprintStore.focusRoom(it) }, onTile = { BlueprintStore.focusTile(it) })
-                built.dress()
-                built.furnish()
                 built.tilt = TILT
                 built.tagScale = 0.55f
                 built.labelScale = 0.42f
+                // Before the models load, so a table closed meanwhile is let go, and a rebuilt one stands as it was turned.
+                scene = built
+                built.dress()
+                built.furnish()
                 // Glim at desk scale, floating over the table's far left. It stays inside the table's footprint: the
                 // window clips anything outside its volume. A child of the table, so it turns and scales with it; its
                 // aim is in the table's own space.
                 val rig = GlimRig.build(Vector3(-span * 0.32f, span * 0.24f, -built.depth * 0.3f), Vector3(0f, 0f, 0f), span * 0.5f)
+                if (built.closed) return@SpatialView
                 built.root.addChild(rig.root)
                 glimRig = rig
-                attachments.entity(LABEL_ID)?.let { label ->
-                    label.components[TransformComponent::class.java]?.setPosition(Vector3(0f, span * 0.42f, 0f))
-                    built.root.addChild(label)
-                }
-                scene = built
+                attachments.entity(LABEL_ID)?.let { built.placeSign(it, Vector3(0f, span * 0.42f, 0f)) }
             },
             update = { _, attachments ->
                 scene?.let { sc ->
@@ -148,16 +149,16 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                                 Text("$name · ${s.trouble(roomId!!, lens, decided, scan.revealed(lens))} in trouble", fontSize = 40.sp, fontWeight = FontWeight.Bold)
                             }
                         }
-                        // The hint rides with the table, where it reads at the table's distance.
+                        // The hint rides with the table, where it reads at the table's distance, with the room behind it.
                         if (interactive) {
                             Spacer(Modifier.height(10.dp))
-                            Text("Drag to rotate · pinch to scale · tap a room", fontSize = 32.sp, color = Palette.ink2)
+                            Text("Drag to rotate · pinch to scale · tap a room", fontSize = 32.sp, color = Fixed.air2)
                         }
                     }
                 }
             },
         )
-    }
+    } }
 }
 
 private const val LABEL_ID = "table_label"

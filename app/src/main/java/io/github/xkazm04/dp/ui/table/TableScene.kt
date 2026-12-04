@@ -1,7 +1,9 @@
 package io.github.xkazm04.dp.ui.table
 
 import android.content.Context
+import android.graphics.Bitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.AccessibilityComponent
 import com.pico.spatial.ui.foundation.content.setAccessibilityActions
@@ -25,6 +27,7 @@ import com.pico.spatial.core.ecs.resource.Material
 import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.MeshResource
 import com.pico.spatial.core.ecs.resource.PhysicsMaterialResource
+import com.pico.spatial.core.ecs.resource.Resource
 import com.pico.spatial.core.ecs.resource.ShapeResource
 import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.ecs.resource.UnlitMaterial
@@ -43,8 +46,10 @@ import io.github.xkazm04.dp.model.Verdict
 import io.github.xkazm04.dp.model.cell
 import io.github.xkazm04.dp.state.Focus
 import io.github.xkazm04.dp.state.ScanPlayback
+import io.github.xkazm04.dp.ui.common.Fixed
 import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -65,8 +70,10 @@ import kotlinx.coroutines.withContext
  *
  * A table that [zooms] shows the focused room's own plan across the whole paper instead ([RoomView]).
  *
- * There is no bloom on the headset, so every bright edge carries a wider, faint additive twin: the glow is drawn, not
- * post-processed.
+ * There is no bloom on the headset, so every bright edge carries a wider, faint twin: the glow is drawn, not
+ * post-processed. It is added light on dark paper and a see-through tint on light paper ([glowBlend]).
+ *
+ * The materials keep the colours they were made with: after a change of theme, [close] this table and build another.
  */
 class TableScene(context: Context, private val site: Site, private val span: Float, wall: Float = 0.04f, private val zooms: Boolean = false) {
     val root = Entity().apply { setName("table") }
@@ -84,6 +91,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     /** The paper's depth in metres. */
     val depth = (layout.height / unitPerMetre).toFloat()
     private val materials = mutableMapOf<String, Material>()
+    /** Everything made global ([keep]): nothing else lets it go, so [close] does. */
+    private val globals = mutableListOf<Resource>()
     private val scanLine: Entity
     private val pins = mutableMapOf<String, Pin>()
     private val tags = mutableMapOf<String, Entity>()
@@ -138,50 +147,50 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
 
         // The body under the paper: a dark slab a little larger than the sheet.
         val rim = span * 0.022f
-        root.addChild(ModelEntity(MeshKit().box(Vector3(-span / 2 - rim, -0.03f, -depth / 2 - rim), Vector3(span / 2 + rim, -0.002f, depth / 2 + rim)).build("table-body"), material("body", BODY)))
+        root.addChild(ModelEntity(MeshKit().box(Vector3(-span / 2 - rim, -0.03f, -depth / 2 - rim), Vector3(span / 2 + rim, -0.002f, depth / 2 + rim)).mesh("table-body"), material("body", Fixed.tableBody)))
 
         // The paper, backlit: an unlit texture, no tone mapping, so the drawing keeps its colours. Until the first
-        // drawing it is plain paper blue; apply() gives it a new material for each drawing.
-        paperMesh = MeshKit().plane(-span / 2, -depth / 2, span / 2, depth / 2, 0f).build("table-paper")
-        paperEntity = ModelEntity(paperMesh, material("paper-blank", PAPER_BLANK))
+        // drawing it is plain paper; apply() gives it a new material for each drawing.
+        paperMesh = MeshKit().plane(-span / 2, -depth / 2, span / 2, depth / 2, 0f).mesh("table-paper")
+        paperEntity = ModelEntity(paperMesh, material("paper-blank", Palette.tableBlank))
         root.addChild(paperEntity)
 
         // The lit rim: a bright white strip round the sheet where the light box shows past the paper, and its glow.
         val t = span * 0.006f
-        root.addChild(ModelEntity(MeshKit().ring(span + t * 2, depth + t * 2, t, -0.001f, t * 0.8f).build("table-rim"), material("rim", RIM)))
-        root.addChild(ModelEntity(MeshKit().ring(span + t * 2, depth + t * 2, t * 5, 0f, t * 0.3f).build("table-rim-glow"), material("rim-glow", RIM, BlendingMode.ADD, 0.32f)))
+        root.addChild(ModelEntity(MeshKit().ring(span + t * 2, depth + t * 2, t, -0.001f, t * 0.8f).mesh("table-rim"), material("rim", Palette.rim)))
+        root.addChild(ModelEntity(MeshKit().ring(span + t * 2, depth + t * 2, t * 5, 0f, t * 0.3f).mesh("table-rim-glow"), material("rim-glow", Palette.rim, BlendingMode.ADD, 0.32f)))
         // The edge light's bloom: a wider, fainter band round the sheet, as the light box spills past the frame.
-        root.addChild(ModelEntity(MeshKit().ring(span + t * 14, depth + t * 14, t * 12, t * 0.2f, t * 0.4f).build("table-rim-bloom"), material("rim-bloom", RIM, BlendingMode.ADD, 0.08f)))
+        root.addChild(ModelEntity(MeshKit().ring(span + t * 14, depth + t * 14, t * 12, t * 0.2f, t * 0.4f).mesh("table-rim-bloom"), material("rim-bloom", Palette.rim, BlendingMode.ADD, 0.08f)))
 
         buildRooms()
 
-        // The scan band: a curtain of light sweeping across (a bright additive core, a soft wide glow trailing it), and its
-        // light on the paper. Additive throughout, so it never reads as a solid wall.
+        // The scan band: a curtain of light sweeping across (a bright core, a soft wide glow trailing it), and its
+        // light on the paper. See-through, so it never reads as a solid wall.
         scanLine = Entity().apply { components.set(TransformComponent()) }
         val bandH = wallH * 2.2f
-        scanLine.addChild(ModelEntity(MeshKit().wall(-depth / 2, depth / 2, 0f, bandH, 0f).build("scan-curtain"), curtainMaterial()))
-        scanLine.addChild(ModelEntity(MeshKit().box(Vector3(-span * 0.0012f, 0f, -depth / 2), Vector3(span * 0.0012f, span * 0.004f, depth / 2)).build("scan-foot"), material("scan-foot", SCAN_CORE)))
-        scanLine.addChild(ModelEntity(MeshKit().plane(-span * 0.06f, -depth / 2, span * 0.004f, depth / 2, 0.0015f).build("scan-floor"), material("scan-floor", Palette.scan, BlendingMode.ADD, 0.30f)))
+        scanLine.addChild(ModelEntity(MeshKit().wall(-depth / 2, depth / 2, 0f, bandH, 0f).mesh("scan-curtain"), curtainMaterial()))
+        scanLine.addChild(ModelEntity(MeshKit().box(Vector3(-span * 0.0012f, 0f, -depth / 2), Vector3(span * 0.0012f, span * 0.004f, depth / 2)).mesh("scan-foot"), material("scan-foot", Palette.scanCore)))
+        scanLine.addChild(ModelEntity(MeshKit().plane(-span * 0.06f, -depth / 2, span * 0.004f, depth / 2, 0.0015f).mesh("scan-floor"), material("scan-floor", Palette.scan, glowBlend, glow(0.30f, 0.20f))))
         scanLine.addChild(scanMotes(bandH))
         scanLine.enabled = false
         root.addChild(scanLine)
 
         // A survey pin for every feature a finding names: a warm bead floating over its cell, with a soft halo. The pins
         // that carry a tag ([keepTags]) also show a hairline stem up to it. Which pins stand is decided in apply().
-        val beadMesh = MeshResource.createSphere(span * 0.0042f).apply { toGlobal() }
-        val haloMesh = MeshResource.createSphere(span * 0.0085f).apply { toGlobal() }
-        val headMesh = MeshResource.createSphere(span * 0.0055f).apply { toGlobal() }
-        val stemMesh = MeshKit().box(Vector3(-span * 0.00035f, beadY, -span * 0.00035f), Vector3(span * 0.00035f, tagY, span * 0.00035f)).build("pin-stem")
+        val beadMesh = keep(MeshResource.createSphere(span * 0.0042f))
+        val haloMesh = keep(MeshResource.createSphere(span * 0.0085f))
+        val headMesh = keep(MeshResource.createSphere(span * 0.0055f))
+        val stemMesh = MeshKit().box(Vector3(-span * 0.00035f, beadY, -span * 0.00035f), Vector3(span * 0.00035f, tagY, span * 0.00035f)).mesh("pin-stem")
         val found = site.ledger.map { it.feature }.toSet()
         for (tile in site.plan.tiles.filter { it.id in found }) {
             val r = rect(tile.box)
             val pin = Entity().apply { components.set(TransformComponent().apply { setPosition(Vector3(r.x, 0f, r.z)) }) }
-            pin.addChild(ModelEntity(beadMesh, material("pin-bead", BEAD)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, beadY, 0f)) })
-            pin.addChild(ModelEntity(haloMesh, material("pin-halo", HALO, BlendingMode.ADD, 0.30f)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, beadY, 0f)) })
+            pin.addChild(ModelEntity(beadMesh, material("pin-bead", Palette.pinBead)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, beadY, 0f)) })
+            pin.addChild(ModelEntity(haloMesh, material("pin-halo", Palette.pinHalo, glowBlend, glow(0.30f, 0.22f))).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, beadY, 0f)) })
             val stem = Entity().apply { components.set(TransformComponent()) }
-            stem.addChild(ModelEntity(stemMesh, material("pin-stem", PIN_STEM)))
+            stem.addChild(ModelEntity(stemMesh, material("pin-stem", Palette.pinStem)))
             stem.addChild(ModelEntity(headMesh, material("pin-head", Palette.amber)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, tagY, 0f)) })
-            stem.addChild(ModelEntity(haloMesh, material("pin-halo", HALO, BlendingMode.ADD, 0.30f)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, tagY, 0f)) })
+            stem.addChild(ModelEntity(haloMesh, material("pin-halo", Palette.pinHalo, glowBlend, glow(0.30f, 0.22f))).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, tagY, 0f)) })
             stem.enabled = false
             pin.addChild(stem)
             pin.enabled = false
@@ -217,8 +226,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 }
                 // The room's own glass, which a tap or a hover finds. Its entity stands half a wall up: the collision box
                 // is centred on it.
-                val faceMesh = MeshKit().ring(r.w, r.d, e * 0.3f, -wallH / 2, wallH / 2).build("room-glass-${room.id}")
-                val faces = ModelEntity(faceMesh, material("glass", GLOW, BlendingMode.TRANSPARENT, 0.07f))
+                val faceMesh = MeshKit().ring(r.w, r.d, e * 0.3f, -wallH / 2, wallH / 2).mesh("room-glass-${room.id}")
+                val faces = ModelEntity(faceMesh, material("glass", Palette.glass, BlendingMode.TRANSPARENT, 0.07f))
                 faces.setName(room.id)
                 faces.components[TransformComponent::class.java]?.setPosition(Vector3(r.x, wallH / 2, r.z))
                 faces.components.set(InteractableComponent())
@@ -230,34 +239,34 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 byUuid[faces.getUUID()] = room.id
             }
             if (edges.isEmpty) continue
-            val edgeMesh = edges.build("wing-edges-${wing.id}")
-            val glowMesh = glow.build("wing-glow-${wing.id}")
-            val lit = ModelEntity(edgeMesh, material("edge", EDGE))
-            val halo = ModelEntity(glowMesh, material("edge-glow", GLOW, BlendingMode.ADD, 0.20f))
+            val edgeMesh = edges.mesh("wing-edges-${wing.id}")
+            val glowMesh = glow.mesh("wing-glow-${wing.id}")
+            val lit = ModelEntity(edgeMesh, material("edge", Palette.edge))
+            val halo = ModelEntity(glowMesh, material("edge-glow", Palette.glass, glowBlend, glow(0.20f, 0.10f)))
             siteGroup.addChild(lit)
             siteGroup.addChild(halo)
-            if (!glass.isEmpty) siteGroup.addChild(ModelEntity(glass.build("wing-glass-${wing.id}"), material("partition-glass", GLOW, BlendingMode.TRANSPARENT, 0.035f)))
+            if (!glass.isEmpty) siteGroup.addChild(ModelEntity(glass.mesh("wing-glass-${wing.id}"), material("partition-glass", Palette.glass, BlendingMode.TRANSPARENT, 0.035f)))
             wingEdges[wing.id] = lit to halo
             wingEdgeMesh[wing.id] = edgeMesh to glowMesh
         }
     }
 
     /**
-     * Motes riding the scan band: fine cyan sparks born along the band's whole depth that drift up and fade, left behind
+     * Motes riding the scan band: fine sparks born along the band's whole depth that drift up and fade, left behind
      * in world space as the band moves on, so the sweep reads as light passing over the paper.
      */
     private fun scanMotes(bandH: Float): Entity = Entity().apply {
         components.set(TransformComponent().apply { setPosition(Vector3(0f, bandH * 0.15f, 0f)) })
         components.set(ParticleComponent().apply {
             emitterShape = ParticleEmitterShape(ParticleEmitterShapeType.BOX, Vector3(span * 0.006f, bandH * 0.3f, depth), ParticleEmissionLocation.VOLUME, 0f, 0f)
-            blendingMode = ParticleBlendingMode.ADDITIVE
+            blendingMode = if (Palette.glowAdds) ParticleBlendingMode.ADDITIVE else ParticleBlendingMode.ALPHA
             maxParticleCount = 400
             birthRate = 140f
             lifetime = 1.4f
             startSize = span * 0.005f
             startSpeed = span * 0.02f
             emitSpreadingAngle = 35f
-            startColor = ParticleColorVaryingProperty(ParticleVaryingPropertyType.RANDOM, Palette.scan.toColor4(), SCAN_CORE.toColor4())
+            startColor = ParticleColorVaryingProperty(ParticleVaryingPropertyType.RANDOM, Palette.scan.toColor4(), Palette.scanCore.toColor4())
             mainSimulation.simulationSpace = ParticleSpace.WORLD
             mainSimulation.acceleration = Vector3(0f, span * 0.01f, 0f)
             isLoop = true
@@ -266,7 +275,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     }
 
     /**
-     * The scan curtain's light: additive, so black is nothing. Brightest where it meets the paper and fading to nothing
+     * The scan curtain's light: black is nothing where glows add; where they tint, its alpha fades it. Brightest where it meets the paper and fading to nothing
      * above the rooms, and softer toward the table's near and far edges. The texture is set before the material is
      * used, which is the only way a texture reaches the renderer.
      */
@@ -275,24 +284,23 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val px = IntArray(w * h)
         val c = Palette.scan
         for (y in 0 until h) for (x in 0 until w) {
-            // The image's bottom is the curtain's foot (the engine reads V from the bottom). Two black rows at each end
+            // The image's bottom is the curtain's foot (the engine reads V from the bottom). Two empty rows at each end
             // keep the sampler's wrap from drawing a line along the top; the bright foot bar covers the bottom.
             val low = ((y - 2) / (h - 5f)).coerceIn(0f, 1f)
             val glow = if (y < 2 || y > h - 3) 0f else low * low
             val ends = 1f - kotlin.math.abs(x / (w - 1f) * 2f - 1f).let { it * it * it * it }
             val k = (glow * ends).coerceIn(0f, 1f)
             fun ch(v: Float) = (v * 255 * k + 40 * k * k).toInt().coerceAtMost(255)
-            px[y * w + x] = android.graphics.Color.argb(255, ch(c.red), ch(c.green), ch(c.blue))
+            px[y * w + x] = if (Palette.glowAdds) android.graphics.Color.argb(255, ch(c.red), ch(c.green), ch(c.blue)) else c.copy(alpha = k * CURTAIN_TINT).toArgb()
         }
-        val tex = TextureResource.create(android.graphics.Bitmap.createBitmap(px, w, h, android.graphics.Bitmap.Config.ARGB_8888)).apply { toGlobal() }
-        return UnlitMaterial.create(BlendingMode.ADD).apply {
-            setBaseColor(Color.White.toColor4())
+        val tex = keep(TextureResource.create(Bitmap.createBitmap(px, w, h, Bitmap.Config.ARGB_8888)))
+        return keep(UnlitMaterial.create(glowBlend).apply {
+            setBaseColor(Fixed.untinted.toColor4())
             setBaseColorTexture(tex)
             setCullingMode(MaterialCullingMode.NONE)
             setApplyToneMapping(false)
             setDepthWrite(false)
-            toGlobal()
-        }
+        })
     }
 
     /**
@@ -301,6 +309,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      */
     suspend fun dress() {
         val frame = Entity.loadSuspend("asset://art/light_table_frame.glb")
+        if (closed) return
         frame.components[TransformComponent::class.java]?.setScaleVector(Vector3(span, span, span * (depth / span) / FRAME_DEPTH))
         root.addChild(frame)
     }
@@ -313,6 +322,7 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     suspend fun furnish() {
         val kinds = site.plan.tiles.mapNotNull { site.feature(it.id)?.fixture }.toSet()
         val templates = kinds.associateWith { k -> Entity.loadSuspend("asset://art/fixture_${k.name.lowercase()}.glb") }
+        if (closed) return
         this.templates = templates
         for (bay in site.plan.bays) {
             val kind = site.bayGlyph(bay.id)?.let { site.feature(it)?.fixture } ?: continue
@@ -393,12 +403,12 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
                 val next = paperLock.withLock {
                     if (paperState != state) return@withLock null
                     val bitmap = withContext(Dispatchers.Default) { paper.draw(state) }
-                    if (paperState != state) null else withContext(Dispatchers.Default) { TextureResource.create(bitmap) }
+                    if (paperState != state) null else texture(bitmap)
                 } ?: return@launch
                 // A texture set on a material already in use does not reach the renderer, so each drawing gets its own
                 // material, set before the material is attached. Swapping the component closes the old material.
                 val drawn = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
-                    setBaseColor(Color.White.toColor4())
+                    setBaseColor(Fixed.untinted.toColor4())
                     setBaseColorTexture(next)
                     setApplyToneMapping(false)
                 }
@@ -436,6 +446,18 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         if (scanLine.enabled) {
             scanLine.components[TransformComponent::class.java]?.setPosition(Vector3(scanX!!, 0f, 0f))
         }
+    }
+
+    /** A drawing's texture, made off the main thread, and let go again if the table closes while it is made. */
+    private suspend fun texture(drawn: Bitmap): TextureResource {
+        var made: TextureResource? = null
+        try {
+            withContext(Dispatchers.Default) { made = TextureResource.create(drawn) }
+        } catch (c: CancellationException) {
+            made?.close()
+            throw c
+        }
+        return made!!
     }
 
     /** The room the table has been asked to show, which [shownRoom] follows after the lift. */
@@ -489,13 +511,13 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         for ((k, c) in listOf(BAD to Palette.red, GHOST to Palette.mint)) {
             val tiles = lit.filterValues { it == k }.keys.mapNotNull { site.tile(it) }
             overlay("$k-rail", tiles, c, BlendingMode.OPAQUE, 1f) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 0.9f, cellH - e * 0.9f, cellH + e * 0.3f) }
-            overlay("$k-glow", tiles, c, BlendingMode.ADD, 0.30f) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 3.5f, cellH - e, cellH) }
+            overlay("$k-glow", tiles, c, glowBlend, glow(0.30f, 0.20f)) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 3.5f, cellH - e, cellH) }
             overlay("$k-glass", tiles, c, BlendingMode.TRANSPARENT, 0.14f) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 0.3f, 0f, cellH) }
-            overlay("$k-wash", tiles, c, BlendingMode.ADD, 0.14f) { m, r -> m.plane(r.x - r.w / 2, r.z - r.d / 2, r.x + r.w / 2, r.z + r.d / 2, 0.0012f) }
+            overlay("$k-wash", tiles, c, glowBlend, glow(0.14f, 0.16f)) { m, r -> m.plane(r.x - r.w / 2, r.z - r.d / 2, r.x + r.w / 2, r.z + r.d / 2, 0.0012f) }
         }
         val watched = lit.filterValues { it == WATCH }.keys.mapNotNull { site.tile(it) }
         overlay("$WATCH-rail", watched, Palette.amber, BlendingMode.TRANSPARENT, 0.7f) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 0.6f, cellH - e * 0.6f, cellH) }
-        overlay("$WATCH-glow", watched, Palette.amber, BlendingMode.ADD, 0.10f) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 2.5f, cellH - e, cellH) }
+        overlay("$WATCH-glow", watched, Palette.amber, glowBlend, glow(0.10f, 0.08f)) { m, r -> m.at(r.x, r.z).ring(r.w, r.d, e * 2.5f, cellH - e, cellH) }
     }
 
     /** One light's overlay over [tiles], drawn by [draw] per cell: rebuilt and swapped in, or hidden when none is lit. */
@@ -521,8 +543,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         wingEdges.forEach { (id, pair) ->
             val (edgeMesh, glowMesh) = wingEdgeMesh.getValue(id)
             val dimmed = id in wings
-            pair.first.components.set(ModelComponent(edgeMesh, if (dimmed) material("edge-dim", EDGE, BlendingMode.TRANSPARENT, 0.2f) else material("edge", EDGE)))
-            pair.second.components.set(ModelComponent(glowMesh, if (dimmed) material("edge-glow-dim", GLOW, BlendingMode.ADD, 0.03f) else material("edge-glow", GLOW, BlendingMode.ADD, 0.20f)))
+            pair.first.components.set(ModelComponent(edgeMesh, if (dimmed) material("edge-dim", Palette.edge, BlendingMode.TRANSPARENT, 0.2f) else material("edge", Palette.edge)))
+            pair.second.components.set(ModelComponent(glowMesh, if (dimmed) material("edge-glow-dim", Palette.glass, glowBlend, glow(0.03f, 0.02f)) else material("edge-glow", Palette.glass, glowBlend, glow(0.20f, 0.10f))))
         }
     }
 
@@ -536,10 +558,10 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         val top = wallH * COLUMN
         Entity().apply {
             components.set(TransformComponent().apply { setPosition(Vector3(r.x, 0f, r.z)) })
-            addChild(ModelEntity(MeshKit().ring(r.w, r.d, e * 1.3f, top - e * 1.3f, top).posts(r.w, r.d, e * 1.3f, 0f, top).ring(r.w, r.d, e * 1.3f, wallH - e, wallH).build("column-edges-$roomId"), material("column-edge", Palette.accent)))
-            addChild(ModelEntity(MeshKit().ring(r.w, r.d, e * 5f, top - e, top).posts(r.w, r.d, e * 4f, 0f, top).build("column-glow-$roomId"), material("column-glow", Palette.accent, BlendingMode.ADD, 0.24f)))
-            addChild(ModelEntity(MeshKit().ring(r.w, r.d, e * 0.3f, 0f, top).build("column-glass-$roomId"), material("column-glass", Palette.accent, BlendingMode.TRANSPARENT, 0.12f)))
-            addChild(ModelEntity(MeshKit().plane(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2, top).build("column-lid-$roomId"), material("column-lid", Palette.accent, BlendingMode.ADD, 0.05f)))
+            addChild(ModelEntity(MeshKit().ring(r.w, r.d, e * 1.3f, top - e * 1.3f, top).posts(r.w, r.d, e * 1.3f, 0f, top).ring(r.w, r.d, e * 1.3f, wallH - e, wallH).mesh("column-edges-$roomId"), material("column-edge", Palette.accent)))
+            addChild(ModelEntity(MeshKit().ring(r.w, r.d, e * 5f, top - e, top).posts(r.w, r.d, e * 4f, 0f, top).mesh("column-glow-$roomId"), material("column-glow", Palette.accent, glowBlend, glow(0.24f, 0.14f))))
+            addChild(ModelEntity(MeshKit().ring(r.w, r.d, e * 0.3f, 0f, top).mesh("column-glass-$roomId"), material("column-glass", Palette.accent, BlendingMode.TRANSPARENT, 0.12f)))
+            addChild(ModelEntity(MeshKit().plane(-r.w / 2, -r.d / 2, r.w / 2, r.d / 2, top).mesh("column-lid-$roomId"), material("column-lid", Palette.accent, glowBlend, glow(0.05f, 0.05f))))
             enabled = false
             siteGroup.addChild(this)
         }
@@ -562,11 +584,25 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      */
     private fun revealStep(revealed: Float): Int = if (revealed >= 1f) PAPER_STEPS + 1 else (revealed * PAPER_STEPS).toInt()
 
-    /** Lets go of the paper when the view that holds the table closes: a drawing in flight, and the last texture. */
+    /** Whether the table has been let go: what loads after that is dropped. */
+    var closed = false
+        private set
+
+    /**
+     * Lets go of the table when the view that holds it closes: a drawing in flight, its entities, the last texture and
+     * everything global. The panels hung on it belong to the view, so they are taken off first.
+     */
     fun close() {
+        if (closed) return
+        closed = true
         drawing.cancel()
+        (tags.values + wingLabels.values + listOfNotNull(sign)).forEach { if (it.valid) it.removeFromParent() }
+        root.destroy()
+        templates.values.forEach { it.destroy() }
         paperTexture?.close()
         paperTexture = null
+        globals.forEach { it.close() }
+        globals.clear()
     }
 
     /**
@@ -604,16 +640,16 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             }
             walls(RoomBox(-24.0, -24.0, plan.width + 48, plan.height + 48), 0f, h, t)
             plan.bays.forEach { bay -> walls(bay.box, span * 0.006f, h * 0.6f, t * 0.7f) }
-            group.addChild(ModelEntity(edges.build("plan-edges-$roomId"), material("edge", EDGE)))
-            group.addChild(ModelEntity(glow.build("plan-glow-$roomId"), material("edge-glow", GLOW, BlendingMode.ADD, 0.20f)))
-            val orbMesh = MeshResource.createSphere(span * 0.005f).apply { toGlobal() }
-            val haloMesh = MeshResource.createSphere(span * 0.011f).apply { toGlobal() }
+            group.addChild(ModelEntity(edges.mesh("plan-edges-$roomId"), material("edge", Palette.edge)))
+            group.addChild(ModelEntity(glow.mesh("plan-glow-$roomId"), material("edge-glow", Palette.glass, glowBlend, glow(0.20f, 0.10f))))
+            val orbMesh = keep(MeshResource.createSphere(span * 0.005f))
+            val haloMesh = keep(MeshResource.createSphere(span * 0.011f))
             for (tile in site.tilesInRoom(roomId)) {
                 val p = fixtureAt(tile)
                 val at = Vector3(p.x, span * 0.036f, p.z)
                 val orb = Entity().apply { components.set(TransformComponent().apply { setPosition(at) }) }
-                orb.addChild(ModelEntity(orbMesh, material("pin-bead", BEAD)))
-                orb.addChild(ModelEntity(haloMesh, material("pin-halo", HALO, BlendingMode.ADD, 0.30f)))
+                orb.addChild(ModelEntity(orbMesh, material("pin-bead", Palette.pinBead)))
+                orb.addChild(ModelEntity(haloMesh, material("pin-halo", Palette.pinHalo, glowBlend, glow(0.30f, 0.22f))))
                 orb.enabled = false
                 group.addChild(orb)
                 orbs[tile.id] = orb
@@ -684,10 +720,10 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
             val t = span * 0.0016f
             Entity().apply {
                 components.set(TransformComponent().apply { setPosition(Vector3(c.x, 0f, c.z)) })
-                addChild(ModelEntity(MeshKit().ring(w, d, t, ch - t, ch).posts(w, d, t, 0f, ch).build("lit-rail-$tileId"), material("column-edge", Palette.accent)))
-                addChild(ModelEntity(MeshKit().ring(w, d, t * 4f, ch - t, ch).build("lit-glow-$tileId"), material("column-glow", Palette.accent, BlendingMode.ADD, 0.24f)))
-                addChild(ModelEntity(MeshKit().ring(w, d, t * 0.3f, 0f, ch).build("lit-glass-$tileId"), material("column-glass", Palette.accent, BlendingMode.TRANSPARENT, 0.12f)))
-                addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0.0012f).build("lit-wash-$tileId"), material("lit-wash", Palette.accent, BlendingMode.ADD, 0.10f)))
+                addChild(ModelEntity(MeshKit().ring(w, d, t, ch - t, ch).posts(w, d, t, 0f, ch).mesh("lit-rail-$tileId"), material("column-edge", Palette.accent)))
+                addChild(ModelEntity(MeshKit().ring(w, d, t * 4f, ch - t, ch).mesh("lit-glow-$tileId"), material("column-glow", Palette.accent, glowBlend, glow(0.24f, 0.14f))))
+                addChild(ModelEntity(MeshKit().ring(w, d, t * 0.3f, 0f, ch).mesh("lit-glass-$tileId"), material("column-glass", Palette.accent, BlendingMode.TRANSPARENT, 0.12f)))
+                addChild(ModelEntity(MeshKit().plane(-w / 2, -d / 2, w / 2, d / 2, 0.0012f).mesh("lit-wash-$tileId"), material("lit-wash", Palette.accent, glowBlend, glow(0.10f, 0.12f))))
                 group.addChild(this)
             }
         }
@@ -744,6 +780,14 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         panel.enabled = standing == null
     }
 
+    private var sign: Entity? = null
+    /** Hangs [panel], an attachment entity, over the table at [at]. */
+    fun placeSign(panel: Entity, at: Vector3) {
+        sign = panel
+        panel.components[TransformComponent::class.java]?.setPosition(at)
+        root.addChild(panel)
+    }
+
     /** The tilt the table's owner gives it, so tags can stand upright against it. */
     var tilt = 0f
 
@@ -757,15 +801,22 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
      */
     private fun material(key: String, c: Color, blend: BlendingMode = BlendingMode.OPAQUE, opacity: Float = 1f): Material =
         materials.getOrPut(key) {
-            UnlitMaterial.create(blend).apply {
+            keep(UnlitMaterial.create(blend).apply {
                 setBaseColor(c.toColor4())
                 if (blend != BlendingMode.OPAQUE) setOpacity(opacity)
                 setCullingMode(MaterialCullingMode.NONE)
                 setApplyToneMapping(false)
                 if (blend == BlendingMode.ADD || blend == BlendingMode.TRANSPARENT) setDepthWrite(false)
-                toGlobal()
-            }
+            })
         }
+
+    /** A glow lying over the paper: added light, or a tint where added light would vanish. [glow] picks its opacity. */
+    private val glowBlend get() = if (Palette.glowAdds) BlendingMode.ADD else BlendingMode.TRANSPARENT
+    private fun glow(added: Float, tint: Float) = if (Palette.glowAdds) added else tint
+
+    /** Makes [r] global, so swapping a component never closes it while it is shared, and notes it for [close]. */
+    private fun <R : Resource> keep(r: R): R = r.also { it.toGlobal(); globals += it }
+    private fun MeshKit.mesh(name: String): MeshResource = keep(build(name, global = false))
 
     companion object {
         /** How long a room stands lifted as its column before the table opens its plan. */
@@ -791,18 +842,10 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
         private const val GLYPH_FILL = 0.72f
         /** The frame model's sheet depth for a width of 1.0 (tools/art/light_table.py). */
         private const val FRAME_DEPTH = 0.5103f
+        /** The scan curtain's opacity at its foot where it is a tint. */
+        private const val CURTAIN_TINT = 0.6f
         private const val BAD = "bad"
         private const val WATCH = "watch"
         private const val GHOST = "ghost"
-        private val BODY = Color(0xFF050B18)
-        private val RIM = Color(0xFFF4FAFF)
-        private val EDGE = Color(0xFFC8ECFF)
-        private val GLOW = Color(0xFF6FD3FF)
-        private val SCAN_CORE = Color(0xFFE6FFF6)
-        private val PIN_STEM = Color(0xFFFFD9A0)
-        private val PAPER_BLANK = Color(0xFF0B2A55)
-        private val BEAD = Color(0xFFFFE9B8)
-        /** A bead's halo: a pale warm light, which added over the blue paper reads as warm white, not as lilac. */
-        private val HALO = Color(0xFFFFD98A)
     }
 }
