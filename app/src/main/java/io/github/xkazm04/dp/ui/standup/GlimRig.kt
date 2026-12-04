@@ -78,7 +78,6 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
             val headPitch = joint(Vector3(0f, 0f, 0f))
             headYaw.addChild(headPitch)
             headPitch.addChild(Entity.loadSuspend("asset://art/glim_head.glb"))
-            val haloMesh = MeshResource.createSphere(0.11f).apply { toGlobal() }
             val halo = ModelEntity(haloMesh, haloMaterial(Mood.IDLE)).apply { components[TransformComponent::class.java]?.setPosition(Vector3(0f, 0f, 0.07f)) }
             headPitch.addChild(halo)
             val light = Entity().apply {
@@ -94,6 +93,9 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
         }
 
         private fun joint(at: Vector3) = Entity().apply { components.set(TransformComponent().apply { setPosition(at) }) }
+
+        // Made once and shared by every Glim, as the materials are.
+        private val haloMesh by lazy { MeshResource.createSphere(0.11f).apply { toGlobal() } }
 
         // Kept for the life of the process: the lamp's colours are fixed, so no theme change leaves one stale.
         private val materials = mutableMapOf<String, Material>()

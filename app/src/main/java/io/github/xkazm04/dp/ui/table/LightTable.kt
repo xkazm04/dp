@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.pico.spatial.core.container.SpatialViewContent
 import com.pico.spatial.core.ecs.TransformComponent
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
@@ -57,10 +58,11 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
     val preview by BlueprintStore.preview.collectAsState()
     val context = LocalContext.current
     val s = site ?: return
-    // The scene keeps the colours it was built with, so each theme gets its own. How the table is turned and scaled stays.
-    val theme = Palette.theme
-    var scene by remember(theme) { mutableStateOf<TableScene?>(null) }
-    var glimRig by remember(theme) { mutableStateOf<GlimRig?>(null) }
+    var view by remember { mutableStateOf<SpatialViewContent?>(null) }
+    var scene by remember { mutableStateOf<TableScene?>(null) }
+    var glimRig by remember { mutableStateOf<GlimRig?>(null) }
+    // Scenes a change of theme has replaced, closed once their panels hang on the new one.
+    val replaced = remember { mutableListOf<TableScene>() }
     val glim by BlueprintStore.glim.collectAsState()
     val deferred by BlueprintStore.deferred.collectAsState()
     val tags = tagsFor(s, s.queue(decided, deferred).map { it.decision!!.proposal }, focus?.tileId, lens)
@@ -70,11 +72,39 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
 
     DisposableEffect(Unit) {
         registerSystem<GlimSystem>()
-        onDispose { unregisterSystem<GlimSystem>() }
+        onDispose {
+            unregisterSystem<GlimSystem>()
+            replaced.forEach { it.close() }
+            scene?.close()
+        }
     }
-    DisposableEffect(theme) { onDispose { scene?.close() } }
 
-    Box(modifier) { key(theme) {
+    // The scene keeps the colours it was built with, so each theme gets its own. The view and its panels stay: the
+    // system now and then fails to show a panel made just as others are let go.
+    LaunchedEffect(view, Palette.theme) {
+        val content = view ?: return@LaunchedEffect
+        val built = TableScene(context, s, span)
+        built.tilt = TILT
+        built.tagScale = 0.55f
+        built.labelScale = 0.42f
+        content.addEntity(built.root)
+        built.publish(content, onRoom = { BlueprintStore.focusRoom(it) }, onTile = { BlueprintStore.focusTile(it) })
+        scene?.let { replaced += it }
+        glimRig = null
+        // Before the models load, so a table closed meanwhile is let go.
+        scene = built
+        built.dress()
+        built.furnish()
+        // Glim at desk scale, floating over the table's far left. It stays inside the table's footprint: the window clips
+        // anything outside its volume. A child of the table, so it turns and scales with it; its aim is in the table's
+        // own space.
+        val rig = GlimRig.build(Vector3(-span * 0.32f, span * 0.24f, -built.depth * 0.3f), Vector3(0f, 0f, 0f), span * 0.5f)
+        if (built.closed) return@LaunchedEffect
+        built.root.addChild(rig.root)
+        glimRig = rig
+    }
+
+    Box(modifier) {
         SpatialView(
             modifier = if (!interactive) Modifier else Modifier
                 .pointerInput(scene) {
@@ -94,32 +124,14 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                         onScale = { v -> scale = (scale * v.scaleValue).coerceIn(0.5f, 1.8f) },
                     )
                 },
-            initial = { content, attachments ->
-                val built = TableScene(context, s, span)
-                content.addEntity(built.root)
-                built.publish(content, onRoom = { BlueprintStore.focusRoom(it) }, onTile = { BlueprintStore.focusTile(it) })
-                built.tilt = TILT
-                built.tagScale = 0.55f
-                built.labelScale = 0.42f
-                // Before the models load, so a table closed meanwhile is let go, and a rebuilt one stands as it was turned.
-                scene = built
-                built.dress()
-                built.furnish()
-                // Glim at desk scale, floating over the table's far left. It stays inside the table's footprint: the
-                // window clips anything outside its volume. A child of the table, so it turns and scales with it; its
-                // aim is in the table's own space.
-                val rig = GlimRig.build(Vector3(-span * 0.32f, span * 0.24f, -built.depth * 0.3f), Vector3(0f, 0f, 0f), span * 0.5f)
-                if (built.closed) return@SpatialView
-                built.root.addChild(rig.root)
-                glimRig = rig
-                attachments.entity(LABEL_ID)?.let { built.placeSign(it, Vector3(0f, span * 0.42f, 0f)) }
-            },
-            update = { _, attachments ->
+            initial = { content, _ -> view = content },
+            update = { content, attachments ->
                 scene?.let { sc ->
                     sc.apply(lens, focus, decided, scan, if (compare) null else site?.snapshot(atId), if (compare) site?.snapshot(atId)?.since?.get(lens) else null, preview)
                     tags.forEach { t -> attachments.entity("tag-${t.featureId}")?.let { sc.placeTag(t.featureId, it) } }
                     sc.keepTags(tags.map { it.featureId }.toSet())
                     s.wings.forEach { w -> attachments.entity("wing-${w.id}")?.let { sc.placeWingLabel(w.id, it) } }
+                    attachments.entity(LABEL_ID)?.let { sc.placeSign(it, Vector3(0f, span * 0.42f, 0f)) }
                     glimRig?.let { rig ->
                         rig.aim(sc.placeTop(focus?.roomId))
                         rig.mood(glim.mood)
@@ -131,6 +143,8 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                         // volume is otherwise empty. Not so far that a turned table leaves the volume.
                         setPosition(Vector3(0f, -span * 0.12f, span * 0.12f))
                     }
+                    replaced.forEach { content.removeEntity(it.root); it.close() }
+                    replaced.clear()
                 }
             },
             attachments = {
@@ -158,7 +172,7 @@ fun LightTable(modifier: Modifier = Modifier, span: Float = 0.9f, interactive: B
                 }
             },
         )
-    } }
+    }
 }
 
 private const val LABEL_ID = "table_label"

@@ -590,13 +590,13 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
 
     /**
      * Lets go of the table when the view that holds it closes: a drawing in flight, its entities, the last texture and
-     * everything global. The panels hung on it belong to the view, so they are taken off first.
+     * everything global. The panels still hung on it belong to the view, so they are taken off first.
      */
     fun close() {
         if (closed) return
         closed = true
         drawing.cancel()
-        (tags.values + wingLabels.values + listOfNotNull(sign)).forEach { if (it.valid) it.removeFromParent() }
+        (tags.values + wingLabels.values + listOfNotNull(sign)).forEach { if (it.valid && it.getParent() === root) it.removeFromParent() }
         root.destroy()
         templates.values.forEach { it.destroy() }
         paperTexture?.close()
@@ -783,9 +783,8 @@ class TableScene(context: Context, private val site: Site, private val span: Flo
     private var sign: Entity? = null
     /** Hangs [panel], an attachment entity, over the table at [at]. */
     fun placeSign(panel: Entity, at: Vector3) {
-        sign = panel
+        if (sign !== panel) { sign = panel; root.addChild(panel) }
         panel.components[TransformComponent::class.java]?.setPosition(at)
-        root.addChild(panel)
     }
 
     /** The tilt the table's owner gives it, so tags can stand upright against it. */
