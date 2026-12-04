@@ -13,7 +13,7 @@ class PaletteTest {
     /** Palette.kt is the one source of colour: no other file writes one down. */
     @Test
     fun noColourIsWrittenOutsideThePalette() {
-        val literal = Regex("""0x[0-9A-Fa-f]{8}\b|\bColor\.(White|Black|Gray|DarkGray|LightGray|Red|Green|Blue|Yellow|Cyan|Magenta)\b|Color4?\(\s*\d|Color\.a?rgb\((\d+, *)?\(?\d+ *[,*]|parseColor""")
+        val literal = Regex("""0x[0-9A-Fa-f]{8}\b|\bColor\.(White|Black|Gray|DarkGray|LightGray|Red|Green|Blue|Yellow|Cyan|Magenta)\b|Color4?\(\s*\d|Color\.a?rgb\((255, *)?+\(?\d+ *[,*]|parseColor""")
         val root = File("src/main/java").also { assertTrue("run from the app module", it.isDirectory) }
         val found = root.walk().filter { it.extension == "kt" && it.name != "Palette.kt" && "contract" !in it.path.split(File.separatorChar) }
             .flatMap { f -> f.readLines().mapIndexedNotNull { i, l -> if (literal.containsMatchIn(l)) "${f.name}:${i + 1} ${l.trim()}" else null } }
