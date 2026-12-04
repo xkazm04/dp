@@ -10,6 +10,7 @@ Blueprint for PICO: a PICO OS 6 Shared Space app (PICO Spatial SDK, Kotlin) ente
   and after any sample change run `node tools/bake.mjs` and commit `baked.json`.
 - `contract/schema/` is the one contract. After a schema change, run `node tools/gen-kotlin.mjs` and commit the output.
   Never edit `app/src/main/java/io/github/xkazm04/dp/contract/**` by hand.
+- Every colour is a role in `ui/common/Palette.kt`. No other file writes one down, and no code asks which theme is on.
 - Everything judges see must run from the release APK in the PICO Emulator, offline, with no PC, server or key.
 - No third-party branding in the app, the sample data or the video.
 - Every agent session adds a short file to `agent-log/` (`YYYY-MM-DD-topic.md`): the task, what changed, what the checks said.

@@ -46,6 +46,8 @@ adb install -r app/build/outputs/apk/release/app-release.apk
    the table opens the room Glim talks about. Move round it yourself: tap a room to open its plan, a wing's name to
    light the wing, and use the crumbs and the key plan on the near frame. **Exit to desk** returns you to the same
    windows.
+7. Press **Navy**, beside the key plan, to change the theme: white paper, gray vellum, warm white, then navy again. Every
+   open window follows, and the choice is kept for the next launch. The stand-up's studio stays night.
 
 ## How it is built
 
@@ -61,6 +63,7 @@ app/src/main/java/.../
   data/     KettleBundle: reads the assets through the generated contract
   model/    Site: indexes and counts over the bundle; the app evaluates no health or layout rule
   state/    BlueprintStore: one focus, one lens, one decision queue, one playback clock, shared by every container
+  ui/common Palette: every colour in the app, as complete themes; also the type, Glim's lamp and the drawing marks
   ui/sheet  Site sheet: planar window headed as a drawing-set sheet, the plan canvas at four levels, all the text
   ui/table  Light table: the drawn paper, glass rooms and lit feature cells, bay fixtures, beads with paper tags, wing
             names, the scan curtain, room plans and the way round (TableNav); shared by the window and the stage
@@ -72,6 +75,9 @@ tools/art/                      Blender and Pillow scripts that build every mode
 Design rules: selecting a room anywhere selects it everywhere. One lens drives every container. Text stays in
 windows and on the paper, and the volume carries only shape, light and colour. A cell's light means one thing: the
 feature's reading under the current lens (red bad, amber watch, mint what a previewed approval clears).
+
+To try a new palette, add a `Theme` with its `Colors` in `ui/common/Palette.kt`: the compiler asks for every role, and
+`PaletteTest` checks that its text reads and that no colour is written anywhere else.
 
 After editing a schema, run `node tools/gen-kotlin.mjs` and commit the regenerated Kotlin. After editing any sample
 source (the bundle JSON or `sample/kettle/`), run `node tools/bake.mjs` and commit `baked.json`. Before the commit,
