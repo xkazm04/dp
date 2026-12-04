@@ -18,7 +18,7 @@ import com.pico.spatial.core.ecs.resource.UnlitMaterial
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
 import io.github.xkazm04.dp.state.Mood
-import io.github.xkazm04.dp.ui.common.Palette
+import io.github.xkazm04.dp.ui.common.Fixed
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
 import kotlin.math.atan2
 import kotlin.math.sin
@@ -95,6 +95,7 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
 
         private fun joint(at: Vector3) = Entity().apply { components.set(TransformComponent().apply { setPosition(at) }) }
 
+        // Kept for the life of the process: the lamp's colours are fixed, so no theme change leaves one stale.
         private val materials = mutableMapOf<String, Material>()
         private fun unlit(key: String, c: Color, opacity: Float) = materials.getOrPut(key) {
             UnlitMaterial.create(BlendingMode.ADD).apply {
@@ -108,9 +109,9 @@ class GlimRig private constructor(val root: Entity, private val state: GlimCompo
         }
 
         private fun lightColour(mood: Mood) = when (mood) {
-            Mood.ALERT -> Palette.red
-            Mood.SCANNING -> Color(0xFFD9F4FF)
-            else -> Color(0xFFFFB45A)
+            Mood.ALERT -> Fixed.lampAlert
+            Mood.SCANNING -> Fixed.lampScanning
+            else -> Fixed.lampIdle
         }
 
         private fun haloMaterial(mood: Mood) = unlit("glim-halo-$mood", lightColour(mood), 0.11f)

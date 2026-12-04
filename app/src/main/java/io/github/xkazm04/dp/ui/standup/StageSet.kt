@@ -1,6 +1,7 @@
 package io.github.xkazm04.dp.ui.standup
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import com.pico.spatial.core.ecs.DirectionalLightComponent
 import com.pico.spatial.core.ecs.Entity
 import com.pico.spatial.core.ecs.ModelEntity
@@ -23,6 +24,7 @@ import com.pico.spatial.core.ecs.resource.MaterialCullingMode
 import com.pico.spatial.core.ecs.resource.TextureResource
 import com.pico.spatial.core.math.EulerAngles
 import com.pico.spatial.core.math.Vector3
+import io.github.xkazm04.dp.ui.common.Fixed
 import io.github.xkazm04.dp.ui.common.Palette.toColor4
 
 /**
@@ -51,23 +53,23 @@ object StageSet {
         val rig = Entity().apply { components.set(TransformComponent()) }
         rig.addChild(Entity().apply {
             components.set(TransformComponent().apply { setEulerAngles(EulerAngles(-55f, 25f, 0f)) })
-            components.set(DirectionalLightComponent(Color(0xFFBFD8FF).toColor4(), 0.9f))
+            components.set(DirectionalLightComponent(Fixed.keyLight.toColor4(), 0.9f))
         })
         // The room's practical lights (tools/art/studio.py): the pendant over the bookcase and the lamp on the desk.
-        rig.addChild(point(PENDANT, Color(0xFFFFB866), 16f, 3.2f))
-        rig.addChild(point(DESK_LAMP, Color(0xFFFFC27A), 7f, 2.2f))
+        rig.addChild(point(PENDANT, Fixed.pendant, 16f, 3.2f))
+        rig.addChild(point(DESK_LAMP, Fixed.deskLamp, 7f, 2.2f))
         // The pendant's cone, down over the bookcase, so the books themselves catch its light.
         rig.addChild(Entity().apply {
             components.set(TransformComponent().apply { setPosition(PENDANT); setEulerAngles(EulerAngles(-90f, 0f, 0f)) })
-            components.set(SpotLightComponent(Color(0xFFFFB45C).toColor4(), 30f, 3.2f, 25f, 60f))
+            components.set(SpotLightComponent(Fixed.pendantCone.toColor4(), 30f, 3.2f, 25f, 60f))
         })
         // The light box's own light: cool, rising off the glass onto Glim, the frame and whatever leans over the table.
-        rig.addChild(point(Vector3(table.x, table.y + 0.45f, table.z), Color(0xFF8CCBFF), 6f, 1.6f))
+        rig.addChild(point(Vector3(table.x, table.y + 0.45f, table.z), Fixed.lightBox, 6f, 1.6f))
         // What they would bounce, painted on: a warm wash over the bookcase's books, and pools on the floor.
-        rig.addChild(glow(Vector3(PENDANT.x, 1.25f, -2.58f), 2.2f, 2.6f, Color(0xFFFFA64D), 0.45f, upright = true))
-        rig.addChild(glow(Vector3(PENDANT.x, 0.006f, -2.2f), 2.4f, 1.6f, Color(0xFFFFA64D), 0.45f, upright = false))
-        rig.addChild(glow(Vector3(DESK_LAMP.x - 0.1f, 0.76f, DESK_LAMP.z + 0.1f), 1.1f, 0.6f, Color(0xFFFFB866), 0.6f, upright = false))
-        rig.addChild(glow(Vector3(DESK_LAMP.x, 1.3f, -4.03f), 1.6f, 1.5f, Color(0xFFFFA64D), 0.35f, upright = true))
+        rig.addChild(glow(Vector3(PENDANT.x, 1.25f, -2.58f), 2.2f, 2.6f, Fixed.lampWash, 0.45f, upright = true))
+        rig.addChild(glow(Vector3(PENDANT.x, 0.006f, -2.2f), 2.4f, 1.6f, Fixed.lampWash, 0.45f, upright = false))
+        rig.addChild(glow(Vector3(DESK_LAMP.x - 0.1f, 0.76f, DESK_LAMP.z + 0.1f), 1.1f, 0.6f, Fixed.pendant, 0.6f, upright = false))
+        rig.addChild(glow(Vector3(DESK_LAMP.x, 1.3f, -4.03f), 1.6f, 1.5f, Fixed.lampWash, 0.35f, upright = true))
         return rig
     }
 
@@ -124,7 +126,7 @@ object StageSet {
             TextureResource.create(bitmap).apply { toGlobal() }.also { skylineTexture = it }
         }
         val material = UnlitMaterial.create(BlendingMode.OPAQUE).apply {
-            setBaseColor(Color.White.toColor4())
+            setBaseColor(Fixed.untinted.toColor4())
             setBaseColorTexture(tex)
             setCullingMode(MaterialCullingMode.NONE)
             setApplyToneMapping(false)
@@ -151,7 +153,7 @@ object StageSet {
             startSize = 0.0035f
             startSpeed = 0.012f
             emitSpreadingAngle = 180f
-            startColor = ParticleColorVaryingProperty(ParticleVaryingPropertyType.RANDOM, Color(0xFF3A4A5E).toColor4(), Color(0xFF6A5A44).toColor4())
+            startColor = ParticleColorVaryingProperty(ParticleVaryingPropertyType.RANDOM, Fixed.dustCool.toColor4(), Fixed.dustWarm.toColor4())
             isLoop = true
             isEmitting = true
             warmupDuration = 6f
@@ -165,7 +167,7 @@ object StageSet {
     fun spill(table: Vector3, span: Float): Entity {
         val tex = spillTexture ?: spillGradient().also { spillTexture = it }
         val material = UnlitMaterial.create(BlendingMode.ADD).apply {
-            setBaseColor(Color.White.toColor4())
+            setBaseColor(Fixed.untinted.toColor4())
             setBaseColorTexture(tex)
             setApplyToneMapping(false)
             setDepthWrite(false)
@@ -194,21 +196,23 @@ object StageSet {
 
     /** A soft cool radial pool, bright in the middle, black at the rim; made once. */
     private fun spillGradient(): TextureResource {
+        val c = Fixed.spill.toArgb()
+        val (r, g, b) = Triple(android.graphics.Color.red(c), android.graphics.Color.green(c), android.graphics.Color.blue(c))
         val n = 128
         val px = IntArray(n * n)
         for (y in 0 until n) for (x in 0 until n) {
             val dx = (x - n / 2f) / (n / 2f)
             val dy = (y - n / 2f) / (n / 2f)
             val k = (1f - kotlin.math.sqrt(dx * dx + dy * dy)).coerceIn(0f, 1f).let { it * it }
-            px[y * n + x] = android.graphics.Color.argb(255, (60 * k).toInt(), (120 * k).toInt(), (190 * k).toInt())
+            px[y * n + x] = android.graphics.Color.argb(255, (r * k).toInt(), (g * k).toInt(), (b * k).toInt())
         }
         return TextureResource.create(android.graphics.Bitmap.createBitmap(px, n, n, android.graphics.Bitmap.Config.ARGB_8888)).apply { toGlobal() }
     }
 
     /** A slim lectern post from the floor up to [top]: a dark column on a square foot, for the packs tray to rest on. */
     fun post(top: Vector3): Entity {
-        val m = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF0B1220).toColor4()); toGlobal() }
-        val edge = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Color(0xFF2A3A55).toColor4()); toGlobal() }
+        val m = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Fixed.post.toColor4()); toGlobal() }
+        val edge = UnlitMaterial.create(BlendingMode.OPAQUE).apply { setBaseColor(Fixed.postEdge.toColor4()); toGlobal() }
         val r = 0.018f
         return Entity().apply {
             components.set(TransformComponent().apply { setPosition(Vector3(top.x, 0f, top.z)) })

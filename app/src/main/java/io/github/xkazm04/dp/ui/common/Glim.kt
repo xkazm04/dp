@@ -51,7 +51,7 @@ fun GlimLamp(mood: Mood, size: Dp = 44.dp) {
     val ring by t.animateFloat(0f, 1f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "ring")
     Canvas(Modifier.size(size).semantics { contentDescription = "Glim, ${mood.name.lowercase()}" }) {
         val r = this.size.minDimension / 2f
-        val warm = if (mood == Mood.ALERT) Palette.red else Palette.amber
+        val warm = if (mood == Mood.ALERT) Palette.red else Palette.lampGlow
         val halo = when (mood) {
             Mood.IDLE -> 0.45f
             Mood.SCANNING -> 0.5f
@@ -66,7 +66,7 @@ fun GlimLamp(mood: Mood, size: Dp = 44.dp) {
         // The shade: a lit rim over the bulb.
         drawArc(Palette.glassEdge.copy(alpha = 0.8f), 200f, 140f, false, Offset(center.x - r * 0.56f, center.y - r * 0.56f), Size(r * 1.12f, r * 1.12f), style = Stroke(r * 0.08f, cap = StrokeCap.Round))
         drawCircle(warm, r * 0.4f, center)
-        drawCircle(Color(0xFFFFF1D6), r * (0.16f + if (mood == Mood.SPEAKING) 0.04f * breath else 0f), center)
+        drawCircle(Fixed.bulb, r * (0.16f + if (mood == Mood.SPEAKING) 0.04f * breath else 0f), center)
     }
 }
 

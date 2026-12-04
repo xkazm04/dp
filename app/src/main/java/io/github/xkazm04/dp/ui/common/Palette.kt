@@ -45,6 +45,8 @@ class Colors(
     val red: Color,
     val redText: Color,
     val redMark: Color,
+    /** Glim's lamp where it is drawn rather than lit. */
+    val lampGlow: Color,
     // The light table's sheet of drafting paper, lit from below.
     val tablePaper: Color,
     val tablePaperHi: Color,
@@ -76,7 +78,7 @@ enum class Theme(val label: String, val colors: Colors) {
         paper = Color(0xFF0B2346), paperHi = Color(0xFF173F78), paperLo = Color(0xFF06142C),
         inkHi = Color(0xFFFFFFFF), ink = Color(0xFFE2F0FF), ink2 = Color(0xBDE2F0FF), ink3 = Color(0x66E2F0FF), ink4 = Color(0x29E2F0FF),
         glow = Color(0xFF5CCBFF), glassEdge = Color(0xFFC8EEFF), grid = Color(0xFF8FD8FF), labelPlate = Color(0xFF0C2B50), tileBase = Color(0x4D031228), panel = Color(0xEE07142C), panelHi = Color(0xF00E2148),
-        accent = Color(0xFF86DCFF), mint = Color(0xFF74EEC6), amber = Color(0xFFFFC05C), onAmber = Color(0xFF2B1D05), red = Color(0xFFFF6F5C), redText = Color(0xFFFF9C8E), redMark = Color(0xFFE0362B),
+        accent = Color(0xFF86DCFF), mint = Color(0xFF74EEC6), amber = Color(0xFFFFC05C), onAmber = Color(0xFF2B1D05), red = Color(0xFFFF6F5C), redText = Color(0xFFFF9C8E), redMark = Color(0xFFE0362B), lampGlow = Color(0xFFFFC05C),
         tablePaper = Color(0xFF1B57B4), tablePaperHi = Color(0xFF2F78D8), tablePaperLo = Color(0xFF113D86), tableBlank = Color(0xFF0B2A55), tableLine = Color(0xFFBFE6FF), tableGlow = Color(0xFF6FD3FF), tableInk = Color(0xFFE9F6FF), tableInk2 = Color(0xFFA8CDEB),
         rim = Color(0xFFF4FAFF), edge = Color(0xFFC8ECFF), glass = Color(0xFF6FD3FF), scanCore = Color(0xFFE6FFF6), pinStem = Color(0xFFFFD9A0), pinBead = Color(0xFFFFE9B8), pinHalo = Color(0xFFFFD98A),
         glowAdds = true,
@@ -86,7 +88,7 @@ enum class Theme(val label: String, val colors: Colors) {
         paper = Color(0xFFF4F7FB), paperHi = Color(0xFFFFFFFF), paperLo = Color(0xFFE3E9F1),
         inkHi = Color(0xFF06204A), ink = Color(0xFF0F3470), ink2 = Color(0xD10F3470), ink3 = Color(0x9E0F3470), ink4 = Color(0x400F3470),
         glow = Color(0xFF3D8FD6), glassEdge = Color(0xFF1B57B4), grid = Color(0xFF2F78D8), labelPlate = Color(0xFFFFFFFF), tileBase = Color(0x14103A7A), panel = Color(0xF2EDF2F8), panelHi = Color(0xF5FFFFFF),
-        accent = Color(0xFF0B5FA8), mint = Color(0xFF0A6B4D), amber = Color(0xFF8A4B00), onAmber = Color(0xFFFFFFFF), red = Color(0xFFC8321F), redText = Color(0xFFB3261A), redMark = Color(0xFFD02A1E),
+        accent = Color(0xFF0B5FA8), mint = Color(0xFF0A6B4D), amber = Color(0xFF8A4B00), onAmber = Color(0xFFFFFFFF), red = Color(0xFFC8321F), redText = Color(0xFFB3261A), redMark = Color(0xFFD02A1E), lampGlow = Color(0xFFE08A1E),
         tablePaper = Color(0xFFEDF3FA), tablePaperHi = Color(0xFFFFFFFF), tablePaperLo = Color(0xFFD6E0EC), tableBlank = Color(0xFFE3E9F1), tableLine = Color(0xFF1B57B4), tableGlow = Color(0xFF5B9BE0), tableInk = Color(0xFF0B2F66), tableInk2 = Color(0xFF3A5F96),
         rim = Color(0xFFF4FAFF), edge = Color(0xFF1B57B4), glass = Color(0xFF2F78D8), scanCore = Color(0xFF0A6B4D), pinStem = Color(0xFF8A4B00), pinBead = Color(0xFFB86400), pinHalo = Color(0xFFE08A1E),
         glowAdds = false,
@@ -96,7 +98,7 @@ enum class Theme(val label: String, val colors: Colors) {
         paper = Color(0xFFCDD4DD), paperHi = Color(0xFFDCE2E9), paperLo = Color(0xFFBCC5D0),
         inkHi = Color(0xFF041B40), ink = Color(0xFF0A2A5E), ink2 = Color(0xDB0A2A5E), ink3 = Color(0xB30A2A5E), ink4 = Color(0x4D0A2A5E),
         glow = Color(0xFF2F78B8), glassEdge = Color(0xFF164A94), grid = Color(0xFF1F5CA8), labelPlate = Color(0xFFDCE2E9), tileBase = Color(0x1F0A2A5E), panel = Color(0xF2C6CED8), panelHi = Color(0xF5DCE2E9),
-        accent = Color(0xFF084A88), mint = Color(0xFF07523A), amber = Color(0xFF6B3900), onAmber = Color(0xFFFFFFFF), red = Color(0xFFA82818), redText = Color(0xFF8F1C12), redMark = Color(0xFFB0241A),
+        accent = Color(0xFF084A88), mint = Color(0xFF07523A), amber = Color(0xFF6B3900), onAmber = Color(0xFFFFFFFF), red = Color(0xFFA82818), redText = Color(0xFF8F1C12), redMark = Color(0xFFB0241A), lampGlow = Color(0xFFC07010),
         tablePaper = Color(0xFFC9D2DD), tablePaperHi = Color(0xFFDDE4EC), tablePaperLo = Color(0xFFB4BFCC), tableBlank = Color(0xFFBCC5D0), tableLine = Color(0xFF164A94), tableGlow = Color(0xFF4A86C4), tableInk = Color(0xFF08264F), tableInk2 = Color(0xFF2B4C7C),
         rim = Color(0xFFF4FAFF), edge = Color(0xFF164A94), glass = Color(0xFF1F5CA8), scanCore = Color(0xFF07523A), pinStem = Color(0xFF6B3900), pinBead = Color(0xFF8F4C00), pinHalo = Color(0xFFC07010),
         glowAdds = false,
@@ -106,7 +108,7 @@ enum class Theme(val label: String, val colors: Colors) {
         paper = Color(0xFFF7F1E6), paperHi = Color(0xFFFDFAF3), paperLo = Color(0xFFEADFCC),
         inkHi = Color(0xFF1A1950), ink = Color(0xFF2B2A72), ink2 = Color(0xD12B2A72), ink3 = Color(0x9E2B2A72), ink4 = Color(0x402B2A72),
         glow = Color(0xFF6C70D0), glassEdge = Color(0xFF4347A8), grid = Color(0xFF5A5EC0), labelPlate = Color(0xFFFDFAF3), tileBase = Color(0x142B2A72), panel = Color(0xF2F2EADB), panelHi = Color(0xF5FDFAF3),
-        accent = Color(0xFF3F43B0), mint = Color(0xFF0A664A), amber = Color(0xFF864700), onAmber = Color(0xFFFFFFFF), red = Color(0xFFC0301E), redText = Color(0xFFAD2418), redMark = Color(0xFFC82C1E),
+        accent = Color(0xFF3F43B0), mint = Color(0xFF0A664A), amber = Color(0xFF864700), onAmber = Color(0xFFFFFFFF), red = Color(0xFFC0301E), redText = Color(0xFFAD2418), redMark = Color(0xFFC82C1E), lampGlow = Color(0xFFD88420),
         tablePaper = Color(0xFFF6EEDF), tablePaperHi = Color(0xFFFFFBF2), tablePaperLo = Color(0xFFE6D9C2), tableBlank = Color(0xFFEADFCC), tableLine = Color(0xFF4347A8), tableGlow = Color(0xFF8488DC), tableInk = Color(0xFF25246A), tableInk2 = Color(0xFF504F94),
         rim = Color(0xFFFFF8EA), edge = Color(0xFF4347A8), glass = Color(0xFF5A5EC0), scanCore = Color(0xFF0A664A), pinStem = Color(0xFF864700), pinBead = Color(0xFFB05E00), pinHalo = Color(0xFFD88420),
         glowAdds = false,
@@ -149,6 +151,7 @@ object Palette {
     val red: Color get() = c.red
     val redText: Color get() = c.redText
     val redMark: Color get() = c.redMark
+    val lampGlow: Color get() = c.lampGlow
     val tablePaper: Color get() = c.tablePaper
     val tablePaperHi: Color get() = c.tablePaperHi
     val tablePaperLo: Color get() = c.tablePaperLo

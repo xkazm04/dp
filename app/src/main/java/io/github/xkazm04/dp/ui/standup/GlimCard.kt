@@ -43,7 +43,7 @@ import io.github.xkazm04.dp.ui.common.Palette
 import io.github.xkazm04.dp.ui.common.Type
 
 /**
- * Glim's card, floating above the table's far edge at eye height: the one panel of the stand-up. Dark glass with a lit
+ * Glim's card, floating above the table's far edge at eye height: the one panel of the stand-up. Glass with a lit
  * edge. On every card: where you are in the deck, the headline and what Glim says. On a decision: chips for the lens,
  * the risk and stop-ship, what Approve moves (the room's trouble before and after, from the bake), Glim's
  * recommendation and the answers: an amber Approve, a free Decline, and Defer and Hold.
@@ -55,7 +55,7 @@ fun GlimCard(site: Site, card: MorningCard, index: Int, count: Int, decided: Map
     val urgent = card.tone == CardTone.BAD
     Column(
         Modifier.width(760.dp).clip(RoundedCornerShape(18.dp))
-            .background(Brush.verticalGradient(listOf(GLASS_HI, GLASS)))
+            .background(Brush.verticalGradient(listOf(Palette.panelHi, Palette.panel)))
             .border(1.5.dp, Palette.glassEdge.copy(alpha = 0.75f), RoundedCornerShape(18.dp))
             .padding(horizontal = 30.dp, vertical = 24.dp)
     ) {
@@ -145,7 +145,7 @@ private fun RowScope.Answer(label: String, primary: Boolean = false, small: Bool
     ) {
         Text(
             if (primary) "✓  ${label.uppercase()}" else label.uppercase(), fontSize = if (small) 15.sp else 18.sp, fontFamily = Type.sans,
-            fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.em, color = if (primary) INK_ON_AMBER else Palette.inkHi,
+            fontWeight = FontWeight.SemiBold, letterSpacing = 0.1.em, color = if (primary) Palette.onAmber else Palette.inkHi,
         )
     }
 }
@@ -156,7 +156,7 @@ private fun RowScope.Answer(label: String, primary: Boolean = false, small: Bool
 @Composable
 fun DeckStrip(index: Int, count: Int, onExit: () -> Unit) {
     Row(
-        Modifier.clip(RoundedCornerShape(14.dp)).background(GLASS.copy(alpha = 0.85f))
+        Modifier.clip(RoundedCornerShape(14.dp)).background(Palette.panel.copy(alpha = 0.85f))
             .border(1.dp, Palette.glassEdge.copy(alpha = 0.6f), RoundedCornerShape(14.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -180,7 +180,3 @@ private fun StripButton(label: String, enabled: Boolean = true, onClick: () -> U
             .padding(horizontal = 18.dp, vertical = 10.dp),
     ) { Text(label.uppercase(), fontSize = 15.sp, fontFamily = Type.sans, fontWeight = FontWeight.SemiBold, letterSpacing = 0.08.em, color = if (enabled) Palette.inkHi else Palette.ink4) }
 }
-
-private val GLASS = Color(0xEE07142C)
-private val GLASS_HI = Color(0xF00E2148)
-private val INK_ON_AMBER = Color(0xFF2B1D05)
