@@ -221,10 +221,10 @@ private const val TABLE_TILT = 8f
 private const val TABLE_WALL = 0.032f
 
 /** Glim's card: above the far edge, right of centre, at eye height, turned a little toward you and tipped back. */
-private val CARD_AT = Vector3(0.38f, 1.64f, -1.85f)
+private val CARD_AT = Vector3(0.44f, 1.66f, -1.82f)
 private const val CARD_YAW = -8f
 private const val CARD_TILT = -6f
-private const val CARD_SCALE = 1.1f
+private const val CARD_SCALE = 1.35f
 
 /** The deck's controls: on the near frame in the middle, tipped up toward the eye. */
 private val STRIP_AT = Vector3(0f, 0.99f, -0.6f)

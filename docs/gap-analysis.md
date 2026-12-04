@@ -169,3 +169,34 @@ Still short of the concept:
 - the hands are the system's;
 - the city through the windows stays flat;
 - the card's text is small at 1080p.
+
+## Phase 7, 2026-12-04: the table as a glass model you can walk round
+
+The owner judged the table the main remaining gap: the concept's table has far more fidelity and appeal, and stays
+practical, letting you move between the product's places. Phase 7 rebuilt the table and added navigation by hand
+(`agent-log/2026-12-04-phase7.md`):
+
+1. **Rooms at rest, in glass.**
+   - Every room's walls stand low in thin lit glass, open at the top, with each bay walled off inside.
+   - Every feature is a low open cell in its bay's grid. A cell lights red when its reading is bad and amber when it is
+     watch. A previewed approval lights the cells it would clear in mint. The room-height bars, which covered their
+     neighbours, are gone.
+   - Each bay holds one white, self-lit fixture: the kind most of its features have, chosen in the bake.
+   - Pins are warm beads; the waiting decisions stand a hairline stem up to a paper tag (code, and the risk in red).
+   - Wing names stand upright over the far edge.
+2. **A way round.**
+   - Tap a room and its plan opens; tap a wing's name to light that wing and dim the rest; tap a feature on a room's
+     plan to focus it.
+   - A panel on the near frame carries the crumbs (site › wing › room › feature), the wing's rooms, and a key plan
+     whose rooms open with a tap.
+3. **Light.** A cool light rises off the light box onto Glim and the frame, and the pendant's spot falls on the books.
+4. **The dive.** Opening a room from the site, the room first rises as a lit column; the plan follows, and its walls
+   switch only when its paper lands. The feature in focus stands in a lit glass cell.
+
+Captures: `docs/gap/p7-1-glass-model.jpg`, `p7-2-wing-in-focus.jpg`, `p7-3-room-lifts.jpg`, `p7-4-room-plan.jpg`,
+`p7-5-way-round.jpg`.
+
+Still to check on the headset:
+- tapping a room or feature with the hand: the emulator's accessibility tree does not surface the table's 3D
+  entities, so only the panel's crumbs, chips and key plan were driven here;
+- the panel's size at arm's length.
