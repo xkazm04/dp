@@ -197,6 +197,7 @@ Captures: `docs/gap/p7-1-glass-model.jpg`, `p7-2-wing-in-focus.jpg`, `p7-3-room-
 `p7-5-way-round.jpg`.
 
 Still to check on the headset:
-- tapping a room or feature with the hand: the emulator's accessibility tree does not surface the table's 3D
-  entities, so only the panel's crumbs, chips and key plan were driven here;
+- tapping a room or feature with the hand. In the emulator, the window table's rooms surface to accessibility and a
+  click on one focused it everywhere, but the stand-up stage's tree shows only its panels, so there the crumbs, chips
+  and key plan were driven instead;
 - the panel's size at arm's length.
