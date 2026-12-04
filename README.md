@@ -6,7 +6,7 @@
 
 Blueprint is a PICO OS 6 Shared Space app, built with the PICO Spatial SDK (Kotlin). It shows a software product as a
 building: wings for its areas, rooms for its domains, features as tiles. Pick a lens (security, development, design) and
-the rooms on the light table rise wherever features are in trouble. An overnight agent swarm leaves findings as pins and
+the feature cells on the light table light red and amber wherever features are in trouble. An overnight agent swarm leaves findings as pins and
 decisions in a queue, and you answer them one at a time.
 
 It runs fully offline on the bundled **Kettle** sample (5 wings, 13 rooms, 29 bays, 133 features). It needs no PC,
@@ -34,16 +34,18 @@ adb install -r app/build/outputs/apk/release/app-release.apk
    column beside the plan.
 2. Switch lens in the lens row under the title (General, Business, Design, Development, Operations, Security, Quality,
    Performance, Cost). The marks, the wing counts and every room's trouble change.
-3. Press **Table**. The light table opens beside the sheet: glass rooms on a backlit blueprint, a fixture on every
-   feature, and Glim, a small lamp on the paper, looking at the room you focus. Drag to rotate, pinch to scale, tap a
-   room: the sheet zooms to it.
+3. Press **Table**. The light table opens beside the sheet: the product as a glass model on a backlit blueprint, rooms
+   in thin lit walls, every feature a cell lit for its reading, a white fixture in every bay, and Glim floating over
+   the paper, looking at the room you focus. Drag to rotate, pinch to scale, tap a room: the sheet zooms to it.
 4. Press **Scan**. A curtain of light sweeps the sheet and the table, and survey pins rise behind it; the decisions
    waiting carry paper tags.
-5. Press **Decisions** and **Show on plan**: the sheet draws the after-state and the table caps the room at its
-   after-height, before anything is decided. Approve: the room lowers.
-6. Press **Stand-up**. The windows step aside for a dark drafting studio with the night city through its windows. The
-   table stands at room scale, Glim leans over it from its plinth, the night's packs ring on a tray, and each decision
-   is answered on Glim's paper card. **Exit to desk** returns you to the same windows.
+5. Press **Decisions** and **Show on plan**: the sheet draws the after-state and the table lights in mint the cells the
+   approval would clear, before anything is decided. Approve: they go dark.
+6. Press **Stand-up**. The windows step aside for a dark drafting studio with the night city through its windows. You
+   stand at a 1.8 m light table; Glim floats above its far edge beside its card, where each decision is answered, and
+   the table opens the room Glim talks about. Move round it yourself: tap a room to open its plan, a wing's name to
+   light the wing, and use the crumbs and the key plan on the near frame. **Exit to desk** returns you to the same
+   windows.
 
 ## How it is built
 
@@ -60,16 +62,16 @@ app/src/main/java/.../
   model/    Site: indexes and counts over the bundle; the app evaluates no health or layout rule
   state/    BlueprintStore: one focus, one lens, one decision queue, one playback clock, shared by every container
   ui/sheet  Site sheet: planar window headed as a drawing-set sheet, the plan canvas at four levels, all the text
-  ui/table  Light table: the drawn paper, glass rooms eased by a RiseSystem, fixtures, pins with paper tags, the scan
-            curtain, ghost caps; shared by the volumetric window and the stage
+  ui/table  Light table: the drawn paper, glass rooms and lit feature cells, bay fixtures, beads with paper tags, wing
+            names, the scan curtain, room plans and the way round (TableNav); shared by the window and the stage
   ui/card   Decision card: planar window, Glim, Approve / Decline / Defer / Hold, the queue behind it
-  ui/standup Stand-up: Full Space stage in a studio, Glim as a lamp (GlimRig), its paper card, the packs tray
+  ui/standup Stand-up: Full Space stage in a studio, Glim floating (GlimRig), its card, the packs tray, the lights
 tools/art/                      Blender and Pillow scripts that build every model and texture in app/src/main/assets/art
 ```
 
 Design rules: selecting a room anywhere selects it everywhere. One lens drives every container. Text stays in
-windows, and the volume carries only shape, height and colour. Room height means one thing: the number of features in
-trouble under the current lens.
+windows and on the paper, and the volume carries only shape, light and colour. A cell's light means one thing: the
+feature's reading under the current lens (red bad, amber watch, mint what a previewed approval clears).
 
 After editing a schema, run `node tools/gen-kotlin.mjs` and commit the regenerated Kotlin. After editing any sample
 source (the bundle JSON or `sample/kettle/`), run `node tools/bake.mjs` and commit `baked.json`. Before the commit,
